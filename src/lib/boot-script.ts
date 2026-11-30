@@ -4,7 +4,9 @@
 //   data-banner    "off" when the first-visit banner was dismissed (localStorage);
 //   data-keys      "off" when single-key shortcuts were turned off (localStorage);
 //   data-quip      0..n-1, the README one-liner for this visit, kept for the session (sessionStorage);
-//   data-track     build | automate | create from ?track=, nothing for any other value.
+//   data-track     build | automate | create from ?track=, nothing for any other value;
+//   data-signoff   "armed" when the sign-off can type itself on (IntersectionObserver, motion allowed): its letters
+//                  start hidden from the first paint, so the word never shows, vanishes and then types.
 // Every storage call is wrapped: blocked storage just means defaults. The output is a constant: the only input is
 // the quip count, forced to a whole number, so the string can be hashed for a CSP later (Plan 5).
 import { STORE } from "./keys.ts";
@@ -30,6 +32,8 @@ export function bootScript(quipCount: number): string {
     'd.setAttribute("data-quip",String(i))}',
     "try{var m=/[?&]track=([^&#]*)/.exec(location.search),t=m&&m[1];",
     `if(${JSON.stringify(TRACKS)}.indexOf(t)>=0)d.setAttribute("data-track",t)}catch(e){}`,
+    'try{if(typeof IntersectionObserver=="function"&&typeof matchMedia=="function"&&',
+    '!matchMedia("(prefers-reduced-motion: reduce)").matches)d.setAttribute("data-signoff","armed")}catch(e){}',
     "}catch(e){}})()",
   ].join("");
 }

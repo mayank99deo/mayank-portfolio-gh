@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../content/site.ts";
-import { axeClean } from "./helpers.ts";
+import type { Locator } from "@playwright/test";
+import { axeClean, layoutShift } from "./helpers.ts";
 
 // Top-level projects in /content. Task 13 serves /palette.json; read the count from there once it exists.
 const WORK_COUNT = 15;
@@ -100,4 +101,79 @@ test("Home and the 404 pass axe", async ({ page }) => {
   await page.goto("/wrok");
   await expect(page.locator("[data-js-nf-hint] a")).toBeVisible();
   await axeClean(page);
+});
+
+const RAIL = "rgb(243, 192, 46)";
+const ring = (l: Locator) =>
+  l.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return `${s.outlineStyle} ${s.outlineColor}`;
+  });
+const opacity = (l: Locator) =>
+  l.evaluate((el) => getComputedStyle(el).opacity);
+
+test("focus rings on night are yellow, paper buttons and the skip link included", async ({
+  page,
+}) => {
+  await page.goto("/wrok");
+  await page.keyboard.press("Tab");
+  const skip = page.getByRole("link", { name: "Skip to content" });
+  await expect(skip).toBeFocused();
+  await expect(skip).toBeInViewport();
+  expect(await ring(skip)).toBe(`solid ${RAIL}`);
+  const back = page.getByRole("link", { name: "Back to the profile" });
+  await back.focus();
+  expect(await ring(back)).toBe(`solid ${RAIL}`);
+});
+
+test("the head script hides the letters before any island runs, and they still appear if none ever does", async ({
+  page,
+}) => {
+  await page.route(/\/_next\/static\/chunks\/[^?]*\.js(\?|$)/, (r) =>
+    r.abort(),
+  );
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-signoff", "armed");
+  const letter = page.locator("svg.word path").first();
+  expect(await opacity(letter)).toBe("0");
+  await expect.poll(() => opacity(letter), { timeout: 10_000 }).toBe("1");
+});
+
+test("the sign-off types on once a third of the band is in view, even on a short page", async ({
+  page,
+}) => {
+  await page.goto("/wrok");
+  await page.evaluate(() =>
+    window.scrollTo(0, document.documentElement.scrollHeight),
+  );
+  await expect(page.locator("[data-js-signoff]")).toHaveClass(/\bplay\b/);
+  await expect
+    .poll(() => opacity(page.locator("svg.word path").last()))
+    .toBe("1");
+});
+
+test("under reduced motion the sign-off is never armed and shows in full", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).not.toHaveAttribute("data-signoff", /.+/);
+  expect(await opacity(page.locator("svg.word"))).toBe("1");
+  expect(await opacity(page.locator("svg.word path").first())).toBe("1");
+});
+
+test("the 404 error line keeps its height whatever the path, so filling it in shifts nothing", async ({
+  page,
+}) => {
+  const height = async (path: string) => {
+    await page.goto(path);
+    const line = page.locator("[data-js-nf-error]");
+    await expect(line).toContainText("error: '");
+    return line.evaluate((el) => el.getBoundingClientRect().height);
+  };
+  const short = await height("/wrok");
+  const long = await height(`/${"a-rather-long-folder-name/".repeat(5)}end`);
+  expect(long).toBe(short);
+  expect(short).toBe(40);
+  expect(await layoutShift(page)).toBeLessThanOrEqual(0.01);
 });

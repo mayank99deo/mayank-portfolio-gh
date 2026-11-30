@@ -1,6 +1,6 @@
 "use client";
 // The 404 is one static page, so the path it was opened at is known only in the browser. This fills it into the
-// error line and offers the nearest real page. Both lines keep their height before and after, so nothing shifts.
+// error line and offers the nearest real page. Both keep their height before and after, so nothing shifts.
 // Next ships the root not-found's islands with every page, so the matcher is fetched only when a 404 renders.
 import { useEffect, useState } from "react";
 import { EVENTS } from "@/lib/keys";
@@ -34,10 +34,13 @@ export function NotFoundHint({ routes }: { routes: string[] }) {
   }, [routes]);
   return (
     <>
+      {/* Two fixed lines: the path line never wraps (a long path ends in an ellipsis), so filling it in moves
+          nothing below it. */}
       <p className="nf-error" data-js-nf-error>
-        {found
-          ? `error: '${found.path}' didn't match any page on this site.`
-          : "error: this address didn't match any page on this site."}
+        <span className="nf-path">
+          {found ? `error: '${found.path}'` : "error: this address"}
+        </span>{" "}
+        <span>didn&apos;t match any page on this site.</span>
       </p>
       <p className="nf-hint" data-js-nf-hint aria-live="polite">
         {found?.near ? (

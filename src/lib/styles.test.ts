@@ -1,0 +1,42 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = (name: string) =>
+  readFileSync(new URL(`../styles/${name}`, import.meta.url), "utf8");
+
+/** Selectors of every rule whose body sets the focus ring to ink. */
+function inkRingSelectors(css: string): string[] {
+  const out: string[] = [];
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m of bare.matchAll(/([^{}]+)\{([^{}]*)\}/g))
+    if (/outline(-color)?\s*:[^;]*--color-ink/.test(m[2]))
+      out.push(...m[1].split(",").map((s) => s.trim()));
+  return out;
+}
+
+test("focus rings: rail yellow on night, ink only inside paper surfaces", () => {
+  const base = read("base.css");
+  assert.match(
+    base,
+    /:focus-visible\s*\{[^}]*outline:\s*2px solid var\(--color-rail\)/,
+  );
+  const ink = inkRingSelectors(base);
+  assert.ok(ink.length > 0, "the ink ring exists for paper surfaces");
+  // An outline offset 2 px from a paper button sits on the night desk, where ink is about 1:1: yellow there.
+  for (const sel of ink)
+    assert.match(
+      sel,
+      /^\.(sheet|slip|ledger) /,
+      `ink ring outside a paper surface: ${sel}`,
+    );
+});
+
+test("the sign-off is armed by the head script, so the word never flashes before it types", () => {
+  const css = read("signoff.css");
+  assert.match(css, /html\[data-signoff="armed"\]/);
+  assert.doesNotMatch(css, /\.signoff\.armed/);
+  // Each letter starts hidden through its delay, then shows: fill mode both, from opacity 0.
+  assert.match(css, /mk-type[^;]*\bboth\b/);
+  assert.match(css, /@keyframes mk-type\s*\{\s*from\s*\{\s*opacity:\s*0/);
+});

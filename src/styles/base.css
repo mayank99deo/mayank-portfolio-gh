@@ -56,16 +56,17 @@ kbd {
   color: var(--color-ink);
 }
 
-/* Focus: yellow on night; ink on paper, notebook and the paper button; offset on kraft so the ring sits on night. */
+/* Focus: yellow on night (paper buttons too); ink on the sheet, slips and notebook; offset on kraft so it sits on night. */
 :focus-visible {
   outline: 2px solid var(--color-rail);
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* Ink only where the ring is drawn on paper: inside a sheet, slip or notebook page. A paper button on night keeps the
+   yellow ring, because its 2 px offset puts the ring on the desk, where ink would be about 1:1. */
 .sheet :focus-visible,
 .slip :focus-visible,
-.ledger :focus-visible,
-.btn-paper:focus-visible {
+.ledger :focus-visible {
   outline-color: var(--color-ink);
 }
 .poster:focus-visible {

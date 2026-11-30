@@ -17,13 +17,21 @@ function storage(map: Map<string, string> = new Map(), broken = false) {
   };
 }
 
-/** Runs the script the way the browser does, with the four globals it reads passed in. */
+/** A matchMedia double: `reduce` answers the reduced-motion query. */
+const media = (reduce: boolean) => (q: string) => ({
+  matches: reduce && q.includes("prefers-reduced-motion: reduce"),
+});
+function Observer() {}
+
+/** Runs the script the way the browser does, with the globals it reads passed in. */
 function run(
   opts: {
     quips?: number;
     search?: string;
     local?: ReturnType<typeof storage>;
     session?: ReturnType<typeof storage>;
+    matchMedia?: unknown;
+    IntersectionObserver?: unknown;
   } = {},
 ): Attrs {
   const attrs: Attrs = {};
@@ -36,11 +44,21 @@ function run(
   };
   const location = { search: opts.search ?? "" };
   const src = bootScript(opts.quips ?? 5);
-  new Function("document", "location", "localStorage", "sessionStorage", src)(
+  new Function(
+    "document",
+    "location",
+    "localStorage",
+    "sessionStorage",
+    "matchMedia",
+    "IntersectionObserver",
+    src,
+  )(
     document,
     location,
     opts.local ?? storage(),
     opts.session ?? storage(),
+    opts.matchMedia,
+    opts.IntersectionObserver,
   );
   return attrs;
 }
@@ -113,6 +131,36 @@ test("boot script picks every quip over many sessions", () => {
   const seen = new Set<string>();
   for (let i = 0; i < 400; i++) seen.add(run({ quips: 5 })["data-quip"]);
   assert.deepEqual([...seen].sort(), ["0", "1", "2", "3", "4"]);
+});
+
+test("boot script arms the sign-off before first paint only when it can also play it", () => {
+  const can = { matchMedia: media(false), IntersectionObserver: Observer };
+  assert.equal(run(can)["data-signoff"], "armed");
+  // Reduced motion: the word stays at full strength, never hidden.
+  assert.equal(
+    run({ ...can, matchMedia: media(true) })["data-signoff"],
+    undefined,
+  );
+  // No observer to play it, or no matchMedia to ask: never hidden.
+  assert.equal(
+    run({ ...can, IntersectionObserver: undefined })["data-signoff"],
+    undefined,
+  );
+  assert.equal(
+    run({ ...can, matchMedia: undefined })["data-signoff"],
+    undefined,
+  );
+  // A matchMedia that throws leaves it unarmed and the rest of the script intact.
+  const attrs = run({
+    ...can,
+    search: "?track=create",
+    matchMedia: () => {
+      throw new Error("boom");
+    },
+  });
+  assert.equal(attrs["data-signoff"], undefined);
+  assert.equal(attrs["data-track"], "create");
+  assert.equal(attrs["data-js"], "");
 });
 
 test("boot script is a constant string with only the quip count in it", () => {

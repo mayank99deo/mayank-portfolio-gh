@@ -104,7 +104,15 @@
   margin: 0;
   color: var(--color-text-muted);
   font: 400 13px/20px var(--font-code);
-  overflow-wrap: anywhere;
+}
+/* always two lines, whatever the path: the first never wraps */
+.nf-error span {
+  display: block;
+  white-space: nowrap;
+}
+.nf-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .nf-hint {
   min-height: 20px;
