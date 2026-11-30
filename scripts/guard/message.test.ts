@@ -114,8 +114,9 @@ test("on GitHub Actions the commit-msg hook prints list indices, never letters",
       {
         encoding: "utf8",
         env: {
-          PATH: process.env.PATH,
+          ...process.env,
           GITHUB_ACTIONS: "true",
+          GUARD_REPORT: "mask",
           GUARD_TERMS_SCOPED: "alpha-canary,zorblax",
           GUARD_TERMS_EVERYWHERE: "vrintok",
         },
