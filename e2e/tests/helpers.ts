@@ -62,25 +62,16 @@ export function collectConsoleErrors(page: Page): string[] {
   return errors;
 }
 
-/** Sum of buffered layout-shift entries that did not follow recent input. Call after the page has settled. */
+/** Sum of layout-shift entries that did not follow recent input. Waits a frame and 100 ms so late entries are in. */
 export async function layoutShift(page: Page): Promise<number> {
-  return page.evaluate(
-    () =>
-      new Promise<number>((resolve) => {
-        let sum = 0;
-        const observer = new PerformanceObserver((list) => {
-          for (const e of list.getEntries() as (PerformanceEntry & {
-            value: number;
-            hadRecentInput: boolean;
-          })[])
-            if (!e.hadRecentInput) sum += e.value;
-        });
-        observer.observe({ type: "layout-shift", buffered: true });
-        // Buffered entries are delivered in a task of their own; give them one.
-        setTimeout(() => {
-          observer.disconnect();
-          resolve(sum);
-        }, 0);
-      }),
-  );
+  return page.evaluate(async () => {
+    await new Promise((r) => requestAnimationFrame(() => r(null)));
+    await new Promise((r) => setTimeout(r, 100));
+    const entries = performance.getEntriesByType("layout-shift") as (
+      PerformanceEntry & { value: number; hadRecentInput: boolean }
+    )[];
+    return entries
+      .filter((e) => !e.hadRecentInput)
+      .reduce((sum, e) => sum + e.value, 0);
+  });
 }

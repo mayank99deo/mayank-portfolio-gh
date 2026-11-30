@@ -18,11 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # The lists live in repository secrets. The guard prints list sizes and S#k style indices only (GUARD_REPORT).
-      GUARD_TERMS_SCOPED: ${{ secrets.GUARD_TERMS_SCOPED }}
-      GUARD_TERMS_EVERYWHERE: ${{ secrets.GUARD_TERMS_EVERYWHERE }}
-      GUARD_TERMS_EMPLOYER: ${{ secrets.GUARD_TERMS_EMPLOYER }}
-      GUARD_SCOPED_CODE_ALLOW: ${{ secrets.GUARD_SCOPED_CODE_ALLOW }}
+      # Actions logs are public: the guard prints list sizes and S#k style indices only. Forced on by GITHUB_ACTIONS too.
       GUARD_REPORT: index
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -36,7 +32,13 @@ jobs:
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      # The private lists reach only this step (the guard runs inside the build), never the install scripts.
       - run: pnpm build
+        env:
+          GUARD_TERMS_SCOPED: ${{ secrets.GUARD_TERMS_SCOPED }}
+          GUARD_TERMS_EVERYWHERE: ${{ secrets.GUARD_TERMS_EVERYWHERE }}
+          GUARD_TERMS_EMPLOYER: ${{ secrets.GUARD_TERMS_EMPLOYER }}
+          GUARD_SCOPED_CODE_ALLOW: ${{ secrets.GUARD_SCOPED_CODE_ALLOW }}
       - run: pnpm --dir e2e install --frozen-lockfile
       - run: pnpm --dir e2e exec playwright install --with-deps chromium
       - run: pnpm --dir e2e test

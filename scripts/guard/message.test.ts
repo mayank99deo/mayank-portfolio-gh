@@ -1,3 +1,8 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { scanMessage } from "./message.ts";
@@ -95,4 +100,32 @@ test("allow phrases are blanked for the scoped list only", () => {
     ).length,
     1,
   );
+});
+
+test("on GitHub Actions the commit-msg hook prints list indices, never letters", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-msg-"));
+  try {
+    const file = join(dir, "MSG");
+    writeFileSync(file, msg("feat: zorblax and vrintok page"));
+    const script = fileURLToPath(new URL("./commit-msg.ts", import.meta.url));
+    const r = spawnSync(
+      process.execPath,
+      [script, "--no-env-file", "--verbatim", file],
+      {
+        encoding: "utf8",
+        env: {
+          PATH: process.env.PATH,
+          GITHUB_ACTIONS: "true",
+          GUARD_TERMS_SCOPED: "alpha-canary,zorblax",
+          GUARD_TERMS_EVERYWHERE: "vrintok",
+        },
+      },
+    );
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /G15 \(commit message\) message S#2/);
+    assert.match(r.stderr, /G15 \(commit message\) message E#1/);
+    assert.ok(!/zorblax|vrintok|•/i.test(r.stderr));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
