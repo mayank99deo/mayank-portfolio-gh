@@ -1,0 +1,490 @@
+/* Pinned: six plates, the track switcher and the before → after diff (design v3 §5.8, §5.9; the mock's .pin, .seg and
+   .diff). Which track is chosen lives on html[data-track] (the head script sets it before first paint): the pressed
+   button, the cards that lead and the cards that recede are all CSS keyed on it, so a shared link paints right. The
+   marks here are the diff's coral strike and yellow underline; the only colour is the track glyphs. No lime. */
+
+/* ---------- Track glyphs: shape and colour (shared with the graph and the feed) ---------- */
+.g {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.g-build {
+  border-radius: 50%;
+  background: var(--color-t-build);
+}
+.g-automate {
+  border-radius: 1.5px;
+  background: var(--color-t-automate);
+}
+.g-create {
+  background: var(--color-t-create);
+  clip-path: polygon(50% 5%, 100% 92%, 0 92%);
+}
+.g-analyse {
+  background: var(--color-t-analyse);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* ---------- The section: heading and switcher on one row, then the note, then the grid ---------- */
+.pinned-sec {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+}
+.pinned-sec > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  font: 650 16px/24px var(--font-text);
+  letter-spacing: -0.005em;
+}
+.pin-switch {
+  grid-column: 2;
+  grid-row: 1;
+  margin-bottom: 14px;
+}
+.pinned-sec > .note-slip {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+.pinned {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+/* Without JS there is nothing to switch. */
+html:not([data-js]) .pin-switch {
+  display: none;
+}
+
+/* ---------- The switcher: the pressed segment is paper ---------- */
+.pin-seg {
+  display: flex;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  overflow: hidden;
+}
+.pin-seg button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  border-left: 1px solid var(--color-rule);
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.pin-seg button:first-child {
+  border-left: 0;
+}
+.pin-seg button:hover {
+  color: var(--color-text);
+  background: var(--color-plate-raised);
+}
+.pin-seg button:focus-visible {
+  outline-offset: -4px;
+  border-radius: 4px;
+}
+/* Pressed: read from html[data-track], so it is right on the first paint; aria-pressed says the same once hydrated. */
+html:not([data-track]) .pin-seg [data-js-track="all"],
+html[data-track="build"] .pin-seg [data-js-track="build"],
+html[data-track="automate"] .pin-seg [data-js-track="automate"],
+html[data-track="create"] .pin-seg [data-js-track="create"] {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+/* Paper under the ring: ink, as on any paper surface. */
+html:not([data-track]) .pin-seg [data-js-track="all"]:focus-visible,
+html[data-track="build"] .pin-seg [data-js-track="build"]:focus-visible,
+html[data-track="automate"] .pin-seg [data-js-track="automate"]:focus-visible,
+html[data-track="create"] .pin-seg [data-js-track="create"]:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* ---------- A card ---------- */
+.pin {
+  --pin-h: 172px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: var(--pin-h);
+  padding: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.pin:hover {
+  border-color: var(--color-rule-strong);
+  background: var(--color-plate-raised);
+}
+.pin-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.pin-top .ico {
+  color: var(--color-text-muted);
+}
+.pin-name {
+  margin: 0;
+  min-width: 0;
+  font: 650 14px/20px var(--font-text);
+}
+.pin-name a {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+.pin-name a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-text-muted);
+}
+.pin-label {
+  margin-left: auto;
+  padding: 0 8px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-pill);
+  color: var(--color-text-muted);
+  font: 500 12px/18px var(--font-text);
+  white-space: nowrap;
+}
+/* Live is the only label with a mark: the LED (design v3 §5.9). It is static: one that blinks is a notification. */
+.pin-label.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding-left: 7px;
+}
+.pin-label.live::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 32%,
+    #fff1c2 0 16%,
+    var(--color-rail) 46%,
+    #b07f12 100%
+  );
+  box-shadow: 0 0 0 1px #5a4a2e;
+}
+.pin-desc {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+/* The right edge is the diff button's. */
+.pin-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: auto;
+  padding-right: 124px;
+  min-height: 26px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+.pin-t {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.pin-chip {
+  display: inline-block;
+  font: 400 17px/20px var(--font-hand);
+  color: var(--color-pencil);
+  rotate: -2deg;
+  max-width: 100%;
+}
+.pin-chip.quiet {
+  color: var(--color-text-muted);
+}
+.pin-src {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--color-rule-strong);
+}
+.pin-src:hover {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
+
+/* Off-track cards recede by colour, never opacity, so every word still passes AA (subtle on the desk is 5.57:1), and
+   move down: matches keep order 0, the rest take order 1, so equal orders keep their order in the page. */
+html[data-track="build"] .pin:not([data-tracks~="build"]),
+html[data-track="automate"] .pin:not([data-tracks~="automate"]),
+html[data-track="create"] .pin:not([data-tracks~="create"]) {
+  order: 1;
+  background: transparent;
+  border-color: var(--color-rule-soft);
+}
+html[data-track="build"]
+  .pin:not([data-tracks~="build"])
+  :is(
+    .pin-desc,
+    .pin-foot,
+    .pin-chip,
+    .pin-label,
+    .pin-diffbtn,
+    .pin-top .ico,
+    .pin-src
+  ),
+html[data-track="automate"]
+  .pin:not([data-tracks~="automate"])
+  :is(
+    .pin-desc,
+    .pin-foot,
+    .pin-chip,
+    .pin-label,
+    .pin-diffbtn,
+    .pin-top .ico,
+    .pin-src
+  ),
+html[data-track="create"]
+  .pin:not([data-tracks~="create"])
+  :is(
+    .pin-desc,
+    .pin-foot,
+    .pin-chip,
+    .pin-label,
+    .pin-diffbtn,
+    .pin-top .ico,
+    .pin-src
+  ) {
+  color: var(--color-text-subtle);
+}
+html[data-track="build"] .pin:not([data-tracks~="build"]) .pin-name a,
+html[data-track="automate"] .pin:not([data-tracks~="automate"]) .pin-name a,
+html[data-track="create"] .pin:not([data-tracks~="create"]) .pin-name a {
+  color: var(--color-text-muted);
+}
+html[data-track="build"] .pin:not([data-tracks~="build"]) .pin-label,
+html[data-track="automate"] .pin:not([data-tracks~="automate"]) .pin-label,
+html[data-track="create"] .pin:not([data-tracks~="create"]) .pin-label {
+  border-color: var(--color-rule);
+}
+html[data-track="build"] .pin:not([data-tracks~="build"]) .g,
+html[data-track="automate"] .pin:not([data-tracks~="automate"]) .g,
+html[data-track="create"] .pin:not([data-tracks~="create"]) .g {
+  filter: saturate(0) brightness(0.75);
+}
+
+/* ---------- Before → after ---------- */
+.pin-diffbtn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0 9px;
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  color: var(--color-text-muted);
+  font: 500 12px/16px var(--font-text);
+  white-space: nowrap;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.pin-diffbtn::-webkit-details-marker {
+  display: none;
+}
+.pin-diffbtn:hover {
+  color: var(--color-text);
+  border-color: var(--color-rule-strong);
+}
+.pin-diffbtn .arr {
+  display: inline-block; /* preflight makes svg a block */
+  width: 14px;
+  height: 9px;
+  margin: 0 2px;
+  vertical-align: -1px;
+}
+.pin-diffbtn .when-open,
+.pin-diff[open] .pin-diffbtn .when-closed {
+  display: none;
+}
+.pin-diff[open] .pin-diffbtn .when-open {
+  display: inline;
+}
+.pin-diff[open] .pin-diffbtn {
+  color: var(--color-text);
+  border-color: var(--color-rule-strong);
+  background: var(--color-plate-raised);
+}
+/* The overlay: the whole card but the button's row, so the card keeps its size. */
+.pin-dbody {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px 48px;
+  overflow: hidden;
+  border-radius: calc(var(--r-plate) - 1px);
+  background: var(--color-plate-raised);
+}
+.pin-dfile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 500 12px/16px var(--font-code);
+}
+.pin-drows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  counter-reset: ln;
+  font-size: 14px;
+  line-height: 20px;
+}
+.pin-drow {
+  display: grid;
+  grid-template-columns: 16px 14px minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  counter-increment: ln;
+}
+/* line numbers, drawn: not read out */
+.pin-drow::before {
+  content: counter(ln);
+  content: counter(ln) / "";
+  color: var(--color-text-subtle);
+  font: 400 11px/20px var(--font-code);
+  text-align: right;
+}
+.pin-drow .sign {
+  font: 600 14px/20px var(--font-code);
+  text-align: center;
+}
+.pin-drow .minus {
+  color: var(--color-coral);
+}
+.pin-drow .plus {
+  color: var(--color-rail);
+}
+.pin-drow del,
+.pin-drow ins {
+  text-decoration: none;
+}
+.pin-drow del {
+  color: var(--color-text-muted);
+}
+.pin-drow ins {
+  color: var(--color-text);
+}
+/* before: the red pen strikes through it */
+.pin-drow del span:not(.vh) {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0.5 11.2C30 10 64 11.4 99.5 9.6' fill='none' stroke='%23FF8A7A' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0/100% 100% no-repeat;
+}
+/* after: the yellow marker underlines it */
+.pin-drow ins span:not(.vh) {
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding-bottom: 3px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4C26 2 60 4.4 99 2.6' fill='none' stroke='%23F3C02E' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 100%/100% 6px no-repeat;
+}
+
+/* ---------- Narrow: one column below the point where two would squeeze the text ---------- */
+@media (max-width: 1100px) {
+  .pinned {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 768px) {
+  .pinned-sec > h2 {
+    grid-column: 1 / -1;
+    margin-bottom: 12px;
+  }
+  .pin-switch {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pinned-sec > .note-slip {
+    grid-row: 3;
+  }
+  .pinned {
+    grid-row: 4;
+  }
+  .pin-seg {
+    width: 100%;
+  }
+  .pin-seg button {
+    flex: 1;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 6px;
+  }
+}
+
+/* Narrow phones wrap the diff to three lines a side: a taller card, still fixed. */
+@media (max-width: 420px) {
+  .pin {
+    --pin-h: 196px;
+  }
+}
+
+/* ---------- Reshuffle: cards slide to their new places; the header stays out of it ---------- */
+.hdr {
+  view-transition-name: hdr;
+}
+::view-transition-group(hdr),
+::view-transition-old(hdr),
+::view-transition-new(hdr) {
+  animation: none;
+}
+::view-transition-group(.pin-move) {
+  animation-duration: var(--dur-4);
+  animation-timing-function: var(--ease-move);
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+@media (prefers-contrast: more), (forced-colors: active) {
+  .pin-label.live::before {
+    background: var(--color-rail);
+  }
+}
