@@ -40,3 +40,18 @@ test("the sign-off is armed by the head script, so the word never flashes before
   assert.match(css, /mk-type[^;]*\bboth\b/);
   assert.match(css, /@keyframes mk-type\s*\{\s*from\s*\{\s*opacity:\s*0/);
 });
+
+test("the sheet's CSS can show every one-liner the head script may pick", async () => {
+  const { copy } = await import("../../content/site.ts");
+  const css = read("sheet.css");
+  const n = copy.heroB.quips.length;
+  assert.ok(n > 0);
+  for (let k = 0; k < n; k++)
+    assert.match(
+      css,
+      new RegExp(String.raw`html\[data-quip="${k}"\] \.quips li:nth-child\(${k + 1}\)`),
+      `no rule shows one-liner ${k}`,
+    );
+  // and the first one without JS
+  assert.match(css, /html:not\(\[data-quip\]\) \.quips li:first-child/);
+});

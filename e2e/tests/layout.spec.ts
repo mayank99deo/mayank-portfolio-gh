@@ -20,6 +20,21 @@ test("no page-level horizontal overflow", async ({ page }) => {
   await noOverflow(page, [768]);
 });
 
+test("the README sheet with a note open: no page-level horizontal overflow", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("[data-js-notes]").click();
+  await page.locator('[data-js-keynote="1"]').click();
+  await expect(page.locator("#note-readme")).toBeVisible();
+  await noOverflow(page, [360, 390, 768, 1013, 1440]);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await noOverflow(page, [768]);
+});
+
 test("Home and 404 have no console errors", async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.goto("/");

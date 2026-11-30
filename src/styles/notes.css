@@ -1,0 +1,130 @@
+/* Notes from Mayank (Alph §3; design v3 §5.4, §7; riz-v2 §3–4). Keynotes are typed numerals (Archivo 650, never Kalam)
+   in a hand-drawn circle: pencil on night, graphite on paper. Slips are paper with his face, signed in ballpoint.
+   Nothing here shows until the tour island sets html[data-notes="on"]. */
+:root {
+  --keynote-pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M14.5 3.2C8.4 2.4 3.3 6.6 3.1 12.6S7.4 23 13.2 22.9 23.1 18.6 22.9 12.4C22.7 7.1 19 3.6 13.1 3.4 10.9 3.5 9.2 4.1 8 5' fill='none' stroke='%23EFCFBB' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  --keynote-graphite: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Cpath d='M14.5 3.2C8.4 2.4 3.3 6.6 3.1 12.6S7.4 23 13.2 22.9 23.1 18.6 22.9 12.4C22.7 7.1 19 3.6 13.1 3.4 10.9 3.5 9.2 4.1 8 5' fill='none' stroke='%231B1A17' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+
+/* ---------- The header's count: "1 of 4 read", on a desk only ---------- */
+.notes-count {
+  display: none;
+  font: 500 12px/16px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+html[data-notes="on"] .notes-count {
+  display: inline;
+}
+
+/* ---------- Keynotes ---------- */
+.keynote {
+  display: none;
+  position: relative;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  padding: 1px 0 0 1px;
+  border-radius: 50%;
+  font: 650 13px/1 var(--font-text);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-pencil);
+  background: var(--keynote-pencil) center/100% 100% no-repeat;
+}
+/* a 44 x 44 hit area */
+.keynote::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+}
+html[data-notes="on"] .keynote {
+  display: inline-grid;
+}
+.keynote[aria-expanded="true"] {
+  color: var(--color-ink);
+  background-color: var(--color-pencil);
+}
+/* read and closed: quieter, still 4.6:1 on night */
+.keynote.read:not([aria-expanded="true"]) {
+  opacity: 0.55;
+}
+/* on paper the pencil is graphite: a drafting mark, not handwriting */
+.sheet .keynote {
+  margin-left: auto;
+  color: var(--color-sheet-ink);
+  background-image: var(--keynote-graphite);
+}
+.sheet .keynote[aria-expanded="true"] {
+  color: var(--color-sheet);
+  background-color: var(--color-sheet-ink);
+}
+.sheet .keynote.read:not([aria-expanded="true"]) {
+  opacity: 0.75;
+}
+
+/* ---------- Slips: paper, his face, the note, "— Mayank" in ballpoint ---------- */
+.note-slip {
+  position: relative;
+  max-width: 520px;
+  margin: 0 0 16px;
+  padding: 12px 16px 12px 50px;
+  color: var(--color-sheet-ink);
+  background:
+    var(--tooth) 0 0/220px 220px,
+    var(--color-sheet);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-slip);
+}
+.note-slip[hidden] {
+  display: none;
+}
+.note-slip .face {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 26px;
+  height: 26px;
+}
+.note-slip p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 22px;
+}
+.note-slip .sig {
+  display: block;
+  width: max-content;
+  margin-top: 4px;
+  font: 400 17px/20px var(--font-hand);
+  color: var(--color-ballpoint);
+  rotate: -1.5deg;
+  transform-origin: left;
+}
+/* a slip stuck on the sheet is brighter paper, so it still separates from it */
+.sheet .note-slip {
+  margin: 0 0 22px;
+  background:
+    var(--tooth) 0 0/220px 220px,
+    var(--color-paper);
+}
+
+@media (max-width: 768px) {
+  .notes-count {
+    display: none !important;
+  }
+  .hdr .notes-toggle {
+    padding: 0 10px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .note-slip {
+    background-image: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .keynote {
+    border: 1px solid CanvasText;
+  }
+}

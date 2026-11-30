@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { copy, profile } from "@content/site";
+import { tour } from "@content/tour";
 import { bootScript } from "@/lib/boot-script";
 import { siteOrigin } from "@/lib/build-info";
 import { PageBehaviour } from "@/components/islands/page-behaviour";
@@ -39,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         <SiteHeader />
         {children}
-        <PageBehaviour />
+        <PageBehaviour notes={tour.length} />
       </body>
     </html>
   );

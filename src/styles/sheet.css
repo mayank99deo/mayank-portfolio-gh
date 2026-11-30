@@ -1,0 +1,233 @@
+/* The README: one sheet of drawing paper on the desk (design v3 §2.1, §5.2–5.4; the mock's .sheet). The headline
+   carries the page's only red-pen strike and its only highlighter (rail yellow, never lime); his note is ballpoint.
+   The face crop in the commit line takes its lime from avatar.css. */
+.sheet {
+  position: relative;
+  color: var(--color-sheet-ink);
+  background:
+    var(--tooth) 0 0/220px 220px,
+    var(--color-sheet);
+  border-radius: var(--r-paper);
+  box-shadow: var(--shadow-sheet);
+  /* "Show me around" scrolls the sheet up on phones: leave a little desk above it */
+  scroll-margin-top: 16px;
+}
+/* the drawing-sheet frame: a graphite border 8 px in, centring marks mid-edge and zone ticks at the quarters (ISO 5457) */
+article.sheet::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: 1px solid rgba(91, 85, 73, 0.34);
+  --t: rgba(91, 85, 73, 0.55);
+  background:
+    linear-gradient(var(--t), var(--t)) 50% 0/1px 9px no-repeat,
+    linear-gradient(var(--t), var(--t)) 50% 100%/1px 9px no-repeat,
+    linear-gradient(var(--t), var(--t)) 0 50%/9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) 100% 50%/9px 1px no-repeat,
+    linear-gradient(var(--t), var(--t)) 25% 0/1px 5px no-repeat,
+    linear-gradient(var(--t), var(--t)) 75% 0/1px 5px no-repeat,
+    linear-gradient(var(--t), var(--t)) 25% 100%/1px 5px no-repeat,
+    linear-gradient(var(--t), var(--t)) 75% 100%/1px 5px no-repeat;
+}
+
+/* ---------- Head row: book icon, mayank / README.md, keynote 1 ---------- */
+.sheet-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 12px 16px 0 28px;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--color-sheet-muted);
+}
+.sheet-head b {
+  color: var(--color-sheet-ink);
+  font-weight: 600;
+}
+
+/* ---------- The latest-commit line: face, mayank, one of the one-liners ---------- */
+/* Every one-liner gets the same box: one line where the longest fits, two below that, so the headline never moves
+   from one visit to the next. A min-height, not a height, so zoomed or enlarged text is never cut off. */
+.commit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  margin: 4px 16px 0 28px;
+  padding: 6px 0 8px;
+  border-bottom: 1px solid rgba(27, 26, 23, 0.14);
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--color-sheet-muted);
+}
+.commit .face {
+  width: 20px;
+  height: 20px;
+  box-shadow: 0 0 0 1.5px var(--color-paper);
+}
+.commit b {
+  color: var(--color-sheet-ink);
+  font-weight: 600;
+}
+.quips {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* one per visit: the head script sets html[data-quip]; without JS, the first */
+.quips li {
+  display: none;
+}
+html:not([data-quip]) .quips li:first-child,
+html[data-quip="0"] .quips li:nth-child(1),
+html[data-quip="1"] .quips li:nth-child(2),
+html[data-quip="2"] .quips li:nth-child(3),
+html[data-quip="3"] .quips li:nth-child(4),
+html[data-quip="4"] .quips li:nth-child(5) {
+  display: block;
+}
+
+/* ---------- Body: headline, lead, where to start ---------- */
+.sheet-body {
+  padding: 24px 28px 28px 40px;
+}
+.hero {
+  margin: 0;
+  max-width: 21ch;
+  font: 900 clamp(28px, 3.4vw, 44px) / 1.14 var(--font-display);
+  letter-spacing: -0.03em;
+  color: var(--color-sheet-ink);
+  text-wrap: balance;
+}
+/* each quote stays whole on a desk, so the strike and the highlight stack one above the other */
+@media (min-width: 1013px) {
+  .hero .q {
+    white-space: nowrap;
+  }
+}
+/* the red pen: two passes through the words, on a span, so the sentence still reads normally */
+.sheet .strike {
+  position: relative;
+  display: inline-block;
+}
+.sheet .strike::after {
+  content: "";
+  position: absolute;
+  left: -0.12em;
+  right: -0.1em;
+  top: 38%;
+  height: 0.42em;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M1.5 8.2C14 6.4 31 7.6 47 5.9S79 3.9 98.5 4.8' fill='none' stroke='%23B42D1C' stroke-width='3.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M6 9.6C25 8.1 52 7.4 95 6.1' fill='none' stroke='%23B42D1C' stroke-width='1.6' stroke-linecap='round' opacity='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0/100% 100% no-repeat;
+}
+/* the highlighter: rail yellow, one swipe per page (v3 §5.3) */
+.sheet .hl {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M2.4 6.1C21 3.4 58 5.2 98.6 2.6L99.2 15.9C68 18.3 33 16.4 0.8 18.6Z' fill='%23F3C02E' fill-opacity='.9'/%3E%3C/svg%3E")
+    0 60%/100% 78% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  padding: 0 0.12em;
+  margin: 0 -0.06em;
+}
+.lead {
+  max-width: 56ch;
+  margin: 22px 0 0;
+  font-size: 18px;
+  line-height: 28px;
+  color: var(--color-sheet-muted);
+}
+.lead b {
+  color: var(--color-sheet-ink);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1.5px solid rgba(27, 26, 23, 0.14);
+}
+/* his hand: Kalam in ballpoint, tilted, fixed width so a font swap moves nothing */
+.start .note {
+  flex: 0 0 184px;
+  white-space: nowrap;
+  font: 400 19px/24px var(--font-hand);
+  color: var(--color-ballpoint);
+  rotate: -1.5deg;
+  transform-origin: left;
+}
+.hand-arrow {
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0 -4px 0 -16px;
+  color: var(--color-ballpoint);
+  translate: 0 4px;
+  rotate: -4deg;
+}
+/* the links: underlined by hand in ink */
+.start a {
+  padding-bottom: 3px;
+  font-weight: 600;
+  color: var(--color-sheet-ink);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.6C24 2.2 61 4.1 99 2.4' fill='none' stroke='%231B1A17' stroke-width='1.6' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 100%/100% 6px no-repeat;
+  transition: background-size var(--dur-1) var(--ease-out);
+}
+.start a:hover {
+  background-size: 100% 7px;
+  color: #000;
+}
+
+@media (max-width: 1012px) {
+  .commit {
+    min-height: 56px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sheet-head {
+    padding: 12px 14px 0 18px;
+  }
+  .commit {
+    margin: 4px 14px 0 18px;
+  }
+  .sheet-body {
+    padding: 20px 18px 24px;
+  }
+  .hero {
+    max-width: none;
+    font-size: 27px;
+    line-height: 1.18;
+  }
+  .lead {
+    margin-top: 18px;
+    font-size: 16px;
+    line-height: 25px;
+  }
+  .start {
+    gap: 10px 18px;
+  }
+  .start .note {
+    flex-basis: 100%;
+    width: auto;
+  }
+  .start .hand-arrow {
+    rotate: 20deg;
+    translate: 0 7px;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .sheet {
+    background-image: none;
+  }
+}

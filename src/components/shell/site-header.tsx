@@ -1,7 +1,10 @@
-// GitHub's top bar: the mark home, search (the palette, Task 13), the notes toggle (Task 7), Say hi and his face.
-// The search and notes buttons are behaviour hooks only here; the islands that own them wire them up later.
+// GitHub's top bar: the mark home, search (the palette, Task 13), the notes toggle, Say hi and his face.
+// The search and notes buttons are behaviour hooks only here; the islands that own them wire them up (the tour
+// island keeps the notes count, shown only while the notes are on).
 import { profile } from "@content/site";
+import { tour } from "@content/tour";
 import { pageFor } from "@/lib/routes";
+import { readLabel } from "@/lib/tour-state";
 import { Mark } from "./mark";
 import { Octicon } from "./icons";
 
@@ -33,7 +36,10 @@ export function SiteHeader() {
           data-js-notes
           aria-pressed="false"
         >
-          Notes
+          Notes{" "}
+          <span className="notes-count" data-js-notes-count>
+            {readLabel({ on: false, open: [], read: [] }, tour.length)}
+          </span>
         </button>
         <a className="btn say-hi" href={pageFor("contact").path}>
           {pageFor("contact").label}

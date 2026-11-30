@@ -1,0 +1,38 @@
+/* The first-visit banner (design v3 §7; the mock's .banner): a dashed slip clipped under the header, two ghost buttons.
+   Say hi stays the one filled button in the first screen. Hidden before first paint once answered (the head script
+   sets html[data-banner="off"]), and never shown without JS, since both buttons need it. */
+.banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+  padding: 10px 12px 10px 16px;
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  color: var(--color-text-muted);
+}
+.banner p {
+  flex: 1;
+  margin: 0;
+}
+.banner strong {
+  color: var(--color-text);
+  font-weight: 650;
+}
+.banner .yes {
+  font-weight: 650;
+}
+html[data-banner="off"] .banner,
+html:not([data-js]) .banner {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .banner {
+    flex-wrap: wrap;
+    padding: 12px 14px;
+  }
+  .banner p {
+    flex-basis: 100%;
+  }
+}
