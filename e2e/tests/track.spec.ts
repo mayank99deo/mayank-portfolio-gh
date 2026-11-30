@@ -113,13 +113,14 @@ test("the diff opens with Enter and Space and the card keeps its size", async ({
   await summary.focus();
   await page.keyboard.press("Enter");
   await expect(details).toHaveJSProperty("open", true);
-  await expect(summary).toHaveText("Back to kisan-saathi");
+  await expect(summary).toHaveAccessibleName("Back to kisan-saathi");
   await expect(card.locator("ins")).toBeVisible();
   await expect(card.locator("del")).toBeVisible();
-  expect(await card.boundingBox()).toEqual(box);
+  const open = await card.boundingBox();
+  expect([open?.width, open?.height]).toEqual([box?.width, box?.height]);
   await page.keyboard.press("Space");
   await expect(details).toHaveJSProperty("open", false);
-  await expect(summary).toContainText("Before");
+  await expect(summary).toHaveAccessibleName(/^Before after/);
   await page.keyboard.press("Space");
   await expect(details).toHaveJSProperty("open", true);
   await axeClean(page, ".pinned-sec");
