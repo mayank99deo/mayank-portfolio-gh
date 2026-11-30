@@ -84,14 +84,21 @@ test("a badge opens the slip; Esc closes it and refocuses the badge", async ({
   await expect(slip).toBeHidden();
 });
 
-test("each badge is named with its title", async ({ page }) => {
+test("each badge is named with its title, plus any words printed on it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
   const badges = side(page).locator("button[data-js-badge]");
-  for (const [i, a] of achievements.entries())
-    await expect(badges.nth(i)).toHaveAttribute(
-      "aria-label",
-      `${a.badge}: ${a.title}`,
-    );
+  for (const [i, a] of achievements.entries()) {
+    const name = (await badges.nth(i).getAttribute("aria-label")) ?? "";
+    expect(name.startsWith(`${a.badge}: ${a.title}`), name).toBe(true);
+    // WCAG 2.5.3: text drawn on the sticker (a chip or the ticket's ordinal) is part of the name.
+    const printed = await badges
+      .nth(i)
+      .evaluate((b) => [...b.querySelectorAll("text")].map((t) => t.textContent).join(""));
+    expect(name).toContain(printed);
+  }
 });
 
 test("Esc closes the slip but leaves focus where the visitor moved it", async ({

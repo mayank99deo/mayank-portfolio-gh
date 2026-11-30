@@ -58,7 +58,10 @@ test('"Mayank" fits inside the sign-off band', async ({ page }) => {
   expect(word.top).toBeGreaterThanOrEqual(box.top + 28);
   expect(word.left).toBeGreaterThanOrEqual(box.left + 28);
   expect(word.right).toBeLessThanOrEqual(box.right - 28);
-  await expect(page.getByRole("img", { name: "Mayank" })).toBeVisible();
+  // Scoped and exact: the sidebar avatar's alt text also contains the word.
+  await expect(
+    band.getByRole("img", { name: "Mayank", exact: true }),
+  ).toBeVisible();
 });
 
 test("an unknown path gets the 404 page and a near miss gets a suggestion", async ({

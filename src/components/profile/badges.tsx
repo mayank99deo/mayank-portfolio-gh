@@ -3,9 +3,9 @@
 // the slip. Without JS the stickers are plain pictures with their names.
 import { achievements } from "@content/achievements";
 import { getFact } from "@/lib/content";
-import { ordinalIn } from "@/lib/badge-facts";
+import { badgeName, ordinalIn } from "@/lib/badge-facts";
 import { Face } from "./face";
-import { ART, Chip } from "./badge-art";
+import { ART, Chip, printedOn } from "./badge-art";
 import type { Art, BadgeArtProps } from "./badge-art";
 
 const FALLBACK: Art = { disc: "#8F8576", motif: () => null };
@@ -41,7 +41,12 @@ export function Badges() {
               data-js-badge={a.id}
               aria-expanded="false"
               aria-controls="badge-slip"
-              aria-label={`${a.badge}: ${a.title}`}
+              aria-label={badgeName(
+                a.badge,
+                a.title,
+                printedOn(art, props),
+                a.fact ? getFact(a.fact).value : undefined,
+              )}
             >
               <svg viewBox="0 0 64 64" aria-hidden="true">
                 <circle cx="32" cy="32" r="31" fill="#FBFAF4" />

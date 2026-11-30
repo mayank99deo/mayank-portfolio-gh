@@ -24,6 +24,13 @@ export interface Art {
   motif: (p: BadgeArtProps) => ReactNode;
   /** Draws the ink chip below the disc's right edge, with its text. */
   chip?: (p: BadgeArtProps) => string | undefined;
+  /** Words printed in the motif itself (not on a chip). The badge's accessible name must include them (WCAG 2.5.3). */
+  says?: (p: BadgeArtProps) => string | undefined;
+}
+
+/** Everything a sticker prints, for its accessible name: the motif's words, then the chip's. */
+export function printedOn(art: Art, p: BadgeArtProps): string | undefined {
+  return art.says?.(p) ?? art.chip?.(p);
 }
 
 export const ART: Record<string, Art> = {
@@ -55,6 +62,7 @@ export const ART: Record<string, Art> = {
   },
   "Ticket to Mesra": {
     disc: "#7DADF0",
+    says: ({ ordinal }) => (ordinal ? `${ordinal.n}${ordinal.suffix}` : undefined),
     motif: ({ ordinal }) => (
       <>
         <rect x="13" y="23" width="38" height="18" rx="2.5" fill={PAPER} />
