@@ -1,9 +1,19 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { g7 } from "./g7-links.ts";
-import { approvedTel } from "../links.allow.ts";
+import { absoluteUrls, g7, g7Dist } from "./g7-links.ts";
+import {
+  SITE_REPO,
+  approvedTel,
+  infraUrls,
+  urlAllowed,
+} from "../links.allow.ts";
 import { phoneApproved } from "../identifiers.allow.ts";
-import { makeBundle, makeCtx, makeProject } from "../fixtures/bundle.ts";
+import {
+  canaryTerms,
+  makeBundle,
+  makeCtx,
+  makeProject,
+} from "../fixtures/bundle.ts";
 
 const ctxOf = (
   p: ReturnType<typeof makeProject>,
@@ -162,4 +172,107 @@ test("g7 accepts only the approved tel link, in the profile or anywhere else", (
       bad,
     );
   }
+});
+
+// Page code and built pages (Plan 2, Task 2)
+const SHA = "0123456789abcdef0123456789abcdef01234567";
+const ctxWith = (path: string, text: string) =>
+  makeCtx({ repoTexts: [{ path, text }] });
+
+test("g7 rejects an unapproved URL in page code and accepts approved, infra and commit links", () => {
+  assert.equal(
+    g7(ctxWith("src/x.tsx", 'const u = "https://example.org/a";')).length,
+    1,
+  );
+  const ok = [
+    "https://d-human.fit/",
+    "http://www.w3.org/2000/svg",
+    "http://www.w3.org/1999/xlink",
+    "https://schema.org",
+    SITE_REPO,
+    `${SITE_REPO}/commit`,
+    `${SITE_REPO}/commit/${SHA}`,
+    `${SITE_REPO}/commit/abcdef1`,
+  ];
+  for (const u of ok)
+    assert.deepEqual(g7(ctxWith("src/x.tsx", `a("${u}")`)), [], u);
+  for (const u of [
+    `${SITE_REPO}/issues/1`,
+    `${SITE_REPO}/commit/xyz`,
+    `${SITE_REPO}-evil`,
+  ])
+    assert.equal(g7(ctxWith("src/x.ts", `a("${u}")`)).length, 1, u);
+  // outside src/ and non-code files are not page code
+  assert.deepEqual(g7(ctxWith("docs/x.ts", "https://example.org")), []);
+  assert.deepEqual(g7(ctxWith("src/x.md", "https://example.org")), []);
+  assert.equal(
+    g7(ctxWith("src/a.css", "url(https://example.org/f)")).length,
+    1,
+  );
+  assert.equal(g7(ctxWith("src/a.mjs", "'https://example.org'")).length, 1);
+});
+
+test("g7 page-code violations mask terms in file and path", () => {
+  const v = g7(ctxWith("src/zorblax.tsx", '"https://zorblax.example/a"'));
+  assert.equal(v.length, 1);
+  assert.ok(!JSON.stringify(v).includes("zorblax"));
+});
+
+test("absoluteUrls stops at delimiters and trims punctuation", () => {
+  assert.deepEqual(
+    absoluteUrls(
+      'a "https://a.test/x." b `http://b.test/y` (https://c.test/z), ${https://d.test}',
+    ),
+    [
+      "https://a.test/x",
+      "http://b.test/y",
+      "https://c.test/z",
+      "https://d.test",
+    ],
+  );
+  assert.deepEqual(absoluteUrls("see https://e.test/a;b: end"), [
+    "https://e.test/a;b",
+  ]);
+  assert.deepEqual(absoluteUrls("no urls here, /relative/path"), []);
+});
+
+test("urlAllowed matches approved links, infra, the site repo and its commits", () => {
+  assert.ok(urlAllowed("https://elecbim.vercel.app/"));
+  assert.ok(urlAllowed("https://schema.org"));
+  assert.ok(urlAllowed(`${SITE_REPO}/commit/${SHA}`));
+  assert.ok(!urlAllowed("https://example.org"));
+  assert.ok(infraUrls.includes("http://www.w3.org/2000/svg"));
+});
+
+test("g7 dist rejects an unapproved absolute href or src", () => {
+  const run = (html: string) =>
+    g7Dist({
+      pages: [{ route: "/", html }],
+      texts: [],
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+    });
+  assert.equal(run('<a href="https://example.org">x</a>').length, 1);
+  assert.equal(run('<img src="https://example.org/a.png">').length, 1);
+  assert.equal(run("<form action='https://example.org/p'></form>").length, 1);
+  assert.equal(
+    run('<video poster="https://example.org/p.jpg"></video>').length,
+    1,
+  );
+  assert.equal(
+    run('<img srcset="/a.webp 1x, https://example.org/b.webp 2x">').length,
+    1,
+  );
+  assert.deepEqual(
+    run('<img srcset="/a.webp 1x, /b.webp 2x"><a href="/x">y</a>'),
+    [],
+  );
+  assert.deepEqual(
+    run(
+      `<a href="https://d-human.fit">a</a><a href="${SITE_REPO}/commit/${SHA}">b</a><a href="mailto:mayank29deo@gmail.com">c</a>`,
+    ),
+    [],
+  );
 });

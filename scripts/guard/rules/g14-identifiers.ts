@@ -1,6 +1,7 @@
 import { collectText } from "../text.ts";
 import {
   IDENTIFIER_LABEL,
+  approvedPhoneHits,
   findIdentifiers,
   redactIdentifiers,
 } from "../identifiers.ts";
@@ -57,9 +58,26 @@ export const g14: SourceRule = (ctx: SourceContext): Violation[] => {
   return out;
 };
 
+/** The only routes that may carry the approved phone number (their pages, payloads and bodies). */
+export const PHONE_ROUTES = ["contact", "resume"] as const;
+const PHONE_PATH = new RegExp(
+  `^\\.next/server/app/(?:${PHONE_ROUTES.join("|")})[./]`,
+);
+
 export const g14Dist: DistRule = (ctx: DistContext): Violation[] => {
   const redact = locationRedactor(ctx.terms);
-  return ctx.texts.flatMap((t) =>
-    identifierViolations("G14", redact(t.path), "output", t.text),
-  );
+  return ctx.texts.flatMap((t) => [
+    ...identifierViolations("G14", redact(t.path), "output", t.text),
+    ...(approvedPhoneHits(t.text) > 0 && !PHONE_PATH.test(t.path)
+      ? [
+          {
+            rule: "G14" as const,
+            level: "fail" as const,
+            file: redact(t.path),
+            path: "output",
+            detail: "approved phone outside /contact and /resume",
+          },
+        ]
+      : []),
+  ]);
 };

@@ -5,7 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { GuardConfigError } from "./env.ts";
-import { homeScriptsGz, scriptSrcs } from "./load-dist.ts";
+import { homeScriptsGz, loadDistContext, scriptSrcs } from "./load-dist.ts";
+import { canaryTerms } from "./fixtures/bundle.ts";
 
 test("scriptSrcs skips nomodule scripts", () => {
   const html =
@@ -38,5 +39,28 @@ test("homeScriptsGz sums gzip bytes and reports a missing chunk", async () => {
   await assert.rejects(
     homeScriptsGz(root, '<script src="/_next/static/gone.js"></script>'),
     GuardConfigError,
+  );
+});
+
+test("dist reads route-handler bodies and CSS", async () => {
+  const root = mkdtempSync(join(tmpdir(), "guard-"));
+  const app = join(root, ".next", "server", "app");
+  mkdirSync(app, { recursive: true });
+  mkdirSync(join(root, ".next", "static", "css"), { recursive: true });
+  mkdirSync(join(root, "scripts", "guard"), { recursive: true });
+  writeFileSync(
+    join(root, "scripts", "guard", "budget.json"),
+    '{"baselineGzBytes":1,"ownGzBytes":1}',
+  );
+  writeFileSync(join(app, "index.html"), "<html></html>");
+  writeFileSync(join(app, "palette.json.body"), "[1]");
+  writeFileSync(join(root, ".next", "static", "css", "a.css"), "a{}");
+  const ctx = await loadDistContext(root, { terms: canaryTerms, env: {} });
+  const paths = ctx.texts.map((t) => t.path);
+  assert.ok(paths.includes(".next/server/app/palette.json.body"));
+  assert.ok(paths.includes(".next/static/css/a.css"));
+  assert.deepEqual(
+    ctx.pages.map((p) => p.route),
+    ["/"],
   );
 });

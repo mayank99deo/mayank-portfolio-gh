@@ -1,5 +1,5 @@
 import { redactorFor } from "./scan.ts";
-import { linkApproved } from "../links.allow.ts";
+import { linkApproved, urlAllowed } from "../links.allow.ts";
 import { allLinks, projectMedia } from "./links.ts";
 import type { Located } from "./links.ts";
 import type { Media } from "../../../content/schema.ts";
@@ -27,11 +27,26 @@ export function mediaUrlOk(src: string): boolean {
   }
 }
 
+/** http(s) URLs in a text; stops at whitespace, quotes, backtick, $ { } ( ) < > and backslash, and trims . , ; : */
+export function absoluteUrls(text: string): string[] {
+  return [...text.matchAll(/https?:\/\/[^\s"'`${}()<>\\]+/g)]
+    .map((m) => m[0].replace(/[.,;:]+$/, ""))
+    .filter((u) => /^https?:\/\/./.test(u));
+}
+
+const PAGE_CODE = /^src\/.*\.(?:ts|tsx|css|mjs)$/;
+
 export const g7: SourceRule = (ctx: SourceContext): Violation[] => {
   const redact = redactorFor(ctx.terms);
   const out: Violation[] = [];
   const fail = (file: string, path: string, detail: string) =>
-    out.push({ rule: "G7", level: "fail", file, path: redact(path), detail });
+    out.push({
+      rule: "G7",
+      level: "fail",
+      file: redact(file),
+      path: redact(path),
+      detail,
+    });
 
   for (const l of allLinks(ctx)) {
     const href: string = l.value.href;
@@ -95,8 +110,31 @@ export const g7: SourceRule = (ctx: SourceContext): Violation[] => {
     if (r.poster !== undefined && !mediaUrlOk(r.poster))
       fail(f, `reels[${i}].poster`, "poster host not allowed");
   });
+  // Page code: every URL in src/ is approved, infrastructure, this repository or one of its commits.
+  for (const t of ctx.repoTexts) {
+    if (!PAGE_CODE.test(t.path)) continue;
+    for (const url of absoluteUrls(t.text))
+      if (!urlAllowed(url))
+        fail(redact(t.path), url, "URL in page code is not approved");
+  }
   return out;
 };
+
+/** Absolute URLs in href, src, srcset, action and poster attributes; relative URLs are skipped. */
+function attributeUrls(html: string): string[] {
+  const out: string[] = [];
+  for (const m of html.matchAll(
+    /\b(href|src|srcset|action|poster)\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+  )) {
+    const value = m[2] ?? m[3] ?? "";
+    const parts =
+      m[1].toLowerCase() === "srcset"
+        ? value.split(",").map((c) => c.trim().split(/\s+/)[0])
+        : [value.trim()];
+    for (const u of parts) if (/^(?:https?:)?\/\//i.test(u)) out.push(u);
+  }
+  return out;
+}
 
 /** Built output: no plain-http links, and embeds load on click so no iframe is prerendered. */
 export const g7Dist: DistRule = (ctx: DistContext): Violation[] => {
@@ -120,6 +158,15 @@ export const g7Dist: DistRule = (ctx: DistContext): Violation[] => {
         path: "html",
         detail: "prerendered iframe",
       });
+    for (const url of attributeUrls(p.html))
+      if (!urlAllowed(url))
+        out.push({
+          rule: "G7",
+          level: "fail",
+          file,
+          path: redact(url),
+          detail: "absolute URL in built page is not approved",
+        });
   }
   return out;
 };

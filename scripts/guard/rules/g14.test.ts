@@ -1,6 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { identifierKinds, redactIdentifiers } from "../identifiers.ts";
+import {
+  approvedPhoneHits,
+  identifierKinds,
+  redactIdentifiers,
+} from "../identifiers.ts";
 import { approvedPhones, phoneApproved } from "../identifiers.allow.ts";
 import { g14, g14Dist, locationRedactor } from "./g14-identifiers.ts";
 import {
@@ -209,7 +213,9 @@ test("every other mobile number still fails, including one digit away from the a
 
 test("PIN codes, roll numbers, staff IDs and other emails still fail next to the approved number", () => {
   const near = j("+91 ", own(" "), ", ");
-  assert.deepEqual(identifierKinds(j(near, "Jharkhand ", "123", "456")), ["pin"]);
+  assert.deepEqual(identifierKinds(j(near, "Jharkhand ", "123", "456")), [
+    "pin",
+  ]);
   assert.deepEqual(
     identifierKinds(j(near, "Roll ", "ABC", "/", "00000", "/", "00")),
     ["roll"],
@@ -241,4 +247,49 @@ test("g14 passes the approved number in the profile and flags any other", () => 
       ["profile.phone.tel", "phone number"],
     ],
   );
+});
+
+test("g14 dist allows the approved phone only on contact and resume", () => {
+  const forms = [own(" "), own(""), j("+91 ", own(" ")), j("tel:+91", own(""))];
+  const run = (path: string, text: string) =>
+    g14Dist({
+      pages: [],
+      texts: [{ path, text }],
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+    });
+  for (const f of forms) {
+    for (const ok of [
+      ".next/server/app/contact.html",
+      ".next/server/app/contact.rsc",
+      ".next/server/app/contact/page.rsc",
+      ".next/server/app/resume.html",
+      ".next/server/app/resume.rsc",
+    ])
+      assert.deepEqual(run(ok, `x ${f} y`), [], `${ok} ${f}`);
+    for (const bad of [
+      ".next/server/app/index.html",
+      ".next/server/app/index.rsc",
+      ".next/server/app/contacts.html",
+      ".next/server/app/contact-us.html",
+      ".next/static/chunks/a.js",
+      ".next/server/app/palette.json.body",
+    ]) {
+      const v = run(bad, `x ${f} y`);
+      assert.equal(v.length, 1, `${bad} ${f}`);
+      assert.equal(v[0].detail, "approved phone outside /contact and /resume");
+      assert.ok(!JSON.stringify(v).includes(OWN));
+    }
+  }
+  assert.deepEqual(run(".next/server/app/index.html", "no number here"), []);
+});
+
+test("approvedPhoneHits counts the approved number in any formatting", () => {
+  assert.equal(approvedPhoneHits(own(" ")), 1);
+  assert.equal(approvedPhoneHits(j("tel:+91", own(""))), 1);
+  assert.equal(approvedPhoneHits(j("+91-", own("-"))), 1);
+  assert.equal(approvedPhoneHits(PHONE), 0);
+  assert.equal(approvedPhoneHits("nothing"), 0);
 });

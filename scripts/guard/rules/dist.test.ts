@@ -43,6 +43,15 @@ test("g9 catches CONFIRM and ignores TODO inside script, style and comments", ()
   assert.equal(g9(distCtx({ pages: bad })).length, 1);
 });
 
+test("g9 matches whole words only", () => {
+  for (const t of ["CONFIRMED", "TODOS", "todo", "Confirm", "RETODO"])
+    assert.deepEqual(g9(distCtx({ pages: page(`<p>${t}</p>`) })), [], t);
+  const v = g9(distCtx({ pages: page("<p>fix TODO now</p>"), env: "preview" }));
+  assert.equal(v.length, 1);
+  assert.equal(v[0].level, "warn");
+  assert.equal(g9(distCtx({ pages: page("<p>CONFIRM.</p>") })).length, 1);
+});
+
 const ld = (obj: unknown) =>
   `<script type="application/ld+json">${JSON.stringify(obj)}</script>`;
 
@@ -114,9 +123,10 @@ test("g7 dist rejects an eager iframe and an http href", () => {
       ),
     }),
   );
-  assert.equal(v.length, 2);
+  // each element also carries an unapproved absolute URL
+  assert.equal(v.length, 4);
   assert.deepEqual(
-    g7Dist(distCtx({ pages: page('<a href="https://x.test">x</a>') })),
+    g7Dist(distCtx({ pages: page('<a href="https://d-human.fit">x</a>') })),
     [],
   );
 });

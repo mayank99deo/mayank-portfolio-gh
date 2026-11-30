@@ -59,7 +59,7 @@ export async function loadDistContext(
   const procEnv = opts.env ?? process.env;
   const terms = opts.terms ?? loadTerms(procEnv);
   const appDir = join(root, ".next", "server", "app");
-  const appFiles = walk(appDir).filter((f) => /\.(html|rsc)$/.test(f));
+  const appFiles = walk(appDir).filter((f) => /\.(html|rsc|body)$/.test(f));
   if (!appFiles.some((f) => f === "index.html"))
     throw new GuardConfigError("no build output found; run next build first");
 
@@ -80,6 +80,13 @@ export async function loadDistContext(
     texts.push({
       path: `.next/static/chunks/${f}`,
       text: await readFile(join(root, ".next", "static", "chunks", f), "utf8"),
+    });
+  }
+  const staticDir = join(root, ".next", "static");
+  for (const f of walk(staticDir).filter((f) => f.endsWith(".css"))) {
+    texts.push({
+      path: `.next/static/${f}`,
+      text: await readFile(join(staticDir, f), "utf8"),
     });
   }
   const home = pages.find((p) => p.route === "/")!;

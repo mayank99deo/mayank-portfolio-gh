@@ -15,6 +15,8 @@ import { g2, g2Dist } from "./rules/g2-everywhere.ts";
 import { g13 } from "./rules/g13-repo.ts";
 import { g14, g14Dist } from "./rules/g14-identifiers.ts";
 import { g15 } from "./rules/g15-repo-text.ts";
+import { g16 } from "./rules/g16-image-meta.ts";
+import { g17 } from "./rules/g17-lime.ts";
 import { g3 } from "./rules/g3-capability.ts";
 import { g4 } from "./rules/g4-facts.ts";
 import { g5 } from "./rules/g5-numbers.ts";
@@ -40,6 +42,8 @@ const SOURCE_RULES: SourceRule[] = [
   g13,
   g14,
   g15,
+  g16,
+  g17,
 ];
 const DIST_RULES: DistRule[] = [g2Dist, g7Dist, g9, g10, g11, g14Dist];
 

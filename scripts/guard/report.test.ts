@@ -19,6 +19,7 @@ import {
   listRepoFiles,
   listRepoFilesWithMode,
   loadSourceContext,
+  readRepoImages,
 } from "./load-source.ts";
 import { collectText } from "./text.ts";
 import {
@@ -117,4 +118,46 @@ test("listRepoFilesWithMode uses git in the repo unless a walk is asked for", (t
   assert.ok(git.files.includes("package.json"));
   assert.ok(!git.files.some((f) => f.startsWith("node_modules/")));
   assert.equal(listRepoFilesWithMode(root, { walk: true }).mode, "walk");
+});
+
+test("walk skips build folders only at the root", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-"));
+  try {
+    for (const d of [
+      "coverage",
+      ".next",
+      "src/app/coverage",
+      "src/.next",
+      "a/node_modules",
+      "node_modules",
+    ])
+      mkdirSync(join(dir, d), { recursive: true });
+    for (const f of [
+      "coverage/a.ts",
+      ".next/b.ts",
+      "src/app/coverage/a.ts",
+      "src/.next/c.ts",
+      "a/node_modules/b.ts",
+      "node_modules/c.ts",
+    ])
+      writeFileSync(join(dir, f), "x");
+    assert.deepEqual(listRepoFilesWithMode(dir, { walk: true }).files, [
+      "src/.next/c.ts",
+      "src/app/coverage/a.ts",
+    ]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("repo images carry their bytes", () => {
+  const dir = mkdtempSync(join(tmpdir(), "guard-"));
+  try {
+    writeFileSync(join(dir, "a.png"), Buffer.from([1, 2, 3]));
+    const [img] = readRepoImages(dir, ["a.png", "gone.png"]);
+    assert.equal(img.bytes, 3);
+    assert.deepEqual([...img.data], [1, 2, 3]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

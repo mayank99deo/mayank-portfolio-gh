@@ -17,7 +17,7 @@ export const g9: DistRule = (ctx: DistContext): Violation[] => {
   for (const p of ctx.pages) {
     const text = visibleText(p.html);
     for (const word of ["TODO", "CONFIRM"]) {
-      if (text.includes(word))
+      if (new RegExp(`\\b${word}\\b`).test(text))
         out.push({
           rule: "G9",
           level,

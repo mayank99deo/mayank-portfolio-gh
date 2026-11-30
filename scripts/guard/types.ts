@@ -26,7 +26,9 @@ export type RuleId =
   | "G12"
   | "G13"
   | "G14"
-  | "G15";
+  | "G15"
+  | "G16"
+  | "G17";
 
 export interface Violation {
   rule: RuleId;
@@ -69,7 +71,7 @@ export interface SourceContext {
   publicFiles: { path: string; bytes: number }[];
   repoFiles: string[]; // tracked and untracked-not-ignored paths (git), or every file under the root (walk)
   repoMode: "git" | "walk"; // how repoFiles was listed
-  repoImages: { path: string; bytes: number }[]; // image files among repoFiles, with sizes
+  repoImages: { path: string; bytes: number; data: Uint8Array }[]; // image files among repoFiles, with sizes and bytes
   repoTexts: { path: string; text: string }[]; // text files among repoFiles (see load-source.ts for skips)
   terms: Terms;
   env: GuardEnv;

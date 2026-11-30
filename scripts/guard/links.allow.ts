@@ -28,3 +28,22 @@ export function linkApproved(href: string): boolean {
     ? APPROVED.has(href)
     : APPROVED.has(trimSlash(href));
 }
+
+/** This site's own repository; commit links on the title block point here. */
+export const SITE_REPO = "https://github.com/mayank99deo/mayank-portfolio-gh";
+
+/** Namespace and vocabulary URLs that appear in markup and carry no link. */
+export const infraUrls: string[] = [
+  "http://www.w3.org/2000/svg",
+  "http://www.w3.org/1999/xlink",
+  "https://schema.org",
+];
+
+const INFRA = new Set(infraUrls.map(trimSlash));
+const COMMIT = new RegExp(`^${SITE_REPO}/commit(/[0-9a-f]{7,40})?$`);
+
+/** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored). */
+export function urlAllowed(url: string): boolean {
+  const u = trimSlash(url);
+  return linkApproved(url) || INFRA.has(u) || u === SITE_REPO || COMMIT.test(u);
+}

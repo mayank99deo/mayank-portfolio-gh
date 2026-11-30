@@ -16,6 +16,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Never linted: private notes and agent working files.
+    "private/**",
+    ".superpowers/**",
   ]),
 ]);
 

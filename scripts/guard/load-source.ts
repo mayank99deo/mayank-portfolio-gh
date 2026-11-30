@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -49,9 +49,10 @@ async function listPublic(
   return out.sort((a, b) => a.path.localeCompare(b.path));
 }
 
-// Build output, dependency stores and tool caches are never part of the source.
-const SKIP_DIRS = new Set([
-  "node_modules",
+// Dependency folders are skipped at any depth; build output, stores and tool caches only at the root, so a source
+// folder such as src/app/coverage is still scanned.
+const SKIP_ANYWHERE = new Set(["node_modules"]);
+const SKIP_AT_ROOT = new Set([
   ".next",
   ".git",
   ".pnpm-store",
@@ -63,7 +64,8 @@ const SKIP_DIRS = new Set([
 function walkFiles(root: string, rel = ""): string[] {
   const out: string[] = [];
   for (const e of readdirSync(join(root, rel), { withFileTypes: true })) {
-    if (SKIP_DIRS.has(e.name)) continue;
+    if (SKIP_ANYWHERE.has(e.name) || (!rel && SKIP_AT_ROOT.has(e.name)))
+      continue;
     const r = rel ? `${rel}/${e.name}` : e.name;
     if (e.isDirectory()) out.push(...walkFiles(root, r));
     else if (e.isFile()) out.push(r);
@@ -116,16 +118,17 @@ export function listRepoFiles(root: string): string[] {
 
 const IMAGE = /\.(png|jpe?g|gif|webp|avif|svg|ico|bmp|tiff?|heic)$/i;
 
-/** Sizes of the image files in a file list; missing files are skipped. */
+/** Sizes and bytes of the image files in a file list; missing files are skipped. */
 export function readRepoImages(
   root: string,
   files: string[],
-): { path: string; bytes: number }[] {
-  const out: { path: string; bytes: number }[] = [];
+): { path: string; bytes: number; data: Uint8Array }[] {
+  const out: { path: string; bytes: number; data: Uint8Array }[] = [];
   for (const path of files) {
     if (!IMAGE.test(path)) continue;
     try {
-      out.push({ path, bytes: statSync(join(root, path)).size });
+      const data = new Uint8Array(readFileSync(join(root, path)));
+      out.push({ path, bytes: data.length, data });
     } catch {
       /* listed but deleted from the working tree */
     }

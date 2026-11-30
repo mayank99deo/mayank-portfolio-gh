@@ -68,8 +68,8 @@ test("getProject finds by slug", () => {
 
 test("confirm links are dropped in production", () => {
   const links: Link[] = [
-    { label: "Safe", href: "https://example.com/a" },
-    { label: "Pending", href: "https://example.com/b", confirm: true },
+    { label: "Safe", href: "https://d-human.fit" },
+    { label: "Pending", href: "https://elecbim.vercel.app", confirm: true },
   ];
   assert.deepEqual(
     renderableLinks(links, "production").map((l) => l.label),

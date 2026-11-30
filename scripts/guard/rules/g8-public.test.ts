@@ -88,11 +88,13 @@ test("g8 rejects any image over 200 KB anywhere, once", () => {
   const ctx = makeCtx({
     repoFiles: ["assets/big.png", "public/big.webp", "src/app/favicon.ico"],
     repoImages: [
-      { path: "assets/big.png", bytes: 400 * 1024 },
-      { path: "public/big.webp", bytes: 201 * 1024 },
-      { path: "src/app/favicon.ico", bytes: 15 * 1024 },
+      { path: "assets/big.png", bytes: 400 * 1024, data: new Uint8Array() },
+      { path: "public/big.webp", bytes: 201 * 1024, data: new Uint8Array() },
+      { path: "src/app/favicon.ico", bytes: 15 * 1024, data: new Uint8Array() },
     ],
-    publicFiles: [{ path: "public/big.webp", bytes: 201 * 1024 }],
+    publicFiles: [
+      { path: "public/big.webp", bytes: 201 * 1024 },
+    ],
   });
   assert.deepEqual(
     g8(ctx).map((v) => v.file),

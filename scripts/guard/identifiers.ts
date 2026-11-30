@@ -147,3 +147,8 @@ export function redactIdentifiers(text: string): string {
       n.slice(0, h.index) + "•".repeat(h.length) + n.slice(h.index + h.length);
   return n;
 }
+
+/** How many times the approved phone number appears, in any formatting (tel: links included). */
+export function approvedPhoneHits(text: string): number {
+  return phoneMatches(normalize(text)).filter((p) => p.approved).length;
+}
