@@ -64,7 +64,9 @@ test("a badge opens the slip; Esc closes it and refocuses the badge", async ({
   await badge.click();
   await expect(badge).toHaveAttribute("aria-expanded", "true");
   await expect(slip).toBeVisible();
-  await expect(slip).toHaveAttribute("aria-live", "polite");
+  const status = page.getByRole("status").filter({ hasText: achievements[0].badge });
+  await expect(status).toContainText(achievements[0].title);
+  await expect(status).toBeAttached();
   await expect(slip.locator("b")).toHaveText(achievements[0].badge);
   await expect(slip).toContainText(achievements[0].title);
   await expect(slip).toContainText(achievements[0].detail);
@@ -80,6 +82,30 @@ test("a badge opens the slip; Esc closes it and refocuses the badge", async ({
   await expect(badge).toHaveAttribute("aria-expanded", "false");
   await second.click();
   await expect(slip).toBeHidden();
+});
+
+test("each badge is named with its title", async ({ page }) => {
+  await page.goto("/");
+  const badges = side(page).locator("button[data-js-badge]");
+  for (const [i, a] of achievements.entries())
+    await expect(badges.nth(i)).toHaveAttribute(
+      "aria-label",
+      `${a.badge}: ${a.title}`,
+    );
+});
+
+test("Esc closes the slip but leaves focus where the visitor moved it", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await side(page).locator("button[data-js-badge]").first().click();
+  await expect(page.locator("#badge-slip")).toBeVisible();
+  const search = page.locator("[data-js-palette]");
+  await search.focus();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#badge-slip")).toBeHidden();
+  await expect(search).toBeFocused();
 });
 
 test("More about me is closed at 390 and open at 1440, with no layout shift", async ({

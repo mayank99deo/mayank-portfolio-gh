@@ -61,7 +61,8 @@ function useBadgeSlip() {
   useEffect(() => {
     const slip = document.getElementById("badge-slip");
     const text = slip?.querySelector<HTMLElement>("[data-js-slip-text]");
-    if (!slip || !text) return;
+    const announce = document.querySelector<HTMLElement>("[data-js-announce]");
+    if (!slip || !text || !announce) return;
     let current: HTMLElement | null = null;
     const close = (refocus: boolean) => {
       if (!current) return;
@@ -69,6 +70,7 @@ function useBadgeSlip() {
       current = null;
       badge.setAttribute("aria-expanded", "false");
       slip.hidden = true;
+      announce.textContent = "";
       if (refocus) badge.focus();
     };
     const onClick = (e: MouseEvent) => {
@@ -84,18 +86,24 @@ function useBadgeSlip() {
       current?.setAttribute("aria-expanded", "false");
       current = badge;
       badge.setAttribute("aria-expanded", "true");
-      // Show the slip first, then swap its words one frame later: a live region announces what changes while it is
-      // on screen, not what it already held when it appeared.
+      // The slip shows now; its words (and the announcer's) are swapped one frame later. The announcer is a permanent
+      // visually hidden status element: a live region that toggles display is not reliably announced.
       slip.hidden = false;
       requestAnimationFrame(() => {
         if (current !== badge) return;
         text.replaceChildren(
           ...Array.from(body.childNodes, (n) => n.cloneNode(true)),
         );
+        announce.textContent = Array.from(body.children, (n) => n.textContent)
+          .filter(Boolean)
+          .join(". ");
       });
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && current) close(true);
+      if (e.key !== "Escape" || !current) return;
+      // Hand focus back only when it is on the page's body or in the sidebar; a field the visitor moved to keeps it.
+      const a = document.activeElement;
+      close(!a || a === document.body || !!a.closest(".side"));
     };
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKey);

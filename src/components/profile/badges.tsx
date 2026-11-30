@@ -41,7 +41,7 @@ export function Badges() {
               data-js-badge={a.id}
               aria-expanded="false"
               aria-controls="badge-slip"
-              aria-label={a.badge}
+              aria-label={`${a.badge}: ${a.title}`}
             >
               <svg viewBox="0 0 64 64" aria-hidden="true">
                 <circle cx="32" cy="32" r="31" fill="#FBFAF4" />
@@ -74,7 +74,9 @@ export function Badges() {
           );
         })}
       </div>
-      <div className="slip badge-slip" id="badge-slip" hidden aria-live="polite">
+      {/* The announcer is never hidden, so a screen reader hears what is written into it; the slip itself may come and go. */}
+      <p className="vh" role="status" data-js-announce />
+      <div className="slip badge-slip" id="badge-slip" hidden>
         <Face />
         <p data-js-slip-text />
         <span className="sig">— Mayank</span>
