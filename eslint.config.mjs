@@ -6,7 +6,7 @@ const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
   {
-    files: ["content/**/*.ts", "scripts/**/*.ts"],
+    files: ["content/**/*.ts", "scripts/**/*.ts", "src/lib/**/*.ts"],
     rules: { "@typescript-eslint/consistent-type-imports": "error" },
   },
   // Override default ignores of eslint-config-next.
