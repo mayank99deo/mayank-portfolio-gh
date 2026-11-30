@@ -81,16 +81,27 @@ export async function watchShift(page: Page): Promise<void> {
           if (!e.hadRecentInput) w.__cls = (w.__cls ?? 0) + e.value;
       }).observe({ type: "layout-shift", buffered: true });
     } catch {
-      // an engine without layout-shift entries: the sum stays 0
+      // an engine without layout-shift entries: no sum at all, so layoutShift() fails instead of reading a clean 0
+      delete w.__cls;
     }
   });
 }
 
-/** Sum of layout shifts since the document began (needs watchShift first). Waits a frame and 100 ms for late entries. */
+/**
+ * Sum of layout shifts since the document began. Waits a frame and 100 ms for late entries. Throws when there is no
+ * sum to read (watchShift was not called before the first goto, or the engine has no layout-shift entries), so a
+ * missing observer can never pass as "no shift".
+ */
 export async function layoutShift(page: Page): Promise<number> {
-  return page.evaluate(async () => {
+  const cls = await page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     await new Promise((r) => setTimeout(r, 100));
-    return (window as ShiftWindow).__cls ?? 0;
+    const sum = (window as ShiftWindow).__cls;
+    return typeof sum === "number" ? sum : null;
   });
+  if (cls === null)
+    throw new Error(
+      "layoutShift: no layout-shift sum on this page; call watchShift(page) before the first goto",
+    );
+  return cls;
 }
