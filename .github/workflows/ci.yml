@@ -50,4 +50,6 @@ jobs:
           path: |
             e2e/playwright-report
             e2e/.lighthouseci
+          # .lighthouseci is a dot folder: without this the Lighthouse reports never reach the artifact
+          include-hidden-files: true
           if-no-files-found: ignore
