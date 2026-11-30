@@ -9,6 +9,8 @@
 @import "../styles/base.css";
 @import "../styles/shell.css";
 @import "../styles/avatar.css";
+@import "../styles/sidebar.css";
+@import "../styles/badges.css";
 @import "../styles/titleblock.css";
 @import "../styles/signoff.css";
 @import "../styles/notfound.css";

@@ -1,0 +1,140 @@
+import { expect, test } from "@playwright/test";
+import { achievements } from "../../content/achievements.ts";
+import { profile } from "../../content/site.ts";
+import { axeClean, layoutShift } from "./helpers.ts";
+
+const side = (page: import("@playwright/test").Page) =>
+  page.getByRole("complementary", { name: "About Mayank" });
+
+test("the status pill reads role over company, and is not a link", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const pill = side(page).locator(".status");
+  await expect(pill.locator(".s-label")).toHaveText(profile.status.label);
+  await expect(pill.locator(".s-label")).toHaveText(
+    "Product Engineer · R&D (BIM)",
+  );
+  await expect(pill.locator(".s-org")).toHaveText("Pinnacle Infotech");
+  await expect(pill.locator("a")).toHaveCount(0);
+  await expect(side(page).getByRole("heading", { level: 1 })).toHaveText(
+    "Mayank Narayan",
+  );
+});
+
+test("Say hi goes to /contact and the phone number is not in the sidebar", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(
+    side(page).getByRole("link", { name: "Say hi" }),
+  ).toHaveAttribute("href", "/contact");
+  const text = await side(page).innerText();
+  expect(text).not.toContain(profile.phone.tel.replace(/\D/g, "").slice(-10));
+});
+
+test("eight badges, four to a row at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const badges = side(page).locator("button[data-js-badge]");
+  await expect(badges).toHaveCount(achievements.length);
+  expect(achievements.length).toBe(8);
+  const tops = await badges.evaluateAll((els) =>
+    els.map((e) => Math.round(e.getBoundingClientRect().top)),
+  );
+  const rows = [...new Set(tops)];
+  expect(rows).toHaveLength(2);
+  expect(tops.filter((t) => t === rows[0])).toHaveLength(4);
+  for (const box of await badges.evaluateAll((els) =>
+    els.map((e) => e.getBoundingClientRect().width),
+  ))
+    expect(Math.round(box)).toBe(64);
+});
+
+test("a badge opens the slip; Esc closes it and refocuses the badge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const badge = side(page).locator("button[data-js-badge]").first();
+  const slip = page.locator("#badge-slip");
+  await expect(slip).toBeHidden();
+  await expect(badge).toHaveAttribute("aria-controls", "badge-slip");
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+  await badge.click();
+  await expect(badge).toHaveAttribute("aria-expanded", "true");
+  await expect(slip).toBeVisible();
+  await expect(slip).toHaveAttribute("aria-live", "polite");
+  await expect(slip.locator("b")).toHaveText(achievements[0].badge);
+  await expect(slip).toContainText(achievements[0].title);
+  await expect(slip).toContainText(achievements[0].detail);
+  await expect(slip).toContainText("— Mayank");
+  await page.keyboard.press("Escape");
+  await expect(slip).toBeHidden();
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+  await expect(badge).toBeFocused();
+  // Another badge swaps the text, and a second click on the same one closes it.
+  const second = side(page).locator("button[data-js-badge]").nth(1);
+  await second.click();
+  await expect(slip.locator("b")).toHaveText(achievements[1].badge);
+  await expect(badge).toHaveAttribute("aria-expanded", "false");
+  await second.click();
+  await expect(slip).toBeHidden();
+});
+
+test("More about me is closed at 390 and open at 1440, with no layout shift", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const more = side(page).locator("details.more");
+  await expect(more).not.toHaveAttribute("open", "");
+  expect(await layoutShift(page)).toBe(0);
+  // follows the viewport
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(more).toHaveAttribute("open", "");
+  await page.reload();
+  await expect(more).toHaveAttribute("open", "");
+  expect(await layoutShift(page)).toBe(0);
+});
+
+test("the clock reads India time", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await expect(side(page).locator("[data-js-clock]")).toHaveText(
+    /^\d{1,2}:\d{2} (am|pm) in India$/,
+  );
+});
+
+test("the avatar loads first and sits on its disc", async ({ page }) => {
+  await page.goto("/");
+  const img = side(page).locator(".sticker img");
+  await expect(img).toHaveAttribute("fetchpriority", "high");
+  await expect(img).toHaveAttribute("srcset", /300w.*600w/);
+  await expect(img).toHaveAttribute("alt", profile.avatar.alt);
+});
+
+test("the sidebar lists role, place, links, achievements and channels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const s = side(page);
+  await expect(s).toContainText(profile.location);
+  await expect(s.getByRole("link", { name: "Resume" })).toHaveAttribute(
+    "href",
+    "/resume",
+  );
+  await expect(s.getByRole("link", { name: "LinkedIn" })).toBeVisible();
+  await expect(s.getByRole("link", { name: "Code on GitHub" })).toBeVisible();
+  await expect(s.locator(".channels")).toContainText("I post as");
+  await expect(s.locator(".channels a")).toHaveCount(0);
+});
+
+test("the sidebar passes axe, closed and open", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  await axeClean(page);
+  await side(page).locator("button[data-js-badge]").nth(3).click();
+  await axeClean(page);
+});

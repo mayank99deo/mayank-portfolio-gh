@@ -1,0 +1,92 @@
+/* Achievement stickers and the paper slip they open (design v3 §3.1, §5.4). Only paper and stickers cast shadows. */
+.defs {
+  position: absolute;
+}
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.badge {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.5))
+    drop-shadow(0 5px 6px rgba(0, 0, 0, 0.35));
+  transition: translate var(--dur-2) var(--ease-out);
+}
+.badge:hover,
+.badge[aria-expanded="true"] {
+  translate: 0 -2px;
+}
+.badge svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+.badge:focus-visible {
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+@media (max-width: 768px) {
+  .badge:hover,
+  .badge[aria-expanded="true"] {
+    translate: none;
+  }
+}
+
+/* The slip: sheet paper with a little tooth, the ink focus ring inside it (base.css), his face and his signature. */
+.badge-slip {
+  position: relative;
+  margin-top: 16px;
+  padding: 11px 14px 12px 48px;
+  border-radius: var(--r-paper);
+  background:
+    var(--tooth) 0 0/220px 220px,
+    var(--color-sheet);
+  color: var(--color-sheet-ink);
+  box-shadow: var(--shadow-slip);
+}
+.badge-slip[hidden] {
+  display: none;
+}
+.badge-slip .face {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 26px;
+  height: 26px;
+}
+.badge-slip p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+}
+.badge-slip b {
+  display: block;
+  font-weight: 650;
+}
+.badge-slip p > span {
+  display: block;
+}
+.badge-slip .slip-fact {
+  font-weight: 650;
+  color: var(--color-sheet-muted);
+}
+.badge-slip .slip-detail {
+  color: var(--color-sheet-muted);
+}
+.badge-slip .sig {
+  display: block;
+  width: max-content;
+  margin-top: 4px;
+  font: 400 17px/20px var(--font-hand);
+  color: var(--color-ballpoint);
+  rotate: -1.5deg;
+  transform-origin: left;
+}
+@media (prefers-contrast: more) {
+  .badge-slip {
+    background-image: none;
+  }
+}

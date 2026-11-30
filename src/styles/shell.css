@@ -214,12 +214,6 @@ body:not(:has([data-js-keynote])) .notes-toggle {
   flex-direction: column;
   gap: 44px;
 }
-/* Skeleton name until the sidebar lands (Task 6). */
-.side .name {
-  margin: 0;
-  font: 900 30px/32px var(--font-display);
-  letter-spacing: -0.025em;
-}
 
 /* ---------- Footer row ---------- */
 .site-foot {
@@ -290,9 +284,5 @@ body:not(:has([data-js-keynote])) .notes-toggle {
   .layout {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
-  }
-  .side .name {
-    font-size: 24px;
-    line-height: 26px;
   }
 }
