@@ -1,0 +1,100 @@
+/* The wall behind his sticker. Lime belongs to the avatar disc and the face crops (and the Digital Mayank reel tile in
+   reels.css), nowhere else: guard G17 allows the wall colour only in these files.
+   - .face     a round crop on the wall with a paper ring: header, README commit line, composer, note slips.
+   - .sticker  the cut-out on its disc, head breaking out of the circle (v1 geometry): the 404, then the sidebar. */
+:root {
+  /* wall fibre, multiplied into the lime: a 360 px tile, rasterised once */
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .09' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .40  0 0 0 0 .30  0 0 0 -.9 .62'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+
+.face {
+  display: inline-block;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: var(--color-wall);
+  box-shadow: 0 0 0 2px var(--color-paper);
+}
+.face img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* --a is the disc's diameter; the picture is 1.1216 x that, so the head rises above the circle. */
+.sticker {
+  --a: 200px;
+  --drop: calc(var(--a) * 0.035);
+  position: relative;
+  display: block;
+  width: var(--a);
+  height: calc(var(--a) * 1.1216);
+  filter: var(--shadow-sticker);
+}
+.sticker .disc,
+.sticker::after {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: var(--a);
+  height: var(--a);
+  border-radius: 50%;
+}
+.sticker .disc {
+  background:
+    var(--fibre) 0 0/360px 360px,
+    var(--color-wall);
+  background-blend-mode: multiply;
+}
+/* a lime ring over the lower half hides the seam where the hoodie meets the circle */
+.sticker::after {
+  content: "";
+  border: 3px solid var(--color-wall);
+  clip-path: inset(50% 0 0 0);
+  pointer-events: none;
+}
+.sticker img {
+  position: absolute;
+  bottom: calc(-1 * var(--drop));
+  left: calc(var(--a) * -0.0608);
+  width: calc(var(--a) * 1.1216);
+  height: calc(var(--a) * 1.1216);
+  max-width: none;
+  /* everything above the disc's centre line, plus the disc itself below it */
+  -webkit-mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(
+      circle calc(var(--a) / 2) at 50% calc(100% - var(--a) / 2 - var(--drop)),
+      #000 99.5%,
+      transparent 100%
+    );
+  -webkit-mask-size:
+    100% calc(var(--a) * 0.6216 - var(--drop)),
+    100% 100%;
+  -webkit-mask-position:
+    top,
+    0 0;
+  -webkit-mask-repeat: no-repeat;
+  mask-image:
+    linear-gradient(#000 0 0),
+    radial-gradient(
+      circle calc(var(--a) / 2) at 50% calc(100% - var(--a) / 2 - var(--drop)),
+      #000 99.5%,
+      transparent 100%
+    );
+  mask-size:
+    100% calc(var(--a) * 0.6216 - var(--drop)),
+    100% 100%;
+  mask-position:
+    top,
+    0 0;
+  mask-repeat: no-repeat;
+}
+
+@media (prefers-contrast: more) {
+  .sticker .disc {
+    background-image: none;
+  }
+}

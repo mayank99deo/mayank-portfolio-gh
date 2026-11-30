@@ -1,0 +1,48 @@
+/* The "Mayank" sign-off band (spec §5.10): the word sits whole inside a 28 px gutter, which the border ticker will
+   run through (Task 11). Typed on once per view, then it rests at a 16% ghost (v2 timings). */
+.signoff {
+  position: relative;
+  padding: 28px;
+  background: var(--color-desk-deep);
+  border-top: 1px solid var(--color-rule-soft);
+}
+.signoff-in {
+  max-width: 1232px;
+  margin: 0 auto;
+  padding: clamp(6px, 1.6vw, 20px) 0 clamp(2px, 0.8vw, 10px);
+}
+.signoff .word {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--color-text);
+}
+
+.signoff.armed .word path {
+  opacity: 0;
+}
+.signoff.play .word path {
+  animation: mk-type 1ms steps(1, end) forwards;
+  animation-delay: calc(var(--i) * 38ms);
+}
+.signoff.play .word {
+  animation: mk-rest 600ms cubic-bezier(0.33, 0, 0.2, 1) 1930ms forwards;
+}
+@keyframes mk-type {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes mk-rest {
+  to {
+    opacity: 0.16;
+  }
+}
+
+/* Never armed under reduced motion; if it somehow is, the word still shows in full. */
+@media (prefers-reduced-motion: reduce) {
+  .signoff .word,
+  .signoff .word path {
+    opacity: 1 !important;
+  }
+}

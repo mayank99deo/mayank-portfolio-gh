@@ -1,0 +1,67 @@
+/* The drawing title block (design v3 §5.12): steel frame, steel-dark inner rules, Archivo caps labels. */
+.tblock {
+  margin: 0 0 0 auto;
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr 1.1fr;
+  min-width: min(560px, 100%);
+  border: 1.5px solid var(--color-steel);
+  color: var(--color-text);
+}
+.tblock div {
+  padding: 6px 10px 7px;
+  border-left: 1px solid var(--color-steel-dark);
+}
+/* the first cell of each row sits on the frame */
+.tblock div:nth-child(-n + 2) {
+  border-left: 0;
+}
+.tblock .tb-title {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-steel-dark);
+}
+.tblock dt {
+  font: 600 11px/14px var(--font-text);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--color-text-subtle);
+}
+.tblock dd {
+  margin: 2px 0 0;
+  font: 500 13px/18px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+.tblock .tb-title dd {
+  margin: 0;
+  font: 900 15px/20px var(--font-display);
+  letter-spacing: -0.01em;
+}
+.tblock code {
+  font: 500 12px/18px var(--font-code);
+  color: var(--color-text);
+}
+.tblock a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.tblock a:hover {
+  text-decoration-color: var(--color-text);
+}
+
+/* Phones: the title row, then a 2 x 2 grid. */
+@media (max-width: 768px) {
+  .tblock {
+    grid-template-columns: 1fr 1fr;
+    min-width: 0;
+    width: 100%;
+  }
+  .tblock div:nth-child(4) {
+    border-left: 0;
+  }
+  .tblock div:nth-child(n + 4) {
+    border-top: 1px solid var(--color-steel-dark);
+  }
+}

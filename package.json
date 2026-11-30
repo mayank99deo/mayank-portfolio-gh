@@ -8,7 +8,7 @@
     "guard": "node scripts/guard/run.ts --source",
     "guard:dist": "node scripts/guard/run.ts --dist",
     "test": "node --test \"scripts/**/*.test.ts\" \"src/lib/**/*.test.ts\"",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "build": "node scripts/guard/run.ts --source && next build && node scripts/guard/run.ts --dist",
     "start": "next start",

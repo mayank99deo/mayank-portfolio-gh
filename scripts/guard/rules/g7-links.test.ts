@@ -236,6 +236,20 @@ test("absoluteUrls stops at delimiters and trims punctuation", () => {
   assert.deepEqual(absoluteUrls("no urls here, /relative/path"), []);
 });
 
+test("urlAllowed treats the dots in the site repo as dots", () => {
+  // The commit pattern is built from SITE_REPO; unescaped, each "." would match any character.
+  assert.ok(urlAllowed(`${SITE_REPO}/commit/abcdef1`));
+  for (const u of [
+    "https://github-com/mayank99deo/mayank-portfolio-gh/commit/abcdef1",
+    "https://githubXcom/mayank99deo/mayank-portfolio-gh/commit/abcdef1",
+    "https://github-com/mayank99deo/mayank-portfolio-gh",
+    `${SITE_REPO}/commit/abcdef1/extra`,
+    `${SITE_REPO}/commit/ABCDEF1`,
+    `${SITE_REPO}xcommit/abcdef1`,
+  ])
+    assert.ok(!urlAllowed(u), u);
+});
+
 test("urlAllowed matches approved links, infra, the site repo and its commits", () => {
   assert.ok(urlAllowed("https://elecbim.vercel.app/"));
   assert.ok(urlAllowed("https://schema.org"));

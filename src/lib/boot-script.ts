@@ -1,0 +1,35 @@
+// The one inline head script. It runs before first paint and sets attributes on <html> that CSS reads, so nothing
+// moves when the islands hydrate:
+//   data-js        always: JS is on (CSS shows JS-only controls, hides no-JS fallbacks);
+//   data-banner    "off" when the first-visit banner was dismissed (localStorage);
+//   data-keys      "off" when single-key shortcuts were turned off (localStorage);
+//   data-quip      0..n-1, the README one-liner for this visit, kept for the session (sessionStorage);
+//   data-track     build | automate | create from ?track=, nothing for any other value.
+// Every storage call is wrapped: blocked storage just means defaults. The output is a constant: the only input is
+// the quip count, forced to a whole number, so the string can be hashed for a CSP later (Plan 5).
+import { STORE } from "./keys.ts";
+
+const TRACKS = ["build", "automate", "create"];
+
+export function bootScript(quipCount: number): string {
+  const n = Number.isFinite(quipCount) ? Math.max(0, Math.floor(quipCount)) : 0;
+  const k = (s: string) => JSON.stringify(s);
+  return [
+    "(function(){try{",
+    "var d=document.documentElement;",
+    'd.setAttribute("data-js","");',
+    "function g(s,k){try{return s().getItem(k)}catch(e){return null}}",
+    "function L(){return localStorage}function S(){return sessionStorage}",
+    `if(g(L,${k(STORE.banner)})==="off")d.setAttribute("data-banner","off");`,
+    `if(g(L,${k(STORE.keys)})==="off")d.setAttribute("data-keys","off");`,
+    `var n=${n};`,
+    "if(n>0){",
+    `var q=g(S,${k(STORE.quip)}),i=/^\\d+$/.test(q||"")?+q:-1;`,
+    "if(i<0||i>=n){i=Math.floor(Math.random()*n);",
+    `try{sessionStorage.setItem(${k(STORE.quip)},String(i))}catch(e){}}`,
+    'd.setAttribute("data-quip",String(i))}',
+    "try{var m=/[?&]track=([^&#]*)/.exec(location.search),t=m&&m[1];",
+    `if(${JSON.stringify(TRACKS)}.indexOf(t)>=0)d.setAttribute("data-track",t)}catch(e){}`,
+    "}catch(e){}})()",
+  ].join("");
+}

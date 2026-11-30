@@ -1,0 +1,171 @@
+/* The 404 (Alph §4.9): main runs on, a branch leaves it and stops at a red-pen cross, and his sticker stands off to
+   the side. Marks in view: the strike, the cross and the hand note. */
+.nf {
+  padding: 56px 0 80px;
+}
+.nf-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  grid-template-areas:
+    "draw sticker"
+    "copy sticker";
+  column-gap: 56px;
+  align-items: start;
+  max-width: 960px;
+}
+.nf-draw {
+  grid-area: draw;
+}
+.nf-sticker {
+  grid-area: sticker;
+  justify-self: center;
+  padding-top: 24px;
+}
+.nf-sticker .sticker {
+  --a: 200px;
+  rotate: 6deg;
+}
+.nf-copy {
+  grid-area: copy;
+  min-width: 0;
+}
+
+/* ---------- The drawing ---------- */
+.nf-branch {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.nf-branch.narrow {
+  display: none;
+}
+.nf-label {
+  font: 500 12px var(--font-code);
+  fill: var(--color-text-subtle);
+}
+.nf-main {
+  fill: none;
+  stroke: var(--color-steel);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.nf-detour {
+  fill: none;
+  stroke: var(--color-text-subtle);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-dasharray: 5 6;
+}
+.nf-node {
+  fill: var(--color-desk);
+  stroke: var(--color-steel);
+  stroke-width: 2;
+}
+.nf-node.off {
+  stroke: var(--color-text-subtle);
+}
+.nf-cross path {
+  fill: none;
+  stroke: var(--color-coral);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.nf-here {
+  font: 400 17px var(--font-hand);
+  fill: var(--color-pencil);
+}
+
+/* ---------- The words ---------- */
+.nf h1 {
+  margin: 36px 0 18px;
+  max-width: 18ch;
+  font: 900 clamp(28px, 3.4vw, 44px) / 1.14 var(--font-display);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+/* the red pen on night is coral: two passes through "route" */
+.nf .strike {
+  position: relative;
+  display: inline-block;
+}
+.nf .strike::after {
+  content: "";
+  position: absolute;
+  left: -0.12em;
+  right: -0.1em;
+  top: 38%;
+  height: 0.42em;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 12' preserveAspectRatio='none'%3E%3Cpath d='M1.5 8.2C14 6.4 31 7.6 47 5.9S79 3.9 98.5 4.8' fill='none' stroke='%23FF8A7A' stroke-width='3.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M6 9.6C25 8.1 52 7.4 95 6.1' fill='none' stroke='%23FF8A7A' stroke-width='1.6' stroke-linecap='round' opacity='.7' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 0/100% 100% no-repeat;
+}
+.nf-error {
+  margin: 0;
+  color: var(--color-text-muted);
+  font: 400 13px/20px var(--font-code);
+  overflow-wrap: anywhere;
+}
+.nf-hint {
+  min-height: 20px;
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+}
+.nf-hint a {
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.nf-hint a:hover {
+  text-decoration-color: var(--color-text);
+}
+.nf-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+.nf-actions kbd {
+  margin-left: 2px;
+}
+html:not([data-js]) .nf-search {
+  display: none;
+}
+
+/* Phones: three commits, the sticker above the headline at half width, stacked buttons. */
+@media (max-width: 768px) {
+  .nf {
+    padding: 32px 0 56px;
+  }
+  .nf-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "draw"
+      "sticker"
+      "copy";
+  }
+  .nf-branch.wide {
+    display: none;
+  }
+  .nf-branch.narrow {
+    display: block;
+  }
+  .nf-sticker {
+    justify-self: start;
+    padding: 20px 0 0 8px;
+  }
+  .nf-sticker .sticker {
+    --a: calc((100vw - 32px) / 2 * 0.9);
+  }
+  .nf h1 {
+    margin-top: 24px;
+    font-size: 27px;
+    line-height: 1.18;
+  }
+  .nf-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

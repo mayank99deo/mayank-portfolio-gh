@@ -40,7 +40,10 @@ export const infraUrls: string[] = [
 ];
 
 const INFRA = new Set(infraUrls.map(trimSlash));
-const COMMIT = new RegExp(`^${SITE_REPO}/commit(/[0-9a-f]{7,40})?$`);
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const COMMIT = new RegExp(
+  `^${escapeRegExp(SITE_REPO)}/commit(/[0-9a-f]{7,40})?$`,
+);
 
 /** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored). */
 export function urlAllowed(url: string): boolean {

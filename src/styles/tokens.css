@@ -1,0 +1,87 @@
+/* Design v3 §5.1 tokens: "laid out on his desk". Colour comes from objects, not from a brand accent.
+   Every colour is a Tailwind theme colour, so `var(--color-desk)` in CSS and `bg-desk` in markup are the same value.
+   Lime (wall, hot) is the wall behind his sticker: only avatar.css and reels.css may use it (guard G17). */
+@theme {
+  --color-*: initial;
+
+  /* night: the desk with the lamp off */
+  --color-desk: #17120e;
+  --color-desk-deep: #100c09;
+  --color-plate: #1f1914;
+  --color-plate-raised: #28211b;
+  --color-rule: #3a3129;
+  --color-rule-soft: #2a231d;
+  --color-rule-strong: #887c6d;
+  --color-text: #f4eee4;
+  --color-text-muted: #b5aa9a;
+  --color-text-subtle: #9c9080;
+
+  /* things on the desk */
+  --color-sheet: #efeadc;
+  --color-sheet-ink: #1b1a17;
+  --color-sheet-muted: #5b5549;
+  --color-notebook: #f5f2ea;
+  --color-nb-rule: #a7b8d6;
+  --color-ink: #141416;
+  --color-paper: #fbfaf4;
+  --color-redline: #b42d1c;
+  --color-coral: #ff8a7a;
+  --color-ballpoint: #2a3c9c;
+  --color-rail: #f3c02e;
+  --color-kraft: #b98c5e;
+  --color-kraft-edge: #8a6640;
+  --color-copper: #6a4e33;
+  --color-steel: #8f8576;
+  --color-steel-dark: #5a5146;
+  --color-pad: #8f7a62;
+
+  /* kept, restricted */
+  --color-wall: #b5d556;
+  --color-hot: #d9ff6e;
+  --color-pencil: #efcfbb;
+
+  /* career graph: resistor colour code, 0 black 1 brown 2 red 3 orange 4 yellow */
+  --color-r0: #2a221b;
+  --color-r1: #633d22;
+  --color-r2: #cc4430;
+  --color-r3: #f08530;
+  --color-r4: #f3c02e;
+
+  /* tracks */
+  --color-t-build: #f2a33a;
+  --color-t-automate: #7dadf0;
+  --color-t-create: #f48cb6;
+  --color-t-analyse: #5ccfbe;
+
+  /* faces: next/font sets the --nf-* families on <html>; the fallbacks never reach for a script or serif face */
+  --font-text: var(--nf-text), system-ui, -apple-system, sans-serif;
+  --font-display: var(--nf-display), "Arial Black", sans-serif;
+  --font-hand: var(--nf-hand), var(--nf-text), sans-serif;
+  --font-code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* motion (riz-frontend §4): exits run at about 0.7x the enter duration */
+  --dur-1: 120ms;
+  --dur-2: 200ms;
+  --dur-3: 320ms;
+  --dur-4: 640ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-move: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: linear(0, 0.22 8%, 0.64 18%, 0.93 30%, 1.03 42%, 1.01 60%, 1);
+}
+
+/* Radius by material, and the only shadows: paper and stickers cast them, plates and chrome never do. */
+:root {
+  --r-paper: 3px;
+  --r-plate: 6px;
+  --r-overlay: 10px;
+  --r-reel: 14px;
+  --r-pill: 999px;
+  --shadow-sheet:
+    0 1px 0 rgba(0, 0, 0, 0.6), 0 22px 36px -20px rgba(0, 0, 0, 0.9),
+    0 2px 6px rgba(0, 0, 0, 0.35);
+  --shadow-slip:
+    0 1px 0 rgba(0, 0, 0, 0.6), 0 12px 20px -12px rgba(0, 0, 0, 0.85);
+  --shadow-sticker: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 10px 14px rgba(0, 0, 0, 0.45));
+}

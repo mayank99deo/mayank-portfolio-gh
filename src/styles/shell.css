@@ -1,0 +1,298 @@
+/* Shell (design v3 §7; the mock's header, tabs, layout and footer row): GitHub's frame in neutrals. Colour stays on
+   objects and marks; the only mark here is the pencil stroke under the current tab. */
+:root {
+  --side: 296px;
+  --gutter: 28px;
+  --tab-stroke: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 7' preserveAspectRatio='none'%3E%3Cpath d='M1.5 4.6C18 3.1 37 4.2 55 3.3S86 2.6 98.5 3.6' fill='none' stroke='%23EFCFBB' stroke-width='3.2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E");
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  /* inline only: .wrap shares elements with blocks that set their own vertical padding (.layout, .nf-grid) */
+  padding-inline: 24px;
+}
+
+.ico {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+  flex: none;
+  vertical-align: text-bottom;
+}
+
+/* ---------- Buttons: ghost by default; the one filled button in a view is paper ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.btn:hover {
+  background: var(--color-plate-raised);
+  border-color: var(--color-text-muted);
+}
+.btn-paper {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+.btn-paper:hover {
+  background: #fff;
+  border-color: #fff;
+}
+
+/* ---------- Header ---------- */
+.hdr {
+  position: relative;
+  height: 56px;
+  flex: none;
+  background:
+    var(--desk-grain) 0 0/240px 240px,
+    var(--color-desk-deep);
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.hdr .wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+}
+.skip {
+  position: absolute;
+  left: 16px;
+  top: 12px;
+  z-index: 10;
+  translate: 0 -200%;
+}
+.skip:focus-visible {
+  translate: none;
+}
+.mark {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+.mark .node {
+  transition:
+    fill var(--dur-1) var(--ease-out),
+    stroke var(--dur-1) var(--ease-out);
+}
+.mark:hover .node {
+  fill: var(--color-pencil);
+  stroke: var(--color-pencil);
+}
+.search {
+  flex: 0 1 320px;
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 6px 0 10px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  color: var(--color-text-muted);
+  text-align: left;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.search:hover {
+  border-color: var(--color-text-muted);
+  color: var(--color-text);
+}
+.search span {
+  flex: 1;
+}
+.notes-toggle[aria-pressed="true"] {
+  background: var(--color-plate-raised);
+  border-color: var(--color-text-muted);
+}
+/* The tour has nothing to show on a page without keynotes. */
+body:not(:has([data-js-keynote])) .notes-toggle {
+  display: none;
+}
+
+/* ---------- Tabs: GitHub's UnderlineNav; the current tab is underlined in pencil ---------- */
+.tabs {
+  margin-top: 8px;
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.tabs nav {
+  display: flex;
+  gap: 4px;
+  padding-left: calc(var(--side) + var(--gutter));
+  /* room under the tabs for the stroke, which overlaps the border; the tab bar may scroll sideways */
+  padding-bottom: 4px;
+  margin-bottom: -4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs nav::-webkit-scrollbar {
+  display: none;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 10px;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.tab:hover {
+  color: var(--color-text);
+}
+.tab .ico {
+  color: var(--color-text-subtle);
+}
+.tab[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 650;
+}
+.tab[aria-current="page"] .ico {
+  color: var(--color-text);
+}
+.tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: -3px;
+  height: 7px;
+  pointer-events: none;
+  background: var(--tab-stroke) 0 0/100% 100% no-repeat;
+}
+.tab:focus-visible {
+  outline-offset: -2px;
+}
+.counter {
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--color-plate-raised);
+  color: var(--color-text);
+  font: 600 12px/18px var(--font-text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Two columns: the profile on the left, the work on the right ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, 1fr);
+  gap: var(--gutter);
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.side,
+.main {
+  min-width: 0;
+}
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+}
+/* Skeleton name until the sidebar lands (Task 6). */
+.side .name {
+  margin: 0;
+  font: 900 30px/32px var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* ---------- Footer row ---------- */
+.site-foot {
+  margin-top: auto;
+}
+.foot {
+  padding: 20px 0;
+  border-top: 1px solid var(--color-rule-soft);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.foot .wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 18px;
+}
+.foot-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.foot nav a {
+  transition: color var(--dur-1) var(--ease-out);
+}
+.foot nav a:hover {
+  color: var(--color-text);
+}
+
+@media (max-width: 1012px) {
+  :root {
+    --side: 240px;
+    --gutter: 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .wrap {
+    padding-inline: 16px;
+  }
+  .hdr .wrap {
+    gap: 10px;
+  }
+  .search {
+    flex: 0 0 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .search span,
+  .search kbd,
+  .hdr .say-hi {
+    display: none;
+  }
+  .tabs nav {
+    padding-left: 0;
+    margin: 0 -8px -4px;
+    /* the bar scrolls sideways on phones: fade its far edge so the cut-off tab reads as "more" */
+    padding-right: 20px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 20px), transparent);
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+  .side .name {
+    font-size: 24px;
+    line-height: 26px;
+  }
+}

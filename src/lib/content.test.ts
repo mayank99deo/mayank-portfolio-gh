@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { existsSync, statSync } from "node:fs";
 import {
   getFeatured,
   getProject,
@@ -470,4 +471,17 @@ test("composer and sign-off copy", () => {
 test("currentRole and nextStation read content", () => {
   assert.equal(currentRole(), "Executive Engineer, Product & R&D (BIM) at Pinnacle Infotech");
   assert.equal(nextStation()?.title, "Groww autotrader");
+});
+
+test("avatar files exist and stay small", () => {
+  // Byte limits per file: the 600 px avatar, the 300 px copy and the 64 px face crop.
+  const limits = { src: 60, small: 20, face: 6 } as const;
+  for (const [key, kb] of Object.entries(limits) as [keyof typeof limits, number][]) {
+    const path = profile.avatar[key];
+    assert.match(path, /^\/[a-z0-9-]+\.webp$/, key);
+    const file = new URL(`../../public${path}`, import.meta.url);
+    assert.ok(existsSync(file), `${path} is missing from public/`);
+    const bytes = statSync(file).size;
+    assert.ok(bytes <= kb * 1024, `${path} is ${bytes} bytes, over ${kb} KB`);
+  }
 });
