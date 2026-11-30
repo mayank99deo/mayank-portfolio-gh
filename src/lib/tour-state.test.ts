@@ -1,6 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { closeLatest, readLabel, setOn, toggleNote } from "./tour-state.ts";
+import {
+  announcement,
+  closeLatest,
+  readLabel,
+  setOn,
+  toggleNote,
+} from "./tour-state.ts";
 import type { TourState } from "./tour-state.ts";
 
 const OFF: TourState = { on: false, open: [], read: [] };
@@ -59,4 +65,15 @@ test("the state functions never change the state they are given", () => {
   closeLatest(s);
   setOn(s, false);
   assert.deepEqual(s, copy);
+});
+
+test("opening a note announces its words and the count; a closed note says nothing", () => {
+  const s = toggleNote(toggleNote(on(), 3), 2);
+  assert.equal(
+    announcement(s, 2, "Words on the slip.", 4),
+    "Words on the slip. 2 of 4 read.",
+  );
+  assert.equal(announcement(s, 1, "Never opened.", 4), "");
+  assert.equal(announcement(toggleNote(s, 2), 2, "Closed again.", 4), "");
+  assert.equal(announcement(setOn(s, false), 3, "Notes off.", 4), "");
 });

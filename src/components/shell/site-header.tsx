@@ -41,6 +41,8 @@ export function SiteHeader() {
             {readLabel({ on: false, open: [], read: [] }, tour.length)}
           </span>
         </button>
+        {/* Never hidden: the tour island writes an opened note here so screen readers hear it. */}
+        <span className="vh" role="status" data-js-notes-status />
         <a className="btn say-hi" href={pageFor("contact").path}>
           {pageFor("contact").label}
         </a>

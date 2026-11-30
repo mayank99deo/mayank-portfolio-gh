@@ -41,3 +41,13 @@ export function closeLatest(s: TourState): {
 export function readLabel(s: TourState, total: number): string {
   return `${new Set(s.read).size} of ${total} read`;
 }
+
+/** What the status line says when note i opens: its words, then the count. Nothing when note i is not open. */
+export function announcement(
+  s: TourState,
+  i: number,
+  words: string,
+  total: number,
+): string {
+  return s.open.includes(i) ? `${words} ${readLabel(s, total)}.` : "";
+}

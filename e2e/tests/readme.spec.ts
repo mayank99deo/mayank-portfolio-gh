@@ -113,6 +113,13 @@ test('"Show me around" opens note 1 and the header reads "1 of 4 read"', async (
   await expect(slip).toBeInViewport();
   await expect(slip).toContainText(tour[0].body);
   await expect(slip).toContainText("— Mayank");
+  // screen readers hear the note and the count through the header's status line, and can browse to it by heading
+  const status = page.locator("[data-js-notes-status]");
+  await expect(status).toHaveAttribute("role", "status");
+  await expect(status).toHaveText(`${tour[0].body} 1 of 4 read.`);
+  await expect(slip.getByRole("heading", { level: 3 })).toHaveText(
+    `Note from Mayank, about ${tour[0].about}`,
+  );
   await expect(keynote(page, 1)).toHaveAttribute(
     "aria-controls",
     `note-${tour[0].anchorId}`,
@@ -130,6 +137,7 @@ test("Esc closes it and focuses keynote 1", async ({ page }) => {
   await expect(slip).toBeHidden();
   await expect(keynote(page, 1)).toHaveAttribute("aria-expanded", "false");
   await expect(keynote(page, 1)).toBeFocused();
+  await expect(page.locator("[data-js-notes-status]")).toHaveText("");
   // the count keeps what was read; the notes stay on
   await expect(page.locator("[data-js-notes-count]")).toHaveText("1 of 4 read");
   await expect(keynote(page, 1)).toBeVisible();
@@ -149,6 +157,21 @@ test("the header toggle shows and hides the keynotes, and off closes every note"
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(noteFor(page, tour[0].anchorId)).toBeHidden();
   await expect(keynote(page, 1)).toBeHidden();
+});
+
+test("turning the notes off from a focused keynote hands focus to the Notes button", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const toggle = page.locator("[data-js-notes]");
+  await toggle.click();
+  await keynote(page, 1).focus();
+  await expect(keynote(page, 1)).toBeFocused();
+  // a click that does not move focus (Safari never focuses a clicked button), so the keynote still has it
+  await toggle.dispatchEvent("click");
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(keynote(page, 1)).toBeHidden();
+  await expect(toggle).toBeFocused();
 });
 
 test('the README text has no "by day"', async ({ page }) => {

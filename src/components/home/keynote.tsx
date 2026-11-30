@@ -27,11 +27,15 @@ export function Keynote({ anchorId, n }: { anchorId: string; n: number }) {
   );
 }
 
-/** The slip: his face, the note, his signature in ballpoint. Non-modal; it never takes focus. */
+/**
+ * The slip: his face, the note, his signature in ballpoint. Non-modal; it never takes focus. A visually hidden heading
+ * names it for screen readers browsing by heading (Alph §3); the tour island reads its words out when it opens.
+ */
 export function NoteSlip({ anchorId }: { anchorId: string }) {
   const note = noteFor(anchorId);
   return (
     <div className="slip note-slip" id={`note-${anchorId}`} hidden>
+      <h3 className="vh">Note from Mayank, about {note.about}</h3>
       <Face />
       <p>{note.body}</p>
       <span className="sig">— Mayank</span>
