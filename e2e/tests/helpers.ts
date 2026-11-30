@@ -43,9 +43,9 @@ export async function axeClean(page: Page, selector?: string): Promise<void> {
   ]);
   if (selector) builder = builder.include(selector);
   const { violations } = await builder.analyze();
-  expect(
-    violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`),
-  ).toEqual([]);
+  expect(violations.map((v) => `${v.id}: ${v.nodes.length} node(s)`)).toEqual(
+    [],
+  );
 }
 
 /** Collects console errors and uncaught page errors. The failed-resource line for a 404 document itself is ignored. */
@@ -62,16 +62,35 @@ export function collectConsoleErrors(page: Page): string[] {
   return errors;
 }
 
-/** Sum of layout-shift entries that did not follow recent input. Waits a frame and 100 ms so late entries are in. */
+type ShiftWindow = Window & { __cls?: number };
+
+/**
+ * Starts counting layout shifts in every document this page loads. Call it BEFORE the first goto: Chromium delivers
+ * layout-shift entries only through a PerformanceObserver, and getEntriesByType never returns them.
+ */
+export async function watchShift(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const w = window as ShiftWindow;
+    w.__cls = 0;
+    try {
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as unknown as {
+          value: number;
+          hadRecentInput: boolean;
+        }[])
+          if (!e.hadRecentInput) w.__cls = (w.__cls ?? 0) + e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    } catch {
+      // an engine without layout-shift entries: the sum stays 0
+    }
+  });
+}
+
+/** Sum of layout shifts since the document began (needs watchShift first). Waits a frame and 100 ms for late entries. */
 export async function layoutShift(page: Page): Promise<number> {
   return page.evaluate(async () => {
     await new Promise((r) => requestAnimationFrame(() => r(null)));
     await new Promise((r) => setTimeout(r, 100));
-    const entries = performance.getEntriesByType("layout-shift") as (
-      PerformanceEntry & { value: number; hadRecentInput: boolean }
-    )[];
-    return entries
-      .filter((e) => !e.hadRecentInput)
-      .reduce((sum, e) => sum + e.value, 0);
+    return (window as ShiftWindow).__cls ?? 0;
   });
 }

@@ -4,6 +4,7 @@ import {
   axeClean,
   collectConsoleErrors,
   layoutShift,
+  watchShift,
   noOverflow,
 } from "./helpers.ts";
 
@@ -71,6 +72,7 @@ test("Home and 404 pass axe", async ({ page }) => {
 });
 
 test("Home does not shift", async ({ page }) => {
+  await watchShift(page);
   await page.goto("/");
   await page.waitForLoadState("networkidle");
   expect(await layoutShift(page)).toBeLessThanOrEqual(0.01);

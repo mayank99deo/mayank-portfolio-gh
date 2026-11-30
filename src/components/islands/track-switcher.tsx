@@ -29,6 +29,10 @@ interface Props {
 }
 
 export function TrackSwitcher({ labels, cards, children }: Props) {
+  if (process.env.NODE_ENV !== "production" && children.length !== cards.length)
+    console.error(
+      `track-switcher: ${children.length} children for ${cards.length} cards (they are matched by position)`,
+    );
   const keys = labels.map((l) => l.toLowerCase());
   const [track, setTrack] = useState("all");
   const [said, setSaid] = useState("");

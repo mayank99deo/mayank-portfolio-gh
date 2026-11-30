@@ -45,6 +45,12 @@ img {
   max-width: 100%;
 }
 
+/* Preflight makes every svg a block; the site's icons sit in text lines. */
+svg.ico,
+svg.arr {
+  display: inline-block;
+}
+
 kbd {
   font: 500 11px/16px var(--font-code);
   border: 1px solid var(--color-rule-strong);

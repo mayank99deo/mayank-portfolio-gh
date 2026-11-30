@@ -1,5 +1,5 @@
 // One pinned card: name, state label, a two-line summary, the tracks it sits on (a shape and a name each), the chip in
-// pencil Kalam, a source link when the repo is public, and the before → after diff. Server-rendered; the card's height
+// pencil Kalam, a source link when the repo is public, and the before → after diff button at the foot's end. Server-rendered; the card's height
 // is fixed in CSS so the diff overlay never changes layout. Its tracks ride on data-tracks for the switcher's CSS.
 import { Octicon } from "@/components/shell/icons";
 import { DiffCard } from "./diff-card";
@@ -51,8 +51,8 @@ export function PinnedCard({ card }: { card: CardModel }) {
             Source<span className="vh"> for {card.name}</span>
           </a>
         ) : null}
+        {card.diff ? <DiffCard name={card.name} diff={card.diff} /> : null}
       </div>
-      {card.diff ? <DiffCard name={card.name} diff={card.diff} /> : null}
     </article>
   );
 }

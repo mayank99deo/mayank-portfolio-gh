@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { profile } from "../../content/site.ts";
 import type { Locator } from "@playwright/test";
-import { axeClean, layoutShift } from "./helpers.ts";
+import { axeClean, layoutShift, watchShift } from "./helpers.ts";
 
 // Top-level projects in /content. Task 13 serves /palette.json; read the count from there once it exists.
 const WORK_COUNT = 15;
@@ -168,6 +168,7 @@ test("under reduced motion the sign-off is never armed and shows in full", async
 test("the 404 error line keeps its height whatever the path, so filling it in shifts nothing", async ({
   page,
 }) => {
+  await watchShift(page);
   const height = async (path: string) => {
     await page.goto(path);
     const line = page.locator("[data-js-nf-error]");

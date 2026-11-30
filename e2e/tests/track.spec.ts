@@ -7,6 +7,7 @@ import {
   axeClean,
   collectConsoleErrors,
   layoutShift,
+  watchShift,
   noOverflow,
 } from "./helpers.ts";
 
@@ -40,6 +41,7 @@ const dom = (page: Page) =>
 test("shared track link paints sorted with zero layout shift; junk falls back to All", async ({
   page,
 }) => {
+  await watchShift(page);
   for (const track of ["automate", "create"] as const) {
     await page.goto(`/?track=${track}`);
     await page.waitForLoadState("networkidle");
@@ -115,11 +117,15 @@ test("the diff opens with Enter and Space and the card keeps its size", async ({
   await expect(details).toHaveJSProperty("open", true);
   await expect(summary).toHaveAccessibleName("Back to kisan-saathi");
   await expect(card.locator("ins")).toBeVisible();
+  // the overlay hides these, so they must leave the tab order too
+  await expect(card.locator(".pin-name a")).toBeHidden();
+  await expect(card.locator(".pin-src")).toBeHidden();
   await expect(card.locator("del")).toBeVisible();
   const open = await card.boundingBox();
   expect([open?.width, open?.height]).toEqual([box?.width, box?.height]);
   await page.keyboard.press("Space");
   await expect(details).toHaveJSProperty("open", false);
+  await expect(card.locator(".pin-name a")).toBeVisible();
   await expect(summary).toHaveAccessibleName(/^Before after/);
   await page.keyboard.press("Space");
   await expect(details).toHaveJSProperty("open", true);

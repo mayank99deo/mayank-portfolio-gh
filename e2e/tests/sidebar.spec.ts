@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { achievements } from "../../content/achievements.ts";
 import { profile } from "../../content/site.ts";
-import { axeClean, layoutShift } from "./helpers.ts";
+import { axeClean, layoutShift, watchShift } from "./helpers.ts";
 
 const side = (page: import("@playwright/test").Page) =>
   page.getByRole("complementary", { name: "About Mayank" });
@@ -64,7 +64,9 @@ test("a badge opens the slip; Esc closes it and refocuses the badge", async ({
   await badge.click();
   await expect(badge).toHaveAttribute("aria-expanded", "true");
   await expect(slip).toBeVisible();
-  const status = page.getByRole("status").filter({ hasText: achievements[0].badge });
+  const status = page
+    .getByRole("status")
+    .filter({ hasText: achievements[0].badge });
   await expect(status).toContainText(achievements[0].title);
   await expect(status).toBeAttached();
   await expect(slip.locator("b")).toHaveText(achievements[0].badge);
@@ -96,7 +98,9 @@ test("each badge is named with its title, plus any words printed on it", async (
     // WCAG 2.5.3: text drawn on the sticker (a chip or the ticket's ordinal) is part of the name.
     const printed = await badges
       .nth(i)
-      .evaluate((b) => [...b.querySelectorAll("text")].map((t) => t.textContent).join(""));
+      .evaluate((b) =>
+        [...b.querySelectorAll("text")].map((t) => t.textContent).join(""),
+      );
     expect(name).toContain(printed);
   }
 });
@@ -118,6 +122,7 @@ test("Esc closes the slip but leaves focus where the visitor moved it", async ({
 test("More about me is closed at 390 and open at 1440, with no layout shift", async ({
   page,
 }) => {
+  await watchShift(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const more = side(page).locator("details.more");

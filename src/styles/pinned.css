@@ -197,14 +197,13 @@ html[data-track="create"] .pin-seg [data-js-track="create"]:focus-visible {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* The right edge is the diff button's. */
+/* The diff button is the foot's last item, pushed to the right: on a narrow card it drops to a row of its own. */
 .pin-foot {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px 12px;
   margin-top: auto;
-  padding-right: 124px;
   min-height: 26px;
   font-size: 12px;
   line-height: 16px;
@@ -296,10 +295,11 @@ html[data-track="create"] .pin:not([data-tracks~="create"]) .g {
 }
 
 /* ---------- Before → after ---------- */
+.pin-diff {
+  margin-left: auto;
+}
 .pin-diffbtn {
-  position: absolute;
-  right: 16px;
-  bottom: 16px;
+  position: relative; /* above the overlay */
   z-index: 2;
   display: inline-flex;
   align-items: center;
@@ -325,7 +325,6 @@ html[data-track="create"] .pin:not([data-tracks~="create"]) .g {
   border-color: var(--color-rule-strong);
 }
 .pin-diffbtn .arr {
-  display: inline-block; /* preflight makes svg a block */
   width: 14px;
   height: 9px;
   margin: 0 2px;
@@ -486,5 +485,21 @@ html[data-track="create"] .pin:not([data-tracks~="create"]) .g {
 @media (prefers-contrast: more), (forced-colors: active) {
   .pin-label.live::before {
     background: var(--color-rail);
+  }
+}
+
+/* With a diff open the overlay hides the name and the source link: take them out of the tab order too (WCAG 2.4.11). */
+.pin:has(details[open]) :is(.pin-name a, .pin-src) {
+  visibility: hidden;
+}
+
+/* Forced colours drop backgrounds: the pressed segment gets an outline instead. */
+@media (forced-colors: active) {
+  html:not([data-track]) .pin-seg [data-js-track="all"],
+  html[data-track="build"] .pin-seg [data-js-track="build"],
+  html[data-track="automate"] .pin-seg [data-js-track="automate"],
+  html[data-track="create"] .pin-seg [data-js-track="create"] {
+    outline: 2px solid Highlight;
+    outline-offset: -4px;
   }
 }
