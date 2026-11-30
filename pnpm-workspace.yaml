@@ -1,0 +1,6 @@
+packages:
+  - "."                     # single package; avoids a reported pnpm 11+ / Vercel "packages field missing" failure
+minimumReleaseAge: 20160    # 14 days; matches the pin rule. Use minimumReleaseAgeExclude only for an urgent security patch
+trustPolicy: no-downgrade   # fail if a package's provenance or trust level drops between releases
+strictDepBuilds: true       # default; install fails on an unreviewed build script
+allowBuilds: {}             # approve one at a time after `pnpm install` reports blocked builds (likely none needed)

@@ -1,0 +1,125 @@
+import { redactorFor } from "./scan.ts";
+import { linkApproved } from "../links.allow.ts";
+import { allLinks, projectMedia } from "./links.ts";
+import type { Located } from "./links.ts";
+import type { Media } from "../../../content/schema.ts";
+import type {
+  DistContext,
+  DistRule,
+  SourceContext,
+  SourceRule,
+  Violation,
+} from "../types.ts";
+
+const HOST_OK = (h: string) =>
+  h.endsWith(".public.blob.vercel-storage.com") || h === "i.ytimg.com";
+const YT_ID = /^[\w-]{11}$/;
+const IG_ID = /^[\w-]{5,40}$/;
+
+/** Root-relative path, or an https URL on an allowlisted media host. */
+export function mediaUrlOk(src: string): boolean {
+  if (src.startsWith("/")) return !src.startsWith("//") && !src.includes("\\");
+  try {
+    const u = new URL(src);
+    return u.protocol === "https:" && HOST_OK(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export const g7: SourceRule = (ctx: SourceContext): Violation[] => {
+  const redact = redactorFor(ctx.terms);
+  const out: Violation[] = [];
+  const fail = (file: string, path: string, detail: string) =>
+    out.push({ rule: "G7", level: "fail", file, path: redact(path), detail });
+
+  for (const l of allLinks(ctx)) {
+    const href: string = l.value.href;
+    let proto = "";
+    try {
+      proto = new URL(href).protocol;
+    } catch {
+      /* falls through as invalid */
+    }
+    if (proto !== "https:" && proto !== "mailto:" && proto !== "tel:")
+      fail(l.file, l.path, "link must be https, mailto or the approved tel");
+    else if (!linkApproved(href))
+      fail(l.file, l.path, "link is not on the approved list");
+    // `confirm: true` marks a local draft. It fails in every env so the pre-commit hook keeps it out of history.
+    if (l.value.confirm === true)
+      fail(
+        l.file,
+        l.path,
+        "unconfirmed link (confirm: true is never committed)",
+      );
+  }
+
+  const checkEmbedId = (
+    file: string,
+    path: string,
+    provider: string | undefined,
+    id: string,
+  ) => {
+    if (provider === "youtube" && !YT_ID.test(id))
+      fail(file, path, "invalid YouTube id");
+    else if (provider === "instagram" && !IG_ID.test(id))
+      fail(file, path, "invalid Instagram id");
+    else if (provider !== "youtube" && provider !== "instagram")
+      fail(file, path, "embed has no known provider");
+  };
+  const checkMedia = ({ file, path, value }: Located<Media>) => {
+    if (value.kind === "embed")
+      checkEmbedId(file, `${path}.src`, value.provider, value.src);
+    else if (!mediaUrlOk(value.src))
+      fail(file, `${path}.src`, "media host not allowed");
+    if (value.poster !== undefined && !mediaUrlOk(value.poster))
+      fail(file, `${path}.poster`, "poster host not allowed");
+  };
+  ctx.content.projects.forEach((p, i) => {
+    projectMedia(p, i).forEach(checkMedia);
+    (p.deployments ?? []).forEach((d, j) => {
+      if (d.state === "inactive" && d.link)
+        fail(
+          "content/projects.ts",
+          `projects[${i}].deployments[${j}].link`,
+          "inactive deployment has a link",
+        );
+    });
+  });
+  const av = ctx.content.profile.avatar.src;
+  if (!mediaUrlOk(av))
+    fail("content/site.ts", "profile.avatar.src", "media host not allowed");
+  ctx.content.reels.forEach((r, i) => {
+    const f = "content/creator.ts";
+    checkEmbedId(f, `reels[${i}].embedId`, r.provider, r.embedId);
+    if (r.poster !== undefined && !mediaUrlOk(r.poster))
+      fail(f, `reels[${i}].poster`, "poster host not allowed");
+  });
+  return out;
+};
+
+/** Built output: no plain-http links, and embeds load on click so no iframe is prerendered. */
+export const g7Dist: DistRule = (ctx: DistContext): Violation[] => {
+  const redact = redactorFor(ctx.terms);
+  const out: Violation[] = [];
+  for (const p of ctx.pages) {
+    const file = redact(`page ${p.route}`);
+    if (/href\s*=\s*["']http:/i.test(p.html))
+      out.push({
+        rule: "G7",
+        level: "fail",
+        file,
+        path: "html",
+        detail: "plain http link",
+      });
+    if (/<iframe[\s>]/i.test(p.html))
+      out.push({
+        rule: "G7",
+        level: "fail",
+        file,
+        path: "html",
+        detail: "prerendered iframe",
+      });
+  }
+  return out;
+};

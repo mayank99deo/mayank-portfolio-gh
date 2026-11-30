@@ -1,0 +1,97 @@
+import { existsSync, readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
+import { gzipSync } from "node:zlib";
+import { guardEnv, loadTerms, GuardConfigError } from "./env.ts";
+import type { DistContext, Terms } from "./types.ts";
+
+function walk(dir: string, rel = ""): string[] {
+  if (!existsSync(dir)) return [];
+  const out: string[] = [];
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (e.name === "node_modules") continue;
+    const r = rel ? `${rel}/${e.name}` : e.name;
+    if (e.isDirectory()) out.push(...walk(join(dir, e.name), r));
+    else if (e.isFile()) out.push(r);
+  }
+  return out.sort();
+}
+
+/** Same-origin static script srcs in a page that modern browsers load (nomodule skipped), deduplicated, query/hash dropped. */
+export function scriptSrcs(html: string): string[] {
+  const out: string[] = [];
+  for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
+    const attrs = m[1];
+    if (/(^|\s)nomodule(\s|=|\/|$)/i.test(attrs)) continue;
+    const src = /\bsrc\s*=\s*["'](\/_next\/static\/[^"'?#]+)/i.exec(attrs);
+    if (src && !out.includes(src[1])) out.push(src[1]);
+  }
+  return out;
+}
+
+/** Sum of gzip bytes of every script the home page loads. */
+export async function homeScriptsGz(
+  root: string,
+  html: string,
+): Promise<number> {
+  let total = 0;
+  for (const src of scriptSrcs(html)) {
+    const file = join(root, ".next", src.slice("/_next/".length));
+    let bytes: Buffer;
+    try {
+      bytes = await readFile(file);
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === "ENOENT")
+        throw new GuardConfigError(
+          `home page references ${src} but the file is missing from .next; rebuild`,
+        );
+      throw err;
+    }
+    total += gzipSync(bytes).length;
+  }
+  return total;
+}
+
+export async function loadDistContext(
+  root: string,
+  opts: { terms?: Terms; env?: Record<string, string | undefined> } = {},
+): Promise<DistContext> {
+  const procEnv = opts.env ?? process.env;
+  const terms = opts.terms ?? loadTerms(procEnv);
+  const appDir = join(root, ".next", "server", "app");
+  const appFiles = walk(appDir).filter((f) => /\.(html|rsc)$/.test(f));
+  if (!appFiles.some((f) => f === "index.html"))
+    throw new GuardConfigError("no build output found; run next build first");
+
+  const pages: DistContext["pages"] = [];
+  const texts: DistContext["texts"] = [];
+  for (const f of appFiles) {
+    const text = await readFile(join(appDir, f), "utf8");
+    texts.push({ path: `.next/server/app/${f}`, text });
+    if (f.endsWith(".html"))
+      pages.push({
+        route: f === "index.html" ? "/" : `/${f.slice(0, -5)}`,
+        html: text,
+      });
+  }
+  for (const f of walk(join(root, ".next", "static", "chunks")).filter((f) =>
+    f.endsWith(".js"),
+  )) {
+    texts.push({
+      path: `.next/static/chunks/${f}`,
+      text: await readFile(join(root, ".next", "static", "chunks", f), "utf8"),
+    });
+  }
+  const home = pages.find((p) => p.route === "/")!;
+  const budget = JSON.parse(
+    await readFile(join(root, "scripts", "guard", "budget.json"), "utf8"),
+  ) as DistContext["budget"];
+  return {
+    pages,
+    texts,
+    homeScriptsGzBytes: await homeScriptsGz(root, home.html),
+    budget,
+    terms,
+    env: guardEnv(procEnv),
+  };
+}
