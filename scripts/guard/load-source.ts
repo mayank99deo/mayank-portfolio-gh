@@ -137,7 +137,9 @@ export function readRepoImages(
 }
 
 const TEXT_SKIP = (path: string) =>
-  path === "pnpm-lock.yaml" || /(^|\/)(\.next|node_modules)\//.test(path);
+  path === "pnpm-lock.yaml" ||
+  path === "e2e/pnpm-lock.yaml" ||
+  /(^|\/)(\.next|node_modules)\//.test(path);
 
 /** Text contents of a file list: skips the lockfile, the .next and node_modules trees, and binary files. */
 export function readRepoTexts(

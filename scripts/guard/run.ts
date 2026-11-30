@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { GuardConfigError } from "./env.ts";
 import { loadSourceContext } from "./load-source.ts";
 import { format } from "./report.ts";
+import { configureReport, reportMode } from "./terms.ts";
 import { g1 } from "./rules/g1-scoped.ts";
 import { loadDistContext } from "./load-dist.ts";
 import { g2, g2Dist } from "./rules/g2-everywhere.ts";
@@ -76,6 +77,7 @@ export async function main(argv: string[]): Promise<number> {
 
     if (argv.includes("--source")) {
       const ctx = await loadSourceContext(root, { walk: rootAt >= 0 });
+      configureReport(reportMode(process.env), ctx.terms);
       const fails = report(SOURCE_RULES.flatMap((rule) => rule(ctx)));
       console.log(
         `${fails ? `guard: ${fails} failing` : "guard: source clean"} · ${sizes(ctx.terms)} · files ${ctx.repoFiles.length} · mode ${ctx.repoMode}`,
@@ -84,6 +86,7 @@ export async function main(argv: string[]): Promise<number> {
     }
     if (argv.includes("--dist")) {
       const ctx = await loadDistContext(root);
+      configureReport(reportMode(process.env), ctx.terms);
       const limit = ctx.budget.baselineGzBytes + ctx.budget.ownGzBytes;
       console.log(
         `guard: dist home-js ${ctx.homeScriptsGzBytes} gz bytes (budget ${limit})`,

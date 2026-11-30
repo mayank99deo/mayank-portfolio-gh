@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
 import { format } from "./report.ts";
+import { compileRedactor, configureReport, mask } from "./terms.ts";
+import type { Terms } from "./types.ts";
 import { g1 } from "./rules/g1-scoped.ts";
 import { g2 } from "./rules/g2-everywhere.ts";
 import { g13 } from "./rules/g13-repo.ts";
@@ -160,4 +162,40 @@ test("repo images carry their bytes", () => {
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("index mode names list positions and never letters", () => {
+  const terms: Terms = {
+    ...canaryTerms,
+    scoped: ["alpha-canary", "zorblax"],
+    everywhere: ["vrintok"],
+    employer: ["skreeb"],
+  };
+  configureReport("index", terms);
+  try {
+    assert.equal(mask("zorblax"), "S#2");
+    assert.equal(mask("vrintok"), "E#1");
+    assert.equal(mask("skreeb"), "M#1");
+    assert.equal(mask(terms.publicEverywhere[0]), "P#1");
+    assert.equal(mask(terms.buzzwords[1]), "B#2");
+    const [v] = g1(
+      makeCtx({
+        terms,
+        content: makeBundle({
+          projects: [makeProject({ oneLiner: "zorblax" })],
+        }),
+      }),
+    );
+    const line = format(v);
+    assert.ok(!line.toLowerCase().includes("zorblax"));
+    assert.ok(!line.includes("•"));
+    assert.match(line, /S#2$/);
+    assert.equal(
+      compileRedactor(terms.scoped)("src/zorblax.ts"),
+      "src/S#2.ts",
+    );
+  } finally {
+    configureReport("mask", terms);
+  }
+  assert.equal(mask("zorblax"), "z•••••x");
 });

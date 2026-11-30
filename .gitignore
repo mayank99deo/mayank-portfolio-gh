@@ -6,7 +6,7 @@ CLAUDE.local.md
 !.env.example
 
 # dependencies
-/node_modules
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -17,6 +17,9 @@ CLAUDE.local.md
 
 # testing
 /coverage
+e2e/test-results/
+e2e/playwright-report/
+.lighthouseci/
 
 # next.js
 /.next/

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadTerms, GuardConfigError, guardEnv } from "./env.ts";
+import { reportMode } from "./terms.ts";
 import { publicEverywhere } from "./terms.public.ts";
 
 const base = {
@@ -123,4 +124,14 @@ test("the production error does not advertise the skip flag", () => {
     () => loadTerms({ VERCEL_ENV: "production" }),
     (e: Error) => !e.message.includes("GUARD_ALLOW_MISSING_TERMS"),
   );
+});
+
+test("GitHub Actions forces index mode", () => {
+  assert.equal(
+    reportMode({ GITHUB_ACTIONS: "true", GUARD_REPORT: "mask" }),
+    "index",
+  );
+  assert.equal(reportMode({ GUARD_REPORT: "index" }), "index");
+  assert.equal(reportMode({}), "mask");
+  assert.equal(reportMode({ GITHUB_ACTIONS: "false" }), "mask");
 });

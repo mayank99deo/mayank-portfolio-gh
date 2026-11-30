@@ -1,0 +1,9 @@
+packages:
+  - "."                     # its own project, separate from the root one
+minimumReleaseAge: 20160    # 14 days; same supply-chain settings as the root
+trustPolicy: no-downgrade   # fail if a package's provenance or trust level drops between releases
+strictDepBuilds: true       # install fails on an unreviewed build script
+allowBuilds: {}             # approve one at a time after `pnpm install` reports blocked builds
+# Transitive of Lighthouse's puppeteer-core; published without provenance after earlier releases had it. Exact version only.
+trustPolicyExclude:
+  - chromium-bidi@157.0.8090-0

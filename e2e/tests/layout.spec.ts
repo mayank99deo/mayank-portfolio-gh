@@ -1,0 +1,62 @@
+import { expect, test } from "@playwright/test";
+import {
+  PENDING,
+  axeClean,
+  collectConsoleErrors,
+  layoutShift,
+  noOverflow,
+} from "./helpers.ts";
+
+const MISSING = "/this-page-does-not-exist";
+
+test("no page-level horizontal overflow", async ({ page }) => {
+  await page.goto("/");
+  await noOverflow(page, [360, 390, 768, 1013, 1440]);
+  // 200% text zoom at 768 px.
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await noOverflow(page, [768]);
+});
+
+test("Home and 404 have no console errors", async ({ page }) => {
+  const errors = collectConsoleErrors(page);
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  const response = await page.goto(MISSING);
+  expect(response?.status()).toBe(404);
+  await page.waitForLoadState("networkidle");
+  expect(errors).toEqual([]);
+});
+
+test("internal links resolve or are pending", async ({ page }) => {
+  await page.goto("/");
+  const hrefs = await page.$$eval("a[href]", (as) =>
+    as.map((a) => (a as HTMLAnchorElement).href),
+  );
+  const origin = new URL(page.url()).origin;
+  const paths = new Set<string>();
+  for (const href of hrefs) {
+    const url = new URL(href);
+    if (url.origin === origin) paths.add(url.pathname);
+  }
+  for (const path of paths) {
+    const status = (await page.request.get(path)).status();
+    const expected = PENDING.includes(path) ? 404 : 200;
+    expect(status, `status of ${path}`).toBe(expected);
+  }
+});
+
+test("Home and 404 pass axe", async ({ page }) => {
+  await page.goto("/");
+  await axeClean(page);
+  await page.goto(MISSING);
+  await axeClean(page);
+});
+
+test("Home does not shift", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  expect(await layoutShift(page)).toBeLessThanOrEqual(0.01);
+});

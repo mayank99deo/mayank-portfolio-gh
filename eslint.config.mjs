@@ -19,6 +19,8 @@ const eslintConfig = defineConfig([
     // Never linted: private notes and agent working files.
     "private/**",
     ".superpowers/**",
+    // Browser checks run in CI with their own dependencies.
+    "e2e/**",
   ]),
 ]);
 

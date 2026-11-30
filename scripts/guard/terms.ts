@@ -1,3 +1,5 @@
+import type { Terms } from "./types.ts";
+
 // Dash and hyphen code points fold to "-" via the Unicode Pd category, plus the minus sign.
 const DASHES = /[\p{Pd}−]/gu;
 // Soft hyphen and zero-width characters are invisible, so they are deleted.
@@ -56,8 +58,43 @@ export function compileTerms(terms: string[]): (text: string) => string[] {
   };
 }
 
-/** Terms of four characters or fewer become "••••"; longer ones keep their first and last letter. */
+export type ReportMode = "mask" | "index";
+
+/** "index" on GitHub Actions (cannot be switched off there, logs are public) or when GUARD_REPORT is "index". */
+export function reportMode(
+  env: Record<string, string | undefined>,
+): ReportMode {
+  return env.GITHUB_ACTIONS === "true" || env.GUARD_REPORT === "index"
+    ? "index"
+    : "mask";
+}
+
+let labels: Map<string, string> | null = null;
+
+/** Index mode prints "S#k" (1-based position in its list, env order) instead of letters. Mask mode is the default. */
+export function configureReport(mode: ReportMode, terms: Terms): void {
+  if (mode === "mask") {
+    labels = null;
+    return;
+  }
+  labels = new Map();
+  const lists: [string, string[]][] = [
+    ["S", terms.scoped],
+    ["E", terms.everywhere],
+    ["M", terms.employer],
+    ["P", terms.publicEverywhere],
+    ["B", terms.buzzwords],
+  ];
+  for (const [letter, list] of lists)
+    list.forEach((t, i) => {
+      const key = normalize(t).trim();
+      if (!labels!.has(key)) labels!.set(key, `${letter}#${i + 1}`);
+    });
+}
+
+/** Terms of four characters or fewer become "••••"; longer ones keep their first and last letter. In index mode: the list label. */
 export function mask(term: string): string {
+  if (labels) return labels.get(normalize(term).trim()) ?? "?#";
   const chars = [...term];
   if (chars.length <= 4) return "••••";
   return chars[0] + "•".repeat(chars.length - 2) + chars[chars.length - 1];
