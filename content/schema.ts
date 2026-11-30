@@ -119,6 +119,12 @@ export interface RepoMeta {
   topics: string[];
 }
 
+/** "Month by month" lines at an item's start and end. */
+export interface FeedLines {
+  start?: string;
+  end?: string;
+}
+
 /* ---------- Project ---------- */
 export interface Project {
   slug: string;
@@ -141,6 +147,10 @@ export interface Project {
   featured: boolean;
   order: number;
   disclaimer?: string;
+  /** Pinned-card line, at most 120 characters; the card falls back to oneLiner. */
+  summary?: string;
+  feed?: FeedLines;
+  ticker?: { role: string; text: string };
 
   repo: RepoMeta;
   readme?: boolean;
@@ -167,7 +177,8 @@ export interface Profile {
   hometown: "Deoghar, Jharkhand"; // where he is from (hero line, About story)
   email: string;
   phone: { display: string; tel: `tel:${string}` }; // published with Mayank's consent (2026-11-30)
-  avatar: { src: string; alt: string };
+  status: { label: string; org: string };
+  avatar: { src: string; small: string; face: string; alt: string };
   socials: Link[];
   githubPrimary: string;
 }
@@ -192,6 +203,14 @@ export interface Org {
   framing: Framing | "education";
 }
 export interface Experience {
+  id: string;
+  short?: string;
+  tracks: Track[];
+  /** Project slug counted once with this entry. */
+  project?: string;
+  feed: FeedLines;
+  /** "Work in short": one fact for the ticker. */
+  ticker?: string;
   org: string;
   role: string;
   framing: Framing;
@@ -241,16 +260,62 @@ export interface TimelineItem {
   start: When;
   end?: When | "present";
   ref?: string;
+  period?: string;
+  feed?: FeedLines;
+  /** Pencil annotation on the graph. */
+  note?: string;
 }
 export interface TourNote {
-  page: string;
+  page: "/";
   anchorId: string;
+  about: string;
   body: string;
+}
+export interface NumberRow {
+  fact: FactId;
+  big?: string;
+  text: string;
+  href: string;
+  link: string;
+  quiet?: boolean;
+}
+/** caption marks exactly one word with *asterisks*. */
+export interface ReelCard {
+  channel: string;
+  caption: string;
+  href: string;
+}
+export interface Station {
+  en: string;
+  hi: string;
+  place: string;
+  caption: string;
+}
+export interface Copy {
+  heroA: { title: string; body: string };
+  heroB: {
+    title: string;
+    strike: string;
+    highlight: string;
+    body: string;
+    from: string;
+    quips: string[];
+  };
+  heroC: { labels: string[] };
+  start: { label: string; links: { label: string; href: string }[] };
+  banner: { lead: string; body: string; yes: string; no: string };
+  numbers: NumberRow[];
+  reels: ReelCard[];
+  upline: Station[];
+  composer: { title: string; body: string; placeholder: string; button: string };
+  signoff: { word: string };
 }
 export interface Fact {
   value: string;
   label: string;
   note?: string;
+  /** Chip label after the value. */
+  short?: string;
   display?: "normal" | "subtle";
   confirm?: boolean; // local draft marker; the guard refuses to commit it
 }

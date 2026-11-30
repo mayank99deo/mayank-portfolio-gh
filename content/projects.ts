@@ -30,6 +30,8 @@ export const projects = [
     media: [],
     featured: true,
     order: 1,
+    feed: { start: "Built Kisan Saathi, an AI platform for farmers in Jharkhand" },
+    ticker: { role: "built end to end", text: "800+ users · demoed to senior IAS officers" },
     repo: {
       name: "kisan-saathi",
       visibility: "public-archive",
@@ -116,6 +118,7 @@ export const projects = [
     media: [],
     featured: true,
     order: 3,
+    summary: "Hinglish reels that walk people in smaller towns through building websites, apps and automations with AI.",
     repo: { name: "knowai", visibility: "none", topics: ["hinglish", "reels", "build-with-ai", "education"] },
     readme: false,
     diffs: [
@@ -150,6 +153,7 @@ export const projects = [
     media: [],
     featured: true,
     order: 4,
+    summary: "A one-person, code-first video studio: reels scripted, voiced, animated and rendered with code.",
     repo: { name: "creator-studio", visibility: "none", topics: ["video", "motion-graphics", "reels", "hyperframes"] },
     readme: false,
     diffs: [
@@ -181,6 +185,8 @@ export const projects = [
     media: [],
     featured: true,
     order: 5,
+    summary: "A health web app I'm building on the side: calorie tracking and blood-report analysis for preventive health.",
+    feed: { start: "Started D-Human, a health web app I'm building on the side" },
     repo: { name: "d-human", visibility: "private", topics: ["health", "nutrition", "preventive-health", "web-app"] },
     readme: false,
     diffs: [
@@ -212,6 +218,8 @@ export const projects = [
     media: [],
     featured: true,
     order: 6,
+    summary: "A free, open-source Mac app that turns clips, photo dumps or plain English into a finished reel, locally.",
+    feed: { start: "Started U-Cut, an open-source reel maker for Mac" },
     repo: { name: "u-cut", visibility: "public", topics: ["open-source", "macos", "video", "reels"] },
     readme: false,
     diffs: [
@@ -334,6 +342,7 @@ export const projects = [
     media: [],
     featured: false,
     order: 10,
+    feed: { start: "Built the Biryani In Cage web app" },
     repo: { name: "biryani-in-cage-web", visibility: "private", topics: ["web-app", "restaurant", "collaboration"] },
     readme: false,
     diffs: [
@@ -361,6 +370,7 @@ export const projects = [
     media: [],
     featured: false,
     order: 11,
+    feed: { start: "Fixed deployments for the Kailash Bhojnalaya web app" },
     repo: { name: "kailash-bhojnalaya", visibility: "private", topics: ["web-app", "restaurant", "collaboration"] },
     readme: false,
     diffs: [
@@ -383,10 +393,11 @@ export const projects = [
     built: ["A cricket trump-card game you play in the browser"],
     stack: [],
     outcomes: [],
-    links: [{ label: "Website", href: "https://trumpyard.com", kind: "site" }],
+    links: [],
     media: [],
     featured: false,
     order: 12,
+    feed: { start: "Built trumpyard, a cricket trump-card game" },
     repo: { name: "trumpyard", visibility: "private", topics: ["game", "cricket", "web-app"] },
     readme: false,
     diffs: [
@@ -413,6 +424,7 @@ export const projects = [
     media: [],
     featured: false,
     order: 13,
+    feed: { start: "Started stockd, a stock-market knowledge app" },
     repo: { name: "stockd", visibility: "private", topics: ["education", "stock-market", "web-app"] },
     readme: false,
     diffs: [
@@ -420,32 +432,6 @@ export const projects = [
         file: "learning.md",
         before: ["Stock-market basics scattered across the web"],
         after: ["One app for stock-market knowledge"],
-      },
-    ],
-  },
-  {
-    slug: "diwali-sales-analysis",
-    title: "Diwali Sales Analysis",
-    oneLiner: "Customer segments, top products and regional trends from festive-season sales data.",
-    tracks: ["analyse"],
-    framing: "personal",
-    confidentiality: "public",
-    status: "archived",
-    dates: { start: "2025-04", end: "2025-04" },
-    built: ["Customer segments", "Top products", "Regional trends"],
-    stack: ["SQL", "Python", "Pandas", "NumPy", "Power BI", "Tableau"],
-    outcomes: [],
-    links: [],
-    media: [],
-    featured: false,
-    order: 14,
-    repo: { name: "diwali-sales-analysis", visibility: "private", topics: ["data-analysis", "sql", "python", "dashboards"] },
-    readme: false,
-    diffs: [
-      {
-        file: "insights.md",
-        before: ["Raw festive-season sales records"],
-        after: ["Customer segments, top products and regional trends, ready to read"],
       },
     ],
   },
@@ -470,6 +456,7 @@ export const projects = [
     media: [],
     featured: false,
     order: 15,
+    feed: { start: "Built a smart water-level monitoring and alert system" },
     repo: { name: "water-level-monitor", visibility: "none", topics: ["arduino", "electronics", "pcb", "iot"] },
     readme: false,
     diffs: [

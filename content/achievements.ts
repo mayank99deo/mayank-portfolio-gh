@@ -45,4 +45,18 @@ export const achievements: Achievement[] = [
     fact: "knowai",
     when: "2026-11",
   },
+  {
+    id: "ncsc-2015",
+    title: "National Children's Science Congress, 2015",
+    detail:
+      "From the Deoghar district round, through the Jharkhand state round, to the national round at Chandigarh University, where the panel of evaluators highly appreciated the presentation.",
+    badge: "Child Scientist",
+    when: "2015-12",
+  },
+  {
+    id: "physics-exhibition",
+    title: "Physics Exhibition, 2016–17",
+    detail: "Ranked 1st at St. Francis School, Deoghar.",
+    badge: "Top of the Lab",
+  },
 ];

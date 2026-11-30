@@ -7,7 +7,7 @@ export const facts = {
   "ks-prices": { value: "8,000+", label: "crowdsourced price entries" },
   "ks-launch": { value: "22 May 2026", label: "launch event" },
   "bit-top": { value: "Highest scorer", label: "8th semester, BIT Mesra" },
-  "pin-hours": { value: "40–50 man-hours/week", label: "saved for a 20-person engineering team" },
+  "pin-hours": { value: "40–50 man-hours/week", label: "saved for a 20-person engineering team", short: "saved" },
   "ved-users": { value: "20,000+", label: "on-ground users reached by the WhatsApp nudge engine" },
   "ved-referral": {
     value: "₹1 Crore+",
@@ -24,7 +24,7 @@ export const facts = {
   "wl-space": { value: "−40%", label: "space" },
   code: { value: "400+", label: "problems solved (LeetCode, GeeksforGeeks)" },
   jee: { value: "96th percentile", label: "JEE 2022, state scholarship" },
-  knowai: { value: "100K+", label: "views within 5 days of launch", display: "subtle" },
+  knowai: { value: "100K+", label: "views within 5 days of launch", short: "views in 5 days", display: "subtle" },
   cgpa: { value: "7.12", label: "CGPA (absolute)" },
 } as const satisfies Record<string, Fact>;
 

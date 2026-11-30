@@ -7,7 +7,6 @@ export const approvedLinks: string[] = [
   "https://elecbim.vercel.app",
   "https://d-human.fit",
   "https://biryaniincage.com",
-  "https://trumpyard.com",
   "https://github.com/U-Cut/u-cut",
 ];
 

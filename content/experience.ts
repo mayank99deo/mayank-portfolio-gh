@@ -3,6 +3,11 @@ import type { Education, Experience } from "./schema.ts";
 // Newest first. Pinnacle stays at capability level; numbers come only from outcomes (facts.ts).
 export const experience: Experience[] = [
   {
+    id: "pinnacle",
+    tracks: ["automate", "build"],
+    project: "bim-automation-suite",
+    feed: { start: "Joined Pinnacle Infotech as Executive Engineer, Product & R&D (BIM)" },
+    ticker: "Revit + Claude automation · 40–50 man-hours/week",
     org: "Pinnacle Infotech",
     role: "Executive Engineer, Product & R&D (BIM)",
     framing: "employer",
@@ -17,6 +22,11 @@ export const experience: Experience[] = [
     outcomes: [{ fact: "pin-hours" }],
   },
   {
+    id: "vedantu",
+    tracks: ["automate", "analyse"],
+    project: "growth-engines",
+    feed: { start: "Product & Growth at Vedantu: WhatsApp nudges that reached 20,000+ on-ground users" },
+    ticker: "WhatsApp nudge engine, 20,000+ on-ground users · ₹1 Crore+ in a single month",
     org: "Vedantu",
     role: "Product & Growth",
     framing: "past-role",
@@ -38,6 +48,9 @@ export const experience: Experience[] = [
     ],
   },
   {
+    id: "riverline",
+    tracks: ["analyse"],
+    feed: { start: "Product & Strategy at Riverline" },
     org: "Riverline",
     role: "Product & Strategy",
     framing: "past-role",
@@ -48,6 +61,11 @@ export const experience: Experience[] = [
     ],
   },
   {
+    id: "sail",
+    short: "SAIL",
+    tracks: ["analyse", "build"],
+    feed: { start: "Technical Intern at SAIL: dashboards for the distribution network" },
+    ticker: "distribution dashboards · +2–3% efficiency",
     org: "Steel Authority of India Limited (SAIL)",
     role: "Technical Intern",
     framing: "past-role",
@@ -60,6 +78,14 @@ export const experience: Experience[] = [
     outcomes: [{ fact: "sail-eff" }],
   },
   {
+    id: "biryani-in-cage",
+    short: "Biryani In Cage",
+    tracks: ["analyse"],
+    feed: {
+      start: "Started as Operations Lead at Biryani In Cage",
+      end: "Wrapped up as Operations Lead at Biryani In Cage",
+    },
+    ticker: "₹8L → ₹22L in 2 years",
     org: "Biryani In Cage, Deoghar",
     role: "Operations Lead",
     framing: "past-role",

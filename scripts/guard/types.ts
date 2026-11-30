@@ -1,7 +1,7 @@
-import type * as site from "../../content/site.ts";
 import type * as experienceMod from "../../content/experience.ts";
 import type * as creator from "../../content/creator.ts";
 import type {
+  Copy,
   Profile,
   Achievement,
   Now,
@@ -50,7 +50,7 @@ export type GuardEnv = "production" | "preview" | "development"; // from VERCEL_
 
 export interface ContentBundle {
   profile: Profile;
-  copy: typeof site.copy;
+  copy: Copy;
   projects: Project[];
   experience: typeof experienceMod.experience;
   education: typeof experienceMod.education;

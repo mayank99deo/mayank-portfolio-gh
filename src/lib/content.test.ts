@@ -8,6 +8,8 @@ import {
   renderableLinks,
   workCount,
   getFact,
+  currentRole,
+  nextStation,
 } from "./content.ts";
 import { facts } from "../../content/facts.ts";
 import type { Link } from "../../content/schema.ts";
@@ -166,7 +168,7 @@ test("Kisan Saathi is a dated project with its launch release and outcomes", () 
 test("location and hometown are exact, and the hero keeps the hometown line", () => {
   assert.equal(profile.location, "Bangalore, India");
   assert.equal(profile.hometown, "Deoghar, Jharkhand");
-  assert.ok(copy.heroB.body.endsWith("From Deoghar, Jharkhand."));
+  assert.equal(copy.heroB.from, "From Deoghar, Jharkhand.");
 });
 
 test("the published phone is the approved number", () =>
@@ -228,7 +230,7 @@ test("experience bullets carry no digits and outcomes resolve", () => {
   assert.equal(education[0]?.score, "cgpa");
 });
 
-test("achievements are six with the approved badge names", () => {
+test("achievements are eight with the approved badge names", () => {
   assert.deepEqual(
     achievements.map((a) => a.badge),
     [
@@ -238,6 +240,8 @@ test("achievements are six with the approved badge names", () => {
       "Big-O Energy",
       "Bend It Like a Bot",
       "Liftoff",
+      "Child Scientist",
+      "Top of the Lab",
     ],
   );
 });
@@ -277,4 +281,193 @@ test("now board, timeline and tour are well formed", () => {
   for (const n of tour)
     assert.ok(n.page && n.anchorId && n.body, `${n.page}#${n.anchorId}`);
   assert.ok(copy.heroA.body.startsWith(profile.headline));
+});
+
+test("status pill reads the Pinnacle role", () =>
+  assert.deepEqual(profile.status, {
+    label: "Product Engineer · R&D (BIM)",
+    org: "Pinnacle Infotech",
+  }));
+
+test("avatar has the three sizes", () =>
+  assert.deepEqual(
+    [profile.avatar.src, profile.avatar.small, profile.avatar.face],
+    ["/avatar-600.webp", "/avatar-300.webp", "/face-64.webp"],
+  ));
+
+test("README keeps the headline marks, the new lead, the hometown line and five one-liners", () => {
+  const h = copy.heroB;
+  assert.equal(copy.heroA.body, profile.bio);
+  assert.equal(h.title, "I turn “this needs a team” into “this needs a script.”");
+  assert.equal(h.title.split(h.strike).length, 2);
+  assert.equal(h.title.split(h.highlight).length, 2);
+  assert.equal(h.strike, "a team");
+  assert.equal(h.highlight, "a script.");
+  assert.ok(h.body.startsWith("Product engineer at Pinnacle Infotech"));
+  assert.ok(!h.body.includes("by day"));
+  assert.equal(h.from, "From Deoghar, Jharkhand.");
+  assert.deepEqual(h.quips, [
+    "If it happens twice, it's a script. Three times, it's a product.",
+    "Ships > slides.",
+    "Favourite metric: hours handed back.",
+    "I read the complaints before the roadmap.",
+    "Talks to engineers in Revit and to users in Hinglish.",
+  ]);
+  assert.deepEqual(copy.heroC.labels, ["Build", "Automate", "Create"]);
+  assert.equal("tagline" in copy.heroA, false);
+  assert.equal("contactCta" in copy, false);
+});
+
+test("start links point at the three pages", () => {
+  assert.deepEqual(
+    copy.start.links.map((l) => l.href),
+    ["/work/kisan-saathi", "/work/bim-automation-suite", "/resume"],
+  );
+});
+
+test("numbers lead with Vedantu and leave out the model accuracy", () =>
+  assert.deepEqual(
+    copy.numbers.map((r) => r.fact),
+    ["ved-referral", "ved-nudge", "ved-users", "ks-users", "pin-hours", "bic-rev", "knowai"],
+  ));
+
+test("every big number is the fact value when omitted, a prefix of it when set", () => {
+  for (const r of copy.numbers) {
+    const v = facts[r.fact].value;
+    if (r.big === undefined) continue;
+    assert.notEqual(r.big, v, `${r.fact}: omit big when it equals the value`);
+    assert.ok(v.startsWith(r.big), `${r.fact}: ${r.big} vs ${v}`);
+  }
+  assert.equal(copy.numbers.filter((r) => r.big !== undefined).length, 1);
+  assert.equal(copy.numbers.find((r) => r.fact === "pin-hours")?.big, "40–50");
+  assert.equal(copy.numbers.filter((r) => r.quiet).map((r) => r.fact).join(), "knowai");
+  assert.equal(copy.numbers[0].link, "Growth engines");
+  assert.equal(copy.numbers[0].href, "/work/growth-engines");
+});
+
+test("school-era text says what happened and never claims a win", () => {
+  const ids = ["ncsc-district", "ncsc-state", "ncsc-national", "physics-exhibition"];
+  const items = ids.map((id) => timeline.find((t) => t.id === id));
+  for (const [i, t] of items.entries()) {
+    assert.ok(t, ids[i]);
+    assert.equal(t.framing, "education");
+  }
+  const text = [
+    ...items.map((t) => t!.title),
+    ...achievements.filter((a) => a.id === "ncsc-2015" || a.id === "physics-exhibition").flatMap((a) => [a.title, a.detail, a.badge]),
+  ];
+  for (const t of text) assert.ok(!/\b(won|win|winner|champion)\b/i.test(t), t);
+  const ncsc = achievements.find((a) => a.id === "ncsc-2015");
+  assert.ok(ncsc?.detail.includes("national round"));
+  assert.equal(ncsc?.when, "2015-12");
+  assert.equal(timeline.find((t) => t.id === "physics-exhibition")?.period, "2016–17");
+  assert.deepEqual(
+    [timeline.find((t) => t.id === "ncsc-state")?.start, timeline.find((t) => t.id === "ncsc-state")?.end],
+    ["2015-11-30", "2015-12-01"],
+  );
+});
+
+test("trumpyard is archived with no link and the Diwali analysis is gone", () => {
+  const t = getProject("trumpyard");
+  assert.equal(t?.status, "archived");
+  assert.deepEqual(t?.links, []);
+  assert.equal(t?.deployments, undefined);
+  assert.equal(getProject("diwali-sales-analysis"), undefined);
+});
+
+test("experience entries have tracks and a feed line, and linked projects exist", () => {
+  const slugs = new Set(getProjects().map((p) => p.slug));
+  const ids = experience.map((e) => e.id);
+  assert.deepEqual(ids, ["pinnacle", "vedantu", "riverline", "sail", "biryani-in-cage"]);
+  for (const e of experience) {
+    assert.ok(e.tracks.length > 0, e.id);
+    assert.ok(e.feed.start, e.id);
+    if (e.project) assert.ok(slugs.has(e.project), e.id);
+  }
+  assert.equal(experience.find((e) => e.id === "biryani-in-cage")?.feed.end, "Wrapped up as Operations Lead at Biryani In Cage");
+  assert.equal(experience.find((e) => e.id === "sail")?.short, "SAIL");
+});
+
+test("ticker sources exist for Pinnacle, Vedantu, SAIL, Biryani In Cage and Kisan Saathi", () => {
+  const byId = (id: string) => experience.find((e) => e.id === id)?.ticker;
+  assert.equal(byId("pinnacle"), "Revit + Claude automation · 40–50 man-hours/week");
+  assert.equal(byId("vedantu"), "WhatsApp nudge engine, 20,000+ on-ground users · ₹1 Crore+ in a single month");
+  assert.equal(byId("sail"), "distribution dashboards · +2–3% efficiency");
+  assert.equal(byId("biryani-in-cage"), "₹8L → ₹22L in 2 years");
+  assert.equal(byId("riverline"), undefined);
+  assert.deepEqual(getProject("kisan-saathi")?.ticker, {
+    role: "built end to end",
+    text: "800+ users · demoed to senior IAS officers",
+  });
+});
+
+test("featured cards have short lines, and D-Human's says it is on the side", () => {
+  for (const p of getFeatured()) {
+    const line = p.summary ?? p.oneLiner;
+    assert.ok(line.length <= 120, `${p.slug}: ${line.length}`);
+  }
+  assert.ok(getProject("d-human")?.summary?.includes("on the side"));
+  assert.equal(getProject("knowai")?.feed, undefined);
+  for (const s of ["growth-engines", "bim-automation-suite", "dd-robocon-2024"])
+    assert.equal(getProject(s)?.feed, undefined, s);
+  for (const s of ["kisan-saathi", "d-human", "u-cut", "stockd", "trumpyard", "water-level-monitor", "biryani-in-cage-web", "kailash-bhojnalaya"])
+    assert.ok(getProject(s)?.feed?.start, s);
+});
+
+test("pin-hours and knowai have chip labels", () => {
+  assert.equal(facts["pin-hours"].short, "saved");
+  assert.equal(facts.knowai.short, "views in 5 days");
+});
+
+test("timeline items carry the new titles, notes and feed lines", () => {
+  const t = (id: string) => timeline.find((x) => x.id === id);
+  assert.equal(t("ks-launch")?.note, "Kisan Saathi launch");
+  assert.equal(t("knowai-launch")?.note, "KnowAi goes live");
+  assert.equal(t("knowai-launch")?.title, "Launched KnowAi: Hinglish reels on building with AI");
+  assert.equal(t("jee-2022")?.title, "Joined BIT Mesra after JEE 2022 (96th percentile, state scholarship)");
+  assert.equal(t("robocon-2024")?.title, "Co-led BIT Mesra's DD Robocon 2024 football-shooting mechanism");
+  assert.deepEqual(t("bit-mesra")?.feed, { end: "Finished B.Tech in Electrical & Electronics Engineering at BIT Mesra" });
+});
+
+test("the tour has four Home notes on the four anchors", () => {
+  assert.deepEqual(
+    tour.map((n) => n.anchorId),
+    ["readme", "pinned", "graph", "feed"],
+  );
+  assert.ok(tour.every((n) => n.page === "/" && n.about && n.body));
+  assert.deepEqual(
+    tour.map((n) => n.about),
+    ["this README", "Pinned", "the graph", "Month by month"],
+  );
+});
+
+test("up-line stations match the hometown and location", () => {
+  assert.equal(copy.upline.length, 3);
+  assert.equal(copy.upline[0].place, profile.hometown);
+  assert.equal(copy.upline[2].place, profile.location);
+  assert.deepEqual(copy.upline.map((s) => s.en), ["Deoghar", "Mesra", "Bangalore"]);
+});
+
+test("reel cards name real channels and emphasise exactly one word", () => {
+  const slugs = new Set(channels.map((c) => c.slug));
+  assert.deepEqual(copy.reels.map((r) => r.channel), ["knowai", "trading-kar", "football", "digital-mayank"]);
+  for (const r of copy.reels) {
+    assert.ok(slugs.has(r.channel), r.channel);
+    assert.equal(r.href, `/creator#${r.channel}`);
+    const marked = r.caption.match(/\*[^*\s]+\*/g) ?? [];
+    assert.equal(marked.length, 1, r.caption);
+    assert.equal(r.caption.split("*").length, 3, r.caption);
+  }
+});
+
+test("composer and sign-off copy", () => {
+  assert.equal(copy.composer.button, "Next: your email");
+  assert.equal(copy.signoff.word, "Mayank");
+  assert.equal(copy.banner.yes, "Show me around");
+  assert.equal(copy.banner.no, "I'll explore");
+});
+
+test("currentRole and nextStation read content", () => {
+  assert.equal(currentRole(), "Executive Engineer, Product & R&D (BIM) at Pinnacle Infotech");
+  assert.equal(nextStation()?.title, "Groww autotrader");
 });

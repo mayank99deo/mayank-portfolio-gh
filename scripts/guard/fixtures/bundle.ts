@@ -1,7 +1,7 @@
 import { facts } from "../../../content/facts.ts";
 import { publicEverywhere, buzzwords } from "../terms.public.ts";
 import type { ContentBundle, SourceContext, Terms } from "../types.ts";
-import type { Experience, Profile, Project } from "../../../content/schema.ts";
+import type { Copy, Experience, Profile, Project } from "../../../content/schema.ts";
 
 // Canary terms only. The real private lists never appear in tracked files.
 export const canaryTerms: Terms = {
@@ -36,6 +36,9 @@ export function makeProject(over: Partial<Project> = {}): Project {
 
 export function makeExperience(over: Partial<Experience> = {}): Experience {
   return {
+    id: "org",
+    tracks: ["build"],
+    feed: { start: "A plain line." },
     org: "Org",
     role: "Role",
     framing: "past-role",
@@ -57,19 +60,36 @@ const neutralProfile: Profile = {
   email: "demo@users.noreply.github.com",
   // The one approved number (identifiers.allow.ts); any other number would fail G14.
   phone: { display: "+91 70043 69269", tel: "tel:+917004369269" },
-  avatar: { src: "/avatar.webp", alt: "A plain avatar" },
+  status: { label: "A plain label", org: "A plain org" },
+  avatar: {
+    src: "/avatar.webp",
+    small: "/avatar-s.webp",
+    face: "/face.webp",
+    alt: "A plain avatar",
+  },
   socials: [],
   githubPrimary: "demo",
 };
 
-// Same shape as the site copy; the real copy is literal-typed, hence the cast.
-const neutralCopy = {
-  heroA: { title: "A title", body: "A plain body.", tagline: "A tagline." },
-  heroB: { title: "A title", body: "A plain body." },
-  heroC: { labels: ["Alpha", "Beta"], title: "A title", body: "A plain body." },
-  contactCta: { title: "A title", body: "A plain body." },
-  signoff: { word: "Word", line: "A plain line" },
-} as unknown as ContentBundle["copy"];
+const neutralCopy: Copy = {
+  heroA: { title: "A title", body: "A plain body." },
+  heroB: {
+    title: "A plain title",
+    strike: "plain",
+    highlight: "title",
+    body: "A plain body.",
+    from: "A plain line.",
+    quips: ["A plain quip."],
+  },
+  heroC: { labels: ["Alpha", "Beta"] },
+  start: { label: "a plain label", links: [] },
+  banner: { lead: "A plain lead.", body: "A plain body.", yes: "Yes", no: "No" },
+  numbers: [],
+  reels: [],
+  upline: [],
+  composer: { title: "A title", body: "A plain body.", placeholder: "Hi,", button: "Next" },
+  signoff: { word: "Word" },
+};
 
 /**
  * A synthetic, neutral bundle for rule unit tests: real content changes over time, so it never feeds these tests.

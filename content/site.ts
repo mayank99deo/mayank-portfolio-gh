@@ -1,4 +1,4 @@
-import type { Profile } from "./schema.ts";
+import type { Copy, Profile } from "./schema.ts";
 
 export const profile = {
   name: "Mayank Narayan",
@@ -10,8 +10,11 @@ export const profile = {
   hometown: "Deoghar, Jharkhand",
   email: "mayank29deo@gmail.com",
   phone: { display: "+91 70043 69269", tel: "tel:+917004369269" },
+  status: { label: "Product Engineer · R&D (BIM)", org: "Pinnacle Infotech" },
   avatar: {
     src: "/avatar-600.webp",
+    small: "/avatar-300.webp",
+    face: "/face-64.webp",
     alt: "Digital Mayank: my own sticker-style self-portrait",
   },
   socials: [
@@ -25,25 +28,99 @@ export const profile = {
   githubPrimary: "mayank29deo",
 } as const satisfies Profile;
 
-// Draft copy: the first deck. Plan 2 may rewrite it.
-export const copy = {
-  heroA: {
-    title: "Mayank Narayan",
-    body: profile.bio,
-    tagline: "Reincarnating imaginations.",
-  },
+export const copy: Copy = {
+  heroA: { title: "Mayank Narayan", body: profile.bio },
   heroB: {
-    title: 'I turn "this needs a team" into "this needs a script."',
-    body: "R&D in BIM by day. Side projects, open-source tools and Hinglish build-with-AI reels the rest of the time. From Deoghar, Jharkhand.",
+    title: "I turn “this needs a team” into “this needs a script.”",
+    strike: "a team",
+    highlight: "a script.",
+    body: "Product engineer at Pinnacle Infotech, building AI tools for BIM. I find the job someone still does by hand, sit next to them until I get it, and ship the thing that does it for them. Then I count the hours they get back.",
+    from: "From Deoghar, Jharkhand.",
+    quips: [
+      "If it happens twice, it's a script. Three times, it's a product.",
+      "Ships > slides.",
+      "Favourite metric: hours handed back.",
+      "I read the complaints before the roadmap.",
+      "Talks to engineers in Revit and to users in Hinglish.",
+    ],
   },
-  heroC: {
-    labels: ["Build", "Automate", "Create"],
-    title: "Build. Automate. Create.",
-    body: "Mayank Narayan: electronics engineer, builder, storyteller.",
+  heroC: { labels: ["Build", "Automate", "Create"] },
+  start: {
+    label: "start with these three",
+    links: [
+      { label: "Kisan Saathi", href: "/work/kisan-saathi" },
+      { label: "BIM automation", href: "/work/bim-automation-suite" },
+      { label: "my resume", href: "/resume" },
+    ],
   },
-  contactCta: {
-    title: "Got an idea worth building?",
-    body: "Say hi. I'm always up for a good problem, a collaboration or a conversation about AI, BIM or making things.",
+  banner: {
+    lead: "This page is laid out like a GitHub profile.",
+    body: "Never used GitHub? Turn on my notes and I'll show you around.",
+    yes: "Show me around",
+    no: "I'll explore",
   },
-  signoff: { word: "Mayank", line: "Reincarnating imaginations" },
-} as const;
+  numbers: [
+    {
+      fact: "ved-referral",
+      text: "in business potential unlocked in a single month, from the referral automation I built at Vedantu.",
+      href: "/work/growth-engines",
+      link: "Growth engines",
+    },
+    {
+      fact: "ved-nudge",
+      text: "brought in within 50 days by the WhatsApp nudge engine I built at Vedantu.",
+      href: "/work/growth-engines",
+      link: "Growth engines",
+    },
+    {
+      fact: "ved-users",
+      text: "on-ground users reached by the WhatsApp nudges I automated at Vedantu.",
+      href: "/work/growth-engines",
+      link: "Growth engines",
+    },
+    {
+      fact: "ks-users",
+      text: "people used Kisan Saathi, the farming platform I built.",
+      href: "/work/kisan-saathi",
+      link: "Kisan Saathi",
+    },
+    {
+      fact: "pin-hours",
+      big: "40–50",
+      text: "man-hours saved every week for a 20-person team, by the BIM tools I build.",
+      href: "/work/bim-automation-suite",
+      link: "BIM automation",
+    },
+    {
+      fact: "bic-rev",
+      text: "Biryani In Cage's sales over two years, while I ran operations.",
+      href: "/about",
+      link: "The story",
+    },
+    {
+      fact: "knowai",
+      text: "views on KnowAi in its first five days.",
+      href: "/work/knowai",
+      link: "KnowAi",
+      quiet: true,
+    },
+  ],
+  reels: [
+    { channel: "knowai", caption: "Build an app with *AI*, step by step", href: "/creator#knowai" },
+    { channel: "trading-kar", caption: "Market moves, in *plain* words", href: "/creator#trading-kar" },
+    { channel: "football", caption: "The goals we *still* talk about", href: "/creator#football" },
+    { channel: "digital-mayank", caption: "the digital *me*", href: "/creator#digital-mayank" },
+  ],
+  upline: [
+    { en: "Deoghar", hi: "देवघर", place: "Deoghar, Jharkhand", caption: "where I'm from" },
+    { en: "Mesra", hi: "मेसरा", place: "BIT Mesra, Ranchi", caption: "B.Tech, 2022–2026" },
+    { en: "Bangalore", hi: "बेंगलुरु", place: "Bangalore, India", caption: "where I am now" },
+  ],
+  composer: {
+    title: "Write to me",
+    body: "An idea, a question about AI or BIM, or just hello. I read every message myself.",
+    placeholder: "Hi Mayank,",
+    button: "Next: your email",
+  },
+  signoff: { word: "Mayank" },
+};

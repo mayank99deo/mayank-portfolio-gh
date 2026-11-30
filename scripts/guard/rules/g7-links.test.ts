@@ -38,7 +38,7 @@ test("g7 rejects http links and links on inactive deployments", () => {
       {
         env: "archive",
         state: "inactive",
-        link: link("https://trumpyard.com"),
+        link: link("https://biryaniincage.com"),
       },
     ],
   });
@@ -73,7 +73,7 @@ test("g7 checks media hosts and embed ids", () => {
 
 test("g7 rejects a confirm link in every env", () => {
   const p = makeProject({
-    links: [link("https://trumpyard.com", { confirm: true })],
+    links: [link("https://biryaniincage.com", { confirm: true })],
   });
   for (const env of ["development", "preview", "production"] as const) {
     const v = g7(makeCtx({ content: makeBundle({ projects: [p] }), env }));

@@ -1,6 +1,7 @@
 // Pure selectors over /content. No Next imports and no server-only: Node loads this file natively for tests and the guard.
 import { projects } from "../../content/projects.ts";
 import { now } from "../../content/now.ts";
+import { experience } from "../../content/experience.ts";
 import { facts } from "../../content/facts.ts";
 import type { FactId } from "../../content/facts.ts";
 import type { Fact, Link, NowItem, Project } from "../../content/schema.ts";
@@ -39,4 +40,15 @@ export function workCount(): number {
 
 export function getStatus(): NowItem | undefined {
   return now.items.find((i) => i.column === "in-progress");
+}
+
+/** The employer entry that ends "present", e.g. "Executive Engineer, Product & R&D (BIM) at Pinnacle Infotech". */
+export function currentRole(): string {
+  const e = experience.find((x) => x.framing === "employer" && x.dates.end === "present");
+  return e ? `${e.role} at ${e.org}` : "";
+}
+
+/** The first "up-next" item on the now board. */
+export function nextStation(): NowItem | undefined {
+  return now.items.find((i) => i.column === "up-next");
 }
