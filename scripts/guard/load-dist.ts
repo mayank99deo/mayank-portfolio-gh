@@ -52,6 +52,11 @@ export async function homeScriptsGz(
   return total;
 }
 
+/** Folder and file names only, never contents, so a failing build log shows where the output went. */
+function names(dir: string): string {
+  return existsSync(dir) ? readdirSync(dir).slice(0, 40).join(", ") : "missing";
+}
+
 export async function loadDistContext(
   root: string,
   opts: { terms?: Terms; env?: Record<string, string | undefined> } = {},
@@ -61,7 +66,9 @@ export async function loadDistContext(
   const appDir = join(root, ".next", "server", "app");
   const appFiles = walk(appDir).filter((f) => /\.(html|rsc|body)$/.test(f));
   if (!appFiles.some((f) => f === "index.html"))
-    throw new GuardConfigError("no build output found; run next build first");
+    throw new GuardConfigError(
+      `no build output found; run next build first (found .next: [${names(join(root, ".next"))}], .next/server/app: [${names(appDir)}])`,
+    );
 
   const pages: DistContext["pages"] = [];
   const texts: DistContext["texts"] = [];
