@@ -57,24 +57,46 @@ function names(dir: string): string {
   return existsSync(dir) ? readdirSync(dir).slice(0, 40).join(", ") : "missing";
 }
 
+/**
+ * The folder holding the prerendered pages, relative to root. Local and CI builds put them in .next/server/app.
+ * On Vercel, Next's deployment adapter ("Running onBuildComplete from Vercel") writes them under .next/output
+ * instead, so look there too. Every page is still scanned; this only finds where they are.
+ */
+export function findAppDir(root: string): string | undefined {
+  const std = join(".next", "server", "app");
+  if (existsSync(join(root, std, "index.html"))) return std;
+  for (const base of [join(".next", "output"), join(".next", "adapter")]) {
+    const hit = walk(join(root, base)).find(
+      (f) => f === "index.html" || f.endsWith("/index.html"),
+    );
+    if (hit) return join(base, hit.slice(0, -"index.html".length));
+  }
+  return undefined;
+}
+
 export async function loadDistContext(
   root: string,
   opts: { terms?: Terms; env?: Record<string, string | undefined> } = {},
 ): Promise<DistContext> {
   const procEnv = opts.env ?? process.env;
   const terms = opts.terms ?? loadTerms(procEnv);
-  const appDir = join(root, ".next", "server", "app");
-  const appFiles = walk(appDir).filter((f) => /\.(html|rsc|body)$/.test(f));
-  if (!appFiles.some((f) => f === "index.html"))
+  const appRel = findAppDir(root);
+  if (!appRel)
     throw new GuardConfigError(
-      `no build output found; run next build first (found .next: [${names(join(root, ".next"))}], .next/server/app: [${names(appDir)}])`,
+      `no build output found; run next build first (found .next: [${names(join(root, ".next"))}], .next/output: [${
+        walk(join(root, ".next", "output"))
+          .slice(0, 60)
+          .join(", ") || "missing"
+      }])`,
     );
+  const appDir = join(root, appRel);
+  const appFiles = walk(appDir).filter((f) => /\.(html|rsc|body)$/.test(f));
 
   const pages: DistContext["pages"] = [];
   const texts: DistContext["texts"] = [];
   for (const f of appFiles) {
     const text = await readFile(join(appDir, f), "utf8");
-    texts.push({ path: `.next/server/app/${f}`, text });
+    texts.push({ path: join(appRel, f), text });
     if (f.endsWith(".html"))
       pages.push({
         route: f === "index.html" ? "/" : `/${f.slice(0, -5)}`,

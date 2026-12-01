@@ -1,11 +1,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { GuardConfigError } from "./env.ts";
-import { homeScriptsGz, loadDistContext, scriptSrcs } from "./load-dist.ts";
+import {
+  findAppDir,
+  homeScriptsGz,
+  loadDistContext,
+  scriptSrcs,
+} from "./load-dist.ts";
 import { canaryTerms } from "./fixtures/bundle.ts";
 
 test("scriptSrcs skips nomodule scripts", () => {
@@ -63,4 +68,28 @@ test("dist reads route-handler bodies and CSS", async () => {
     ctx.pages.map((p) => p.route),
     ["/"],
   );
+});
+
+test("findAppDir prefers .next/server/app and falls back to Vercel's adapter output", () => {
+  const root = mkdtempSync(join(tmpdir(), "guard-appdir-"));
+  try {
+    assert.equal(findAppDir(root), undefined);
+    mkdirSync(join(root, ".next", "output", "static"), { recursive: true });
+    writeFileSync(
+      join(root, ".next", "output", "static", "index.html"),
+      "<p>home</p>",
+    );
+    assert.equal(
+      findAppDir(root)?.replace(/\/$/, ""),
+      join(".next", "output", "static"),
+    );
+    mkdirSync(join(root, ".next", "server", "app"), { recursive: true });
+    writeFileSync(
+      join(root, ".next", "server", "app", "index.html"),
+      "<p>home</p>",
+    );
+    assert.equal(findAppDir(root), join(".next", "server", "app"));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
