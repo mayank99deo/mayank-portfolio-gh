@@ -4,6 +4,7 @@
 // without JS, or under reduced motion, the word simply sits at full strength.
 import type { CSSProperties } from "react";
 import { copy } from "@content/site";
+import { Ticker } from "./ticker";
 
 // One outline per letter, in reading order: M, a, y, a, n, k. The viewBox leaves room under the "y"; its numbers are
 // comma-separated so the identifier scan never reads them as a phone number.
@@ -31,6 +32,7 @@ export function Signoff() {
           ))}
         </svg>
       </div>
+      <Ticker />
     </div>
   );
 }
