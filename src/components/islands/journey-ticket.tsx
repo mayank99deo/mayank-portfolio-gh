@@ -51,10 +51,12 @@ function holes(punched: Stop[]): React.CSSProperties {
 export function JourneyTicket({
   route,
   next,
+  caption,
   total,
 }: {
   route: string[];
-  next: { title: string } | null;
+  next: { title: string; disclaimer: string | null } | null;
+  caption: string;
   total: number;
 }) {
   const [punched, setPunched] = useState<Stop[]>([]);
@@ -256,8 +258,11 @@ export function JourneyTicket({
               </button>
             </div>
             {next ? <p className="jt-next">{next.title}</p> : null}
+            {next?.disclaimer ? (
+              <p className="jt-note">{next.disclaimer}</p>
+            ) : null}
             <a className="jt-link" href="/now">
-              What I&apos;m building now
+              {caption}
             </a>
           </div>
         </div>

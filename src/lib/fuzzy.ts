@@ -80,3 +80,9 @@ export function closestRoute(
   }
   return only(nearest);
 }
+
+/** The 404 prints the address back only when its raw (still percent-encoded) form is plain route-like text; anything
+    else, such as encoded words, is not echoed, so nobody can put sentences on this domain through a bad link. */
+export function echoablePath(rawPath: string): string | null {
+  return /^\/[a-z0-9\-/]{1,40}$/.test(rawPath) ? rawPath : null;
+}

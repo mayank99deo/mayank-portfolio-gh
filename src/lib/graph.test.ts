@@ -65,7 +65,13 @@ test("labels name the day, the milestone and what was running", () => {
     "Friday 22 May 2026, Kisan Saathi launch event. 1 thing running: Vedantu",
   );
   assert.equal(cellLabel(at("2025-12-15")), "Monday 15 December 2025. Nothing running.");
-  assert.match(cellLabel(at("2026-11-15")), /4 things running: /);
+  // the employer first, the rest framed as side work
+  assert.equal(
+    cellLabel(at("2026-11-15")),
+    "Sunday 15 November 2026. 4 things running: Pinnacle Infotech, plus on the side: KnowAi, D-Human, U-Cut",
+  );
+  // the employer alone, or side work alone, reads as before
+  assert.equal(cellLabel(at("2026-08-15")), "Saturday 15 August 2026. 1 thing running: Pinnacle Infotech");
 });
 
 test("day keys ignore the machine time zone", () => {

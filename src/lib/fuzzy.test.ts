@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { closestRoute, editDistance } from "./fuzzy.ts";
+import { closestRoute, echoablePath, editDistance } from "./fuzzy.ts";
 import { pagePaths } from "./routes.ts";
 import { getTopLevelProjects } from "./content.ts";
 
@@ -59,4 +59,13 @@ test("editDistance counts single-character edits", () => {
   assert.equal(editDistance("wrok", "work"), 2);
   assert.equal(editDistance("now", "know"), 1);
   assert.equal(editDistance("", "abc"), 3);
+});
+
+test("the 404 echoes only plain route-like paths, never encoded words", () => {
+  assert.equal(echoablePath("/no-such-page"), "/no-such-page");
+  assert.equal(echoablePath("/work/kisan-saathi"), "/work/kisan-saathi");
+  assert.equal(echoablePath("/say%20anything%20here"), null);
+  assert.equal(echoablePath("/Say-Hi"), null);
+  assert.equal(echoablePath("/" + "a".repeat(41)), null);
+  assert.equal(echoablePath("/"), null);
 });

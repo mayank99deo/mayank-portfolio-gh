@@ -34,7 +34,7 @@ export function graphItems(today: DayKey): GraphItem[] {
   const out: GraphItem[] = [];
   for (const e of experience) {
     const r = dayRange(e.dates.start, e.dates.end, today);
-    if (r) out.push({ id: e.id, title: e.short ?? e.org, tracks: e.tracks, ...r });
+    if (r) out.push({ id: e.id, title: e.short ?? e.org, tracks: e.tracks, ...(e.framing === "employer" ? { employer: true } : {}), ...r });
   }
   const linked = linkedSlugs();
   for (const p of getTopLevelProjects()) {

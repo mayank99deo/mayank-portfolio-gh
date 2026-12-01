@@ -87,7 +87,7 @@ export const copy: Copy = {
     {
       fact: "pin-hours",
       big: "40–50",
-      text: "man-hours saved every week for a 20-person team, by the BIM tools I build.",
+      text: "man-hours saved every week for a 20-person team, by the sheet and Revit automation I built for it.",
       href: "/work/bim-automation-suite",
       link: "BIM automation",
     },
@@ -122,5 +122,6 @@ export const copy: Copy = {
     placeholder: "Hi Mayank,",
     button: "Next: your email",
   },
+  ticket: { next: "Up next, on the board" },
   signoff: { word: "Mayank" },
 };

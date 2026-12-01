@@ -307,6 +307,7 @@ export interface Copy {
   reels: ReelCard[];
   upline: Station[];
   composer: { title: string; body: string; placeholder: string; button: string };
+  ticket: { next: string };
   signoff: { word: string };
 }
 export interface Fact {

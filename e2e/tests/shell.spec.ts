@@ -172,12 +172,21 @@ test("the 404 error line keeps its height whatever the path, so filling it in sh
   const height = async (path: string) => {
     await page.goto(path);
     const line = page.locator("[data-js-nf-error]");
-    await expect(line).toContainText("error: '");
+    await expect(line).toContainText("error: ");
     return line.evaluate((el) => el.getBoundingClientRect().height);
   };
   const short = await height("/wrok");
   const long = await height(`/${"a-rather-long-folder-name/".repeat(5)}end`);
+  // too long to echo: the generic wording, on a line of the same height
+  await expect(page.locator("[data-js-nf-error]")).toContainText("error: this address");
   expect(long).toBe(short);
   expect(short).toBe(40);
   expect(await layoutShift(page)).toBeLessThanOrEqual(0.01);
+});
+
+test("the 404 never prints encoded words back", async ({ page }) => {
+  await page.goto("/say%20anything%20here");
+  const line = page.locator("[data-js-nf-error]");
+  await expect(line).toHaveText("error: this address didn't match any page on this site.");
+  await expect(page.locator("main")).not.toContainText(/anything/i);
 });

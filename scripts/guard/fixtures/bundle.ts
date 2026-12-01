@@ -88,6 +88,7 @@ const neutralCopy: Copy = {
   reels: [],
   upline: [],
   composer: { title: "A title", body: "A plain body.", placeholder: "Hi,", button: "Next" },
+  ticket: { next: "Up next" },
   signoff: { word: "Word" },
 };
 

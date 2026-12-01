@@ -10,7 +10,10 @@ export function JourneyTicket() {
   return (
     <Ticket
       route={copy.upline.map((s) => s.en)}
-      next={next ? { title: next.title } : null}
+      next={
+        next ? { title: next.title, disclaimer: next.disclaimer ?? null } : null
+      }
+      caption={copy.ticket.next}
       total={STOPS.length}
     />
   );

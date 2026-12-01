@@ -5,28 +5,19 @@
 import { useEffect, useState } from "react";
 import { EVENTS } from "@/lib/keys";
 
-const MAX_SHOWN = 60;
-
-function shown(path: string): string {
-  let p = path;
-  try {
-    p = decodeURIComponent(path);
-  } catch {
-    /* show it as typed */
-  }
-  return p.length > MAX_SHOWN ? `${p.slice(0, MAX_SHOWN - 1)}…` : p;
-}
-
 export function NotFoundHint({ routes }: { routes: string[] }) {
-  const [found, setFound] = useState<{ path: string; near?: string }>();
+  const [found, setFound] = useState<{ path: string | null; near?: string }>();
   useEffect(() => {
     const path = window.location.pathname;
     let live = true;
     import("@/lib/fuzzy").then(
-      ({ closestRoute }) =>
+      ({ closestRoute, echoablePath }) =>
         live &&
-        setFound({ path: shown(path), near: closestRoute(path, routes) }),
-      () => live && setFound({ path: shown(path) }), // no suggestion, but still the real path
+        setFound({
+          path: echoablePath(path),
+          near: closestRoute(path, routes),
+        }),
+      () => live && setFound({ path: null }), // no suggestion, and the path is not echoed
     );
     return () => {
       live = false;
@@ -34,11 +25,11 @@ export function NotFoundHint({ routes }: { routes: string[] }) {
   }, [routes]);
   return (
     <>
-      {/* Two fixed lines: the path line never wraps (a long path ends in an ellipsis), so filling it in moves
+      {/* Two fixed lines: the path line never wraps (a long path is capped at 40 characters, and only plain ones are shown), so filling it in moves
           nothing below it. */}
       <p className="nf-error" data-js-nf-error>
         <span className="nf-path">
-          {found ? `error: '${found.path}'` : "error: this address"}
+          {found?.path ? `error: '${found.path}'` : "error: this address"}
         </span>{" "}
         <span>didn&apos;t match any page on this site.</span>
       </p>

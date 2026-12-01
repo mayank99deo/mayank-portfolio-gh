@@ -52,8 +52,11 @@ test("every section is marked, and each one read punches a hole", async ({
   // the seventh punch turns the ticket over
   await expect(ticket(page).locator(".jt-next")).toHaveText("Groww autotrader");
   await expect(
-    ticket(page).getByRole("link", { name: "What I'm building now" }),
+    ticket(page).getByRole("link", { name: "Up next, on the board" }),
   ).toHaveAttribute("href", "/now");
+  await expect(ticket(page).locator(".jt-note")).toHaveText(
+    "Personal, educational project. Not financial advice.",
+  );
   await expect(page.locator(".jt [role=status]")).toContainText(
     "Next station: Groww autotrader.",
   );

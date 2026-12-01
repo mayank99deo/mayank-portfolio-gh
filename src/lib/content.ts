@@ -49,6 +49,9 @@ export function currentRole(): string {
 }
 
 /** The first "up-next" item on the now board. */
-export function nextStation(): NowItem | undefined {
-  return now.items.find((i) => i.column === "up-next");
+export function nextStation(): (NowItem & { disclaimer?: string }) | undefined {
+  const item = now.items.find((i) => i.column === "up-next");
+  if (!item) return undefined;
+  const disclaimer = item.project ? getProject(item.project)?.disclaimer : undefined;
+  return disclaimer ? { ...item, disclaimer } : item;
 }

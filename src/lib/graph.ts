@@ -12,6 +12,7 @@ export interface GraphItem {
   tracks: Track[];
   from: DayKey; // inclusive
   to: DayKey; // inclusive
+  employer?: boolean; // the current employer: its label comes first and the rest is framed as side work
 }
 export interface GraphMilestone {
   day: DayKey;
@@ -25,6 +26,7 @@ export interface Cell {
   row: number;
   levels: Record<TrackKey, Level>;
   running: string[];
+  employer?: string; // the title of the running item that is the employer, when one runs that day
   milestone?: string;
   today?: boolean;
 }
@@ -83,6 +85,7 @@ export function yearCells(year: number, items: GraphItem[], ms: GraphMilestone[]
         for (const it of items) {
           if (k < it.from || k > it.to) continue;
           cell.running.push(it.title);
+          if (it.employer) cell.employer = it.title;
           counts.all++;
           for (const tk of TRACK_KEYS) if (tk !== "all" && it.tracks.includes(tk)) counts[tk]++;
         }
@@ -124,14 +127,18 @@ export function forTrack(
   return [items.filter((i) => on(i.tracks)), ms.filter((m) => on(m.tracks))];
 }
 
-export function cellLabel(cell: Cell): string {
+/** The label for a cell. When the employer runs alongside other things, it comes first and the rest is framed as side
+    work (the connector is a UI label, so callers may pass their own). Side-only days read as before. */
+export function cellLabel(cell: Cell, sideLabel = "plus on the side:"): string {
   if (!cell.day) return "";
   const [y, m, d] = cell.day.split("-").map(Number);
   const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
   const head = `${wd} ${d} ${MONTHS[m - 1]} ${y}`;
   const n = cell.running.length;
-  const run =
-    n === 0 ? "Nothing running." : `${n} ${n === 1 ? "thing" : "things"} running: ${cell.running.join(", ")}`;
+  const side = cell.employer ? cell.running.filter((t) => t !== cell.employer) : [];
+  const names =
+    cell.employer && side.length > 0 ? `${cell.employer}, ${sideLabel} ${side.join(", ")}` : cell.running.join(", ");
+  const run = n === 0 ? "Nothing running." : `${n} ${n === 1 ? "thing" : "things"} running: ${names}`;
   return `${head}${cell.milestone ? `, ${cell.milestone}` : ""}. ${run}`;
 }
 
