@@ -115,9 +115,6 @@ html[data-signoff="armed"] .signoff:not(.play):not(.live) .word path {
   font: 500 13px/20px var(--font-text);
   color: var(--color-text-muted);
 }
-html:not([data-js]) .tk-static {
-  display: block;
-}
 @media (prefers-reduced-motion: reduce) {
   .tk-static {
     display: block;

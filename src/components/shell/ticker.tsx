@@ -17,6 +17,9 @@ export function Ticker() {
           <li key={l}>{l}</li>
         ))}
       </ul>
+      <noscript>
+        <style>{".tk-static{display:block}"}</style>
+      </noscript>
       <TickerMotion lines={lines} />
     </>
   );
