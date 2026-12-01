@@ -110,8 +110,10 @@ test("g10 checks a Person at any depth and allows no telephone anywhere", () => 
   }
 });
 
-test("g11 fails over budget and passes within it", () => {
-  assert.equal(g11(distCtx({ homeScriptsGzBytes: 1501 })).length, 1);
+test("g11 warns over budget and passes within it", () => {
+  const over = g11(distCtx({ homeScriptsGzBytes: 1501 }));
+  assert.equal(over.length, 1);
+  assert.equal(over[0]?.level, "warn");
   assert.deepEqual(g11(distCtx({ homeScriptsGzBytes: 1500 })), []);
 });
 

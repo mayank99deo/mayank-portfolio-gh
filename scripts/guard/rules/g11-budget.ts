@@ -6,7 +6,8 @@ export const g11: DistRule = (ctx: DistContext): Violation[] => {
   return [
     {
       rule: "G11",
-      level: "fail",
+      // A warning, not a failure (Mayank, 2026-12-01: no strict speed limits on a personal site).
+      level: "warn",
       file: "page /",
       path: "scripts",
       detail: `${ctx.homeScriptsGzBytes} gz bytes exceeds budget ${limit}`,
