@@ -54,6 +54,7 @@ test("the banner, notes, composer and ticket still work", async ({ page, isMobil
   await page.clock.runFor(1600);
   // the section next to it can be mostly on screen too, so the count is "at least one"
   await expect(page.locator(".jt-count")).toHaveText(/^[1-7] of 7 sections read$/);
-  expect(await page.evaluate(() => sessionStorage.getItem("ticket"))).toContain("readme");
+  // storage is blocked in this spec, so nothing is read from it: the card's own printed rings show the punch
+  await expect(page.locator('.jt-holes li[data-punched="true"]').first()).toBeAttached();
   expect(errors).toEqual([]);
 });
