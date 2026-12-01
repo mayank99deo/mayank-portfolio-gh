@@ -39,12 +39,6 @@
   font: 900 30px/32px var(--font-display);
   letter-spacing: -0.025em;
 }
-.who .handle {
-  margin-top: 4px;
-  font-size: 18px;
-  line-height: 24px;
-  color: var(--color-text-muted);
-}
 .status {
   display: inline-flex;
   align-items: center;
@@ -186,11 +180,7 @@
     font-size: 24px;
     line-height: 26px;
   }
-  .who .handle {
-    margin-top: 2px;
-    font-size: 16px;
-  }
-  .side > .status {
+    .side > .status {
     grid-column: 1 / -1;
     justify-self: start;
     margin-top: 18px;

@@ -38,7 +38,6 @@ export function ProfileSidebar() {
       <Avatar />
       <div className="who">
         <h1 className="name">{profile.name}</h1>
-        <div className="handle">{profile.slug}</div>
       </div>
       <StatusPill />
       <p className="bio">{copy.heroA.body}</p>
