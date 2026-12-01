@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { GuardConfigError } from "./env.ts";
 import {
-  findAppDir,
+  prerenderedFiles,
   homeScriptsGz,
   loadDistContext,
   scriptSrcs,
@@ -70,25 +70,50 @@ test("dist reads route-handler bodies and CSS", async () => {
   );
 });
 
-test("findAppDir prefers .next/server/app and falls back to Vercel's adapter output", () => {
-  const root = mkdtempSync(join(tmpdir(), "guard-appdir-"));
+test("dist reads Vercel's adapter output when .next/server/app has no pages", async () => {
+  const root = mkdtempSync(join(tmpdir(), "guard-adapter-"));
   try {
-    assert.equal(findAppDir(root), undefined);
-    mkdirSync(join(root, ".next", "output", "static"), { recursive: true });
+    const fn = join(root, ".next", "output", "functions");
+    const st = join(root, ".next", "output", "static");
+    mkdirSync(join(fn, "index.segments"), { recursive: true });
+    mkdirSync(join(st, "_next", "static", "chunks"), { recursive: true });
+    mkdirSync(join(root, "scripts", "guard"), { recursive: true });
     writeFileSync(
-      join(root, ".next", "output", "static", "index.html"),
-      "<p>home</p>",
+      join(root, "scripts", "guard", "budget.json"),
+      '{"baselineGzBytes":1,"ownGzBytes":1}',
     );
-    assert.equal(
-      findAppDir(root)?.replace(/\/$/, ""),
-      join(".next", "output", "static"),
-    );
-    mkdirSync(join(root, ".next", "server", "app"), { recursive: true });
     writeFileSync(
-      join(root, ".next", "server", "app", "index.html"),
-      "<p>home</p>",
+      join(fn, "index.prerender-fallback.html"),
+      '<html><script src="/_next/static/chunks/a.js"></script></html>',
     );
-    assert.equal(findAppDir(root), join(".next", "server", "app"));
+    writeFileSync(join(fn, "index.rsc.prerender-fallback.rsc"), "rsc");
+    writeFileSync(
+      join(fn, "index.segments", "_full.segment.rsc.prerender-fallback.rsc"),
+      "seg",
+    );
+    writeFileSync(join(fn, "index.prerender-config.json"), "{}");
+    writeFileSync(join(st, "404.html"), "<html>404</html>");
+    writeFileSync(
+      join(st, "_next", "static", "chunks", "a.js"),
+      "x;".repeat(40),
+    );
+    assert.equal(prerenderedFiles(join(root, "nothing-here")), undefined);
+    const ctx = await loadDistContext(root, { terms: canaryTerms, env: {} });
+    assert.deepEqual(ctx.pages.map((p) => p.route).sort(), [
+      "/",
+      "/_not-found",
+    ]);
+    const paths = ctx.texts.map((t) => t.path);
+    assert.ok(
+      paths.includes(".next/output/functions/index.rsc.prerender-fallback.rsc"),
+    );
+    assert.ok(
+      paths.includes(
+        ".next/output/functions/index.segments/_full.segment.rsc.prerender-fallback.rsc",
+      ),
+    );
+    assert.ok(!paths.some((p) => p.endsWith("prerender-config.json")));
+    assert.ok(ctx.homeScriptsGzBytes > 0);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

@@ -36,7 +36,11 @@ export async function homeScriptsGz(
 ): Promise<number> {
   let total = 0;
   for (const src of scriptSrcs(html)) {
-    const file = join(root, ".next", src.slice("/_next/".length));
+    // Local/CI builds keep the file in .next/static; Vercel's adapter output also has it under .next/output/static.
+    const local = join(root, ".next", src.slice("/_next/".length));
+    const file = existsSync(local)
+      ? local
+      : join(root, ".next", "output", "static", src.slice(1));
     let bytes: Buffer;
     try {
       bytes = await readFile(file);
@@ -58,20 +62,47 @@ function names(dir: string): string {
 }
 
 /**
- * The folder holding the prerendered pages, relative to root. Local and CI builds put them in .next/server/app.
- * On Vercel, Next's deployment adapter ("Running onBuildComplete from Vercel") writes them under .next/output
- * instead, so look there too. Every page is still scanned; this only finds where they are.
+ * The prerendered files to scan, each with its page route (undefined for RSC payloads and bodies). Local and CI builds
+ * put them in .next/server/app. On Vercel, Next 16's deployment adapter ("Running onBuildComplete from Vercel") writes
+ * Build Output API files under .next/output instead: pages as functions/<name>.prerender-fallback.html, payloads as
+ * *.prerender-fallback.rsc, and 404/500 as static/*.html. Either way every page is scanned; undefined means neither.
  */
-export function findAppDir(root: string): string | undefined {
+export function prerenderedFiles(
+  root: string,
+): { rel: string; route?: string }[] | undefined {
   const std = join(".next", "server", "app");
-  if (existsSync(join(root, std, "index.html"))) return std;
-  for (const base of [join(".next", "output"), join(".next", "adapter")]) {
-    const hit = walk(join(root, base)).find(
-      (f) => f === "index.html" || f.endsWith("/index.html"),
-    );
-    if (hit) return join(base, hit.slice(0, -"index.html".length));
-  }
-  return undefined;
+  const stdFiles = walk(join(root, std)).filter((f) =>
+    /\.(html|rsc|body)$/.test(f),
+  );
+  if (stdFiles.includes("index.html"))
+    return stdFiles.map((f) => ({
+      rel: join(std, f),
+      route: f.endsWith(".html")
+        ? f === "index.html"
+          ? "/"
+          : `/${f.slice(0, -5)}`
+        : undefined,
+    }));
+  const fn = join(".next", "output", "functions");
+  const fnFiles = walk(join(root, fn));
+  if (!fnFiles.includes("index.prerender-fallback.html")) return undefined;
+  const out: { rel: string; route?: string }[] = fnFiles
+    .filter((f) => /\.prerender-fallback\.(html|rsc)$/.test(f))
+    .map((f) => {
+      const page = /^(.*)\.prerender-fallback\.html$/.exec(f)?.[1];
+      return {
+        rel: join(fn, f),
+        route:
+          page === undefined ? undefined : page === "index" ? "/" : `/${page}`,
+      };
+    });
+  const st = join(".next", "output", "static");
+  for (const f of walk(join(root, st)).filter((f) => f.endsWith(".html")))
+    out.push({
+      rel: join(st, f),
+      route: f === "404.html" ? "/_not-found" : `/${f.slice(0, -5)}`,
+    });
+  return out;
 }
 
 export async function loadDistContext(
@@ -80,8 +111,8 @@ export async function loadDistContext(
 ): Promise<DistContext> {
   const procEnv = opts.env ?? process.env;
   const terms = opts.terms ?? loadTerms(procEnv);
-  const appRel = findAppDir(root);
-  if (!appRel)
+  const files = prerenderedFiles(root);
+  if (!files)
     throw new GuardConfigError(
       `no build output found; run next build first (found .next: [${names(join(root, ".next"))}], .next/output: [${
         walk(join(root, ".next", "output"))
@@ -89,19 +120,13 @@ export async function loadDistContext(
           .join(", ") || "missing"
       }])`,
     );
-  const appDir = join(root, appRel);
-  const appFiles = walk(appDir).filter((f) => /\.(html|rsc|body)$/.test(f));
 
   const pages: DistContext["pages"] = [];
   const texts: DistContext["texts"] = [];
-  for (const f of appFiles) {
-    const text = await readFile(join(appDir, f), "utf8");
-    texts.push({ path: join(appRel, f), text });
-    if (f.endsWith(".html"))
-      pages.push({
-        route: f === "index.html" ? "/" : `/${f.slice(0, -5)}`,
-        html: text,
-      });
+  for (const { rel, route } of files) {
+    const text = await readFile(join(root, rel), "utf8");
+    texts.push({ path: rel, text });
+    if (route) pages.push({ route, html: text });
   }
   for (const f of walk(join(root, ".next", "static", "chunks")).filter((f) =>
     f.endsWith(".js"),
