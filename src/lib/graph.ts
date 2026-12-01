@@ -103,6 +103,27 @@ const MONTHS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+/** The column (0–53) each month of `year` starts in: the week that holds its 1st. Month headers span from here. */
+export function monthStarts(year: number): number[] {
+  const jan1 = Date.UTC(year, 0, 1);
+  const lead = new Date(jan1).getUTCDay();
+  return MONTHS.map((_, m) => Math.floor(((Date.UTC(year, m, 1) - jan1) / 86_400_000 + lead) / 7));
+}
+
+/**
+ * Only `track`'s items and launches, so a cell's label counts what its colour shows under that track. "all" keeps
+ * everything.
+ */
+export function forTrack(
+  items: GraphItem[],
+  ms: GraphMilestone[],
+  track: TrackKey,
+): [GraphItem[], GraphMilestone[]] {
+  if (track === "all") return [items, ms];
+  const on = (t: Track[]) => t.includes(track);
+  return [items.filter((i) => on(i.tracks)), ms.filter((m) => on(m.tracks))];
+}
+
 export function cellLabel(cell: Cell): string {
   if (!cell.day) return "";
   const [y, m, d] = cell.day.split("-").map(Number);
@@ -112,6 +133,11 @@ export function cellLabel(cell: Cell): string {
   const run =
     n === 0 ? "Nothing running." : `${n} ${n === 1 ? "thing" : "things"} running: ${cell.running.join(", ")}`;
   return `${head}${cell.milestone ? `, ${cell.milestone}` : ""}. ${run}`;
+}
+
+/** The graph's heading for a year, or for the school years before the first graph year ("earlier"). */
+export function graphTitle(year: number | "earlier", first: number): string {
+  return year === "earlier" ? `Before ${first}` : `What I had running in ${year}`;
 }
 
 export { MONTHS as monthNames };

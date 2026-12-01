@@ -1,0 +1,139 @@
+/* Month by month (design v3 §5.13): the graph's story as a list on a PCB trace. The trace is copper and each event
+   sits on a tinned pad (4.54:1 on night) holding its track glyph; launches are circled in pencil. Under
+   html[data-track] the events of other tracks recede by colour (no reordering, nothing hidden). */
+
+.feed-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.feed-sec ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.month {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 22px 0 8px 34px;
+  font: 700 15px/20px var(--font-text);
+}
+.month span {
+  color: var(--color-text-subtle);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.feed-year > .month:first-child {
+  padding-top: 0;
+}
+
+/* the trace: one copper segment per heading and event, starting at the first pad and ending at the last */
+.month::before,
+.event::before {
+  content: "";
+  position: absolute;
+  left: 10px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--color-copper);
+}
+.feed-year > .month:first-child::before {
+  display: none;
+}
+.feed-year > ul:nth-child(2) > .event:first-child::before {
+  top: 50%;
+}
+.feed-year > ul:last-child > .event:last-child::before {
+  bottom: 50%;
+}
+
+.event {
+  position: relative;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+}
+/* the pad: a ring of tinned copper on night, over the trace */
+.event::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
+  margin-top: -11px;
+  border: 2px solid var(--color-pad);
+  border-radius: 50%;
+  background: var(--color-desk);
+}
+.event > .g {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 8px;
+  height: 8px;
+}
+.event > .g-none {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-text-subtle);
+}
+.event.ms {
+  font-weight: 600;
+}
+.event.ms::after {
+  border-color: var(--color-desk);
+  box-shadow: 0 0 0 1.5px var(--color-pencil);
+}
+.event time {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+html[data-track="build"] .event[data-t]:not([data-t~="build"]),
+html[data-track="automate"] .event[data-t]:not([data-t~="automate"]),
+html[data-track="create"] .event[data-t]:not([data-t~="create"]) {
+  color: var(--color-text-subtle);
+}
+html[data-track="build"] .event[data-t]:not([data-t~="build"]) time,
+html[data-track="automate"] .event[data-t]:not([data-t~="automate"]) time,
+html[data-track="create"] .event[data-t]:not([data-t~="create"]) time {
+  color: var(--color-text-subtle);
+}
+html[data-track="build"] .event[data-t]:not([data-t~="build"]) .g,
+html[data-track="automate"] .event[data-t]:not([data-t~="automate"]) .g,
+html[data-track="create"] .event[data-t]:not([data-t~="create"]) .g {
+  filter: saturate(0) brightness(0.75);
+}
+
+.feed-none {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.feed-more {
+  display: flex;
+  width: max-content;
+  margin-top: 22px;
+}
+
+@media (max-width: 768px) {
+  .event {
+    gap: 10px;
+  }
+  .event time {
+    font-size: 12px;
+  }
+}

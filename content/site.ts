@@ -112,9 +112,9 @@ export const copy: Copy = {
     { channel: "digital-mayank", caption: "the digital *me*", href: "/creator#digital-mayank" },
   ],
   upline: [
-    { en: "Deoghar", hi: "देवघर", place: "Deoghar, Jharkhand", caption: "where I'm from" },
-    { en: "Mesra", hi: "मेसरा", place: "BIT Mesra, Ranchi", caption: "B.Tech, 2022–2026" },
-    { en: "Bangalore", hi: "बेंगलुरु", place: "Bangalore, India", caption: "where I am now" },
+    { en: "Deoghar", place: "Deoghar, Jharkhand", caption: "where I'm from" },
+    { en: "Mesra", place: "BIT Mesra, Ranchi", caption: "B.Tech, 2022–2026" },
+    { en: "Bangalore", place: "Bangalore, India", caption: "where I am now" },
   ],
   composer: {
     title: "Write to me",

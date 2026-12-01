@@ -447,6 +447,8 @@ test("up-line stations match the hometown and location", () => {
   assert.equal(copy.upline[0].place, profile.hometown);
   assert.equal(copy.upline[2].place, profile.location);
   assert.deepEqual(copy.upline.map((s) => s.en), ["Deoghar", "Mesra", "Bangalore"]);
+  // English only (Mayank, 2026-12-01): no Devanagari on the boards or anywhere in a station.
+  assert.doesNotMatch(JSON.stringify(copy.upline), /[\u0900-\u097F]/);
 });
 
 test("reel cards name real channels and emphasise exactly one word", () => {

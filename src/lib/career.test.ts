@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { feedYears, tickerLines } from "./career.ts";
+import { feedYears, listRows, tickerLines } from "./career.ts";
 import type { FeedEntry } from "./career.ts";
 import type { DayKey } from "./graph.ts";
 
@@ -46,9 +46,42 @@ test("Earlier holds the 2015 rounds and 2016–17, newest first", () => {
   assert.equal(e.groups[0].heading, "Earlier");
   assert.deepEqual(
     e.groups[0].entries.map((x) => x.dateLabel),
-    ["2016–17", "27–31 Dec 2015", "30 Nov – 1 Dec 2015", "24 Nov"],
+    ["2016–17", "27–31 Dec 2015", "30 Nov – 1 Dec 2015", "24 Nov 2015"],
   );
   assert.ok(e.groups[0].entries.every((x) => x.tracks.length === 0)); // no track: wrapped to []
+});
+
+test("an Earlier label always carries its year, since no month heading does", () => {
+  const e = years[years.length - 1].groups[0].entries;
+  for (const x of e) assert.match(x.dateLabel, /\b(19|20)\d\d\b|–\d\d$/, x.id);
+  // inside a year the heading names the year, so the same day stays short there
+  assert.deepEqual(years[0].groups[0].entries.map((x) => x.dateLabel), ["1 Nov"]);
+});
+
+test("list rows: spans newest first with the years they touch, then the Earlier entries", () => {
+  const rows = listRows(TODAY);
+  const by = (id: string) => rows.find((r) => r.id === id);
+  assert.deepEqual(
+    [by("pinnacle")?.when, by("pinnacle")?.years],
+    ["Jul 2026 to now", ["2026"]],
+  );
+  assert.deepEqual(
+    [by("biryani-in-cage")?.when, by("biryani-in-cage")?.years],
+    ["Aug 2022 to Mar 2025", ["2022", "2023", "2024", "2025"]],
+  );
+  assert.equal(by("riverline")?.when, "Jan 2026");
+  assert.equal(by("knowai")?.when, "Nov 2026 to now");
+  const spans = rows.filter((r) => !r.years.includes("earlier"));
+  const froms = spans.map((r) => r.sort);
+  assert.deepEqual(froms, [...froms].sort().reverse(), "spans run newest first");
+  const earlier = rows.filter((r) => r.years.includes("earlier"));
+  assert.deepEqual(
+    earlier.map((r) => r.when),
+    ["2016–17", "27–31 Dec 2015", "30 Nov – 1 Dec 2015", "24 Nov 2015"],
+  );
+  assert.deepEqual(rows.slice(-4), earlier, "the Earlier entries come last");
+  assert.ok(earlier.every((r) => r.years.length === 1 && r.tracks.length === 0));
+  assert.equal(new Set(rows.map((r) => r.id)).size, rows.length);
 });
 
 test("entries from today's future are left out", () => {

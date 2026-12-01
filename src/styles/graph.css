@@ -1,0 +1,429 @@
+/* Career graph (riz-frontend §3.1; design v3 §3.4, §5.10, §6.2): unboxed on night, one square per day, coloured by the
+   resistor code (black 0, brown 1, red 2, orange 3, yellow 4+), launch days circled in pencil, two pencil notes.
+   Per-cell rules are plain attribute selectors that set background-color only: no filters, shadows or transforms on
+   the 378 cells (the two launch days carry the ring). The selected track lives on html[data-track]; the cells already
+   hold every track's level, so the colours follow with no JS. Geometry is fixed in em (12 px type): 11 px days,
+   3 px gaps, 54 weeks; switching years changes colours, never layout. */
+
+.cg-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ---------- The row: the graph and its legend, then the year buttons on the right ---------- */
+.cg-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 84px;
+  gap: 16px;
+  align-items: start;
+}
+html:not([data-js]) .cg-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+.cg-main {
+  position: relative;
+  min-width: 0;
+}
+
+/* A skip link past the 378 days, shown when it has focus. */
+.cg-skip {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: 0;
+  padding: 4px 10px;
+  border-radius: var(--r-plate);
+  background: var(--color-plate-raised);
+  color: var(--color-text);
+}
+.cg-skip:not(:focus) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The scroller opens at "now" with no JS: it is right-to-left, the canvas inside is left-to-right. When the graph fits,
+   margin-right: auto keeps it on the left; when it doesn't, it overflows to the left and the newest weeks show. */
+.cg-scroll {
+  direction: rtl;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 34px 0 40px; /* room for the pencil notes */
+  scrollbar-width: thin;
+}
+.cg-canvas {
+  --cell: calc(11em / 12);
+  --gap: 0.25em;
+  --lw: 2.5em;
+  --hd: 1.5em;
+  --step: calc(var(--cell) + var(--gap));
+  direction: ltr;
+  position: relative;
+  width: max-content;
+  margin-right: auto;
+  font-size: 12px;
+  line-height: 1;
+}
+
+/* ---------- The grid: a table laid out as a CSS grid ---------- */
+.cg {
+  display: grid;
+  grid-template-columns: var(--lw) repeat(54, var(--cell));
+  grid-template-rows: var(--hd) repeat(7, var(--cell));
+  gap: var(--gap);
+  color: var(--color-text-muted);
+}
+.cg thead,
+.cg tbody,
+.cg tr {
+  display: contents;
+}
+.cg th,
+.cg td {
+  padding: 0;
+}
+.cg th {
+  font-weight: 400;
+  text-align: left;
+  white-space: nowrap;
+}
+.cg thead th {
+  line-height: 1.25;
+}
+.cg tbody th {
+  line-height: var(--cell);
+}
+
+.cg td[data-l] {
+  border-radius: 2px;
+  background-color: var(--color-r0);
+}
+.cg td[data-l="1"],
+html[data-track="build"] .cg td[data-lb="1"],
+html[data-track="automate"] .cg td[data-la="1"],
+html[data-track="create"] .cg td[data-lc="1"] {
+  background-color: var(--color-r1);
+}
+.cg td[data-l="2"],
+html[data-track="build"] .cg td[data-lb="2"],
+html[data-track="automate"] .cg td[data-la="2"],
+html[data-track="create"] .cg td[data-lc="2"] {
+  background-color: var(--color-r2);
+}
+.cg td[data-l="3"],
+html[data-track="build"] .cg td[data-lb="3"],
+html[data-track="automate"] .cg td[data-la="3"],
+html[data-track="create"] .cg td[data-lc="3"] {
+  background-color: var(--color-r3);
+}
+.cg td[data-l="4"],
+html[data-track="build"] .cg td[data-lb="4"],
+html[data-track="automate"] .cg td[data-la="4"],
+html[data-track="create"] .cg td[data-lc="4"] {
+  background-color: var(--color-r4);
+}
+html[data-track="build"] .cg td[data-lb="0"],
+html[data-track="automate"] .cg td[data-la="0"],
+html[data-track="create"] .cg td[data-lc="0"] {
+  background-color: var(--color-r0);
+}
+
+/* Launch days: circled in pencil with a 1.5 px night gap (12.67:1 on night, so it reads on any colour, yellow too).
+   Under a track, a launch of another track is not circled. */
+.cg td[data-m] {
+  box-shadow:
+    0 0 0 1.5px var(--color-desk),
+    0 0 0 3px var(--color-pencil);
+}
+html[data-track="build"] .cg td[data-m]:not([data-m~="build"]),
+html[data-track="automate"] .cg td[data-m]:not([data-m~="automate"]),
+html[data-track="create"] .cg td[data-m]:not([data-m~="create"]) {
+  box-shadow: none;
+}
+.cg td[data-m]:focus-visible {
+  outline-offset: 4px;
+}
+
+/* The weeks unroll once, column by column; the island replays it on a year switch. It ends on a negative inset, so
+   the clip it leaves never cuts a focus ring or a launch ring at the edge. */
+@media (prefers-reduced-motion: no-preference) {
+  .cg {
+    animation: cg-wipe var(--dur-4) steps(54, end) both;
+  }
+}
+@keyframes cg-wipe {
+  from {
+    clip-path: inset(0 calc(100% - var(--lw)) 0 0);
+  }
+  to {
+    clip-path: inset(-1em);
+  }
+}
+
+/* ---------- Pencil notes on two launch days (exact fact-sheet dates only); hidden on phones ---------- */
+.cg-anno {
+  position: absolute;
+  width: 44px;
+  height: 40px;
+  pointer-events: none;
+  color: var(--color-pencil);
+  left: calc(var(--lw) + var(--gap) + var(--col) * var(--step) + var(--cell) / 2 - 40px);
+  top: calc(var(--hd) + var(--gap) + var(--row) * var(--step) - 41px);
+}
+.cg-anno svg {
+  display: block;
+  width: 44px;
+  height: 40px;
+  overflow: visible;
+}
+.cg-anno span {
+  position: absolute;
+  right: calc(100% - 2px);
+  top: -9px;
+  font: 400 16px/19px var(--font-hand);
+  white-space: nowrap;
+}
+.cg-anno.below {
+  top: calc(var(--hd) + var(--gap) + (var(--row) + 1) * var(--step) + 1px);
+}
+.cg-anno.below svg {
+  transform: scaleY(-1);
+}
+.cg-anno.below span {
+  top: auto;
+  bottom: -9px;
+}
+.cg-anno.flip {
+  left: calc(var(--lw) + var(--gap) + var(--col) * var(--step) + var(--cell) / 2 - 4px);
+}
+.cg-anno.flip svg {
+  transform: scaleX(-1);
+}
+.cg-anno.flip span {
+  right: auto;
+  left: calc(100% - 2px);
+}
+html[data-track="build"] .cg-anno:not([data-t~="build"]),
+html[data-track="automate"] .cg-anno:not([data-t~="automate"]),
+html[data-track="create"] .cg-anno:not([data-t~="create"]) {
+  opacity: 0.35;
+}
+
+/* ---------- The list view: the grid's text alternative ---------- */
+.cg-list {
+  width: 100%;
+  margin: 0 0 18px;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
+}
+.cg-list th,
+.cg-list td {
+  padding: 7px 8px 7px 0;
+  border-bottom: 1px solid var(--color-rule-soft);
+  text-align: left;
+  vertical-align: top;
+}
+.cg-list th {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+.cg-list .g {
+  margin-right: 6px;
+  vertical-align: 0;
+}
+.cg-list td:last-child {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+html[data-track="build"] .cg-list tr[data-t]:not([data-t~="build"]),
+html[data-track="automate"] .cg-list tr[data-t]:not([data-t~="automate"]),
+html[data-track="create"] .cg-list tr[data-t]:not([data-t~="create"]) {
+  color: var(--color-text-subtle);
+}
+html[data-track="build"] .cg-list tr[data-t]:not([data-t~="build"]) .g,
+html[data-track="automate"] .cg-list tr[data-t]:not([data-t~="automate"]) .g,
+html[data-track="create"] .cg-list tr[data-t]:not([data-t~="create"]) .g {
+  filter: saturate(0) brightness(0.75);
+}
+
+/* With JS the grid shows and the list waits for "View as list"; "Earlier" has no grid, only its list. Without JS both
+   show, with every year. */
+html[data-js] .cg-list {
+  display: none;
+}
+html[data-js] .cg-sec[data-view="list"] .cg-list,
+html[data-js] .cg-sec[data-year="earlier"] .cg-list {
+  display: table;
+}
+.cg-sec[data-view="list"] .cg-scroll,
+.cg-sec[data-year="earlier"] .cg-scroll,
+.cg-sec[data-year="earlier"] .cg-legend,
+.cg-sec[data-view="list"] :is(.cg-scale, .cg-ms-key) {
+  display: none;
+}
+
+/* ---------- Legend: the resistor, the launch ring, "View as list" ---------- */
+.cg-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-left: 30px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--color-text-muted);
+}
+.cg-scale {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.resistor {
+  display: block;
+  overflow: visible;
+}
+.resistor .digits {
+  font: 500 12px/1 var(--font-text);
+  fill: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.resistor .band.on {
+  stroke: var(--color-pencil);
+  stroke-opacity: 1;
+  stroke-width: 1.5;
+}
+.cg-ms-key {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.cg-ms-key i {
+  width: 11px;
+  height: 11px;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--color-r0);
+  box-shadow:
+    0 0 0 1.5px var(--color-desk),
+    0 0 0 3px var(--color-pencil);
+}
+.cg-listbtn {
+  min-height: 24px;
+  margin-left: auto;
+  color: var(--color-text);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+  transition: text-decoration-color var(--dur-1) var(--ease-out);
+}
+.cg-listbtn:hover {
+  text-decoration-color: var(--color-text);
+}
+
+/* ---------- Years: plain buttons, the chosen one on a raised plate (JS only) ---------- */
+.cg-years {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 34px;
+}
+.cg-years button {
+  width: 100%;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: var(--r-plate);
+  color: var(--color-text-muted);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+.cg-years button:hover {
+  background: var(--color-plate);
+  color: var(--color-text);
+}
+.cg-years button[aria-pressed="true"] {
+  background: var(--color-plate-raised);
+  color: var(--color-text);
+  font-weight: 650;
+}
+html:not([data-js]) :is(.cg-years, .cg-listbtn) {
+  display: none;
+}
+
+/* ---------- The tooltip: one paper slip in the top layer, flush above the day ---------- */
+.cg-tip {
+  display: none;
+}
+.cg-tip:popover-open {
+  display: block;
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: min(380px, calc(100vw - 16px));
+  padding: 7px 10px 8px;
+  border: 0;
+  border-radius: var(--r-paper);
+  overflow: visible;
+  color: var(--color-sheet-ink);
+  font: 400 12px/16px var(--font-text);
+  background:
+    var(--tooth) 0 0/220px 220px,
+    var(--color-sheet);
+  box-shadow: var(--shadow-slip);
+}
+.cg-tip b {
+  font-weight: 650;
+}
+.cg-tip span {
+  display: block;
+}
+
+@media (max-width: 767px) {
+  .cg-anno {
+    display: none;
+  }
+  .cg-scroll {
+    padding: 0 0 12px;
+  }
+}
+@media (max-width: 768px) {
+  .cg-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cg-years {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px;
+    order: -1;
+    margin-top: 0;
+  }
+  .cg-years button {
+    width: auto;
+    padding: 0 8px;
+  }
+  .cg-legend {
+    margin-left: 0;
+  }
+}
+
+@media (forced-colors: active) {
+  .cg,
+  .resistor,
+  .cg-ms-key i {
+    forced-color-adjust: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .cg-tip:popover-open {
+    background-image: none;
+  }
+}

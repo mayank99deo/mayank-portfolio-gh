@@ -36,6 +36,28 @@ test("the README sheet with a note open: no page-level horizontal overflow", asy
   await noOverflow(page, [768]);
 });
 
+test("the graph's list view and Earlier: no page-level horizontal overflow (the grid scrolls inside itself)", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await noOverflow(page, [360, 390, 768, 1013, 1440]);
+  const list = page.getByRole("button", { name: "View as list" });
+  await expect(async () => {
+    // until the graph island hydrates, the click does nothing; once the list shows, the button is "View as graph"
+    if (!(await page.locator("#cg-list").isVisible())) await list.click({ timeout: 500 });
+    await expect(page.locator("#cg-list")).toBeVisible({ timeout: 500 });
+  }).toPass();
+  await noOverflow(page, [360, 390, 768, 1013, 1440]);
+  await page.getByRole("group", { name: "Year" }).getByRole("button", { name: "Earlier" }).click();
+  await expect(page.locator("#cg-title")).toHaveText(/^Before /);
+  await noOverflow(page, [360, 390, 768, 1013, 1440]);
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  await noOverflow(page, [768]);
+});
+
 test("Home and 404 have no console errors", async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.goto("/");

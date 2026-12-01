@@ -132,6 +132,15 @@ const strip = (r: Raw): FeedEntry => ({
   milestone: r.milestone,
 });
 
+/** Earlier has no month or year heading above it, so each of its labels names its own year (and month). */
+function withYear(r: Raw): FeedEntry {
+  const e = strip(r);
+  const [y, m] = r.when.split("-");
+  if (/\d{4}|–\d\d$/.test(e.dateLabel)) return e;
+  const label = e.dateLabel || (m ? monthNames[Number(m) - 1].slice(0, 3) : "");
+  return { ...e, dateLabel: label ? `${label} ${y}` : y };
+}
+
 export function feedYears(today: DayKey): FeedYear[] {
   const raws = rawEntries(today).sort(byNewest); // Array#sort is stable: ties keep content order
   const years = graphYears(today);
@@ -148,12 +157,48 @@ export function feedYears(today: DayKey): FeedYear[] {
     if (also.length) groups.push({ key: `${year}`, heading: `Also in ${year}`, entries: also });
     return { year, groups };
   });
-  const earlier = raws.filter((r) => Number(r.when.slice(0, 4)) < firstYear).map(strip);
+  const earlier = raws.filter((r) => Number(r.when.slice(0, 4)) < firstYear).map(withYear);
   result.push({
     year: "earlier",
     groups: earlier.length ? [{ key: "earlier", heading: "Earlier", entries: earlier }] : [],
   });
   return result;
+}
+
+/* ---------- the graph's list view ---------- */
+
+export interface ListRow {
+  id: string;
+  text: string;
+  tracks: Track[];
+  /** "Feb 2026 to Jun 2026", "Jul 2026 to now", or an Earlier entry's label. */
+  when: string;
+  /** The graph years the row belongs to ("2022"…), or ["earlier"]. */
+  years: string[];
+  sort: string;
+}
+
+const monthYear = (d: DayKey): string => `${monthNames[monthIx(d)].slice(0, 3)} ${d.slice(0, 4)}`;
+
+/**
+ * The text alternative to the grid: every span the graph counts, newest first, with the years it touches; then the
+ * Earlier entries (school, before the graph's first year), which the list shows in place of a grid.
+ */
+export function listRows(today: DayKey): ListRow[] {
+  const spans = graphItems(today)
+    .map((i): ListRow => {
+      const a = monthYear(i.from);
+      const b = i.to === today ? "now" : monthYear(i.to);
+      const years: string[] = [];
+      for (let y = Number(i.from.slice(0, 4)); y <= Number(i.to.slice(0, 4)); y++) years.push(String(y));
+      return { id: i.id, text: i.title, tracks: i.tracks, when: a === b ? a : `${a} to ${b}`, years, sort: i.from };
+    })
+    .sort((x, y) => (x.sort < y.sort ? 1 : x.sort > y.sort ? -1 : 0));
+  const earlier = feedYears(today).find((f) => f.year === "earlier")?.groups.flatMap((g) => g.entries) ?? [];
+  return [
+    ...spans,
+    ...earlier.map((e): ListRow => ({ id: e.id, text: e.text, tracks: e.tracks, when: e.dateLabel, years: ["earlier"], sort: sortKey(e.when) })),
+  ];
 }
 
 /* ---------- ticker ---------- */

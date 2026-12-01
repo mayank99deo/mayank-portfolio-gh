@@ -287,7 +287,6 @@ export interface ReelCard {
 }
 export interface Station {
   en: string;
-  hi: string;
   place: string;
   caption: string;
 }
