@@ -5,7 +5,10 @@
       "numberOfRuns": 3,
       "startServerCommand": "pnpm --dir .. start",
       "startServerReadyPattern": "Ready",
-      "settings": { "chromeFlags": "--no-sandbox" }
+      "settings": {
+        "chromeFlags": "--no-sandbox",
+        "throttlingMethod": "devtools"
+      }
     },
     "assert": {
       "assertions": {
