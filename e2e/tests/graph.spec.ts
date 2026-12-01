@@ -55,6 +55,8 @@ async function fromPage(page: Page) {
 /** The graph island has hydrated: focusing today's cell shows the tooltip. */
 async function graphReady(page: Page): Promise<void> {
   await expect(async () => {
+    // a cell that is already focused fires nothing again, so retries blur first: the island may not have been listening yet
+    await todayCell(page).blur();
     await todayCell(page).focus();
     await expect(tip(page)).toBeVisible({ timeout: 500 });
   }).toPass();

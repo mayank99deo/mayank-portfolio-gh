@@ -81,9 +81,10 @@ export function ProfileSidebar() {
           <ChannelsLine />
         </section>
       </details>
-      <JourneyTicket />
-      {/* Constant string: closes the fold under 768 px before first paint (src/lib/more-script.ts). */}
+      {/* Constant string: closes the fold under 768 px before first paint (src/lib/more-script.ts). It must stay the
+          details' very next sibling: the script closes previousElementSibling. */}
       <script dangerouslySetInnerHTML={{ __html: MORE_SCRIPT }} />
+      <JourneyTicket />
     </aside>
   );
 }

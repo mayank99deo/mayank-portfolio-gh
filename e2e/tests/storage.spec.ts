@@ -52,6 +52,8 @@ test("the banner, notes, composer and ticket still work", async ({ page, isMobil
   await page.locator('[data-js-stop="readme"]').evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.waitForTimeout(250);
   await page.clock.runFor(1600);
-  await expect(page.locator(".jt-count")).toHaveText("1 of 7 sections read");
+  // the section next to it can be mostly on screen too, so the count is "at least one"
+  await expect(page.locator(".jt-count")).toHaveText(/^[1-7] of 7 sections read$/);
+  expect(await page.evaluate(() => sessionStorage.getItem("ticket"))).toContain("readme");
   expect(errors).toEqual([]);
 });

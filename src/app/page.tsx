@@ -1,4 +1,3 @@
-import { Suspense } from "react";
 import { graphYears } from "@/lib/career";
 import { workCount } from "@/lib/content";
 import { istToday } from "@/lib/graph";
@@ -19,7 +18,8 @@ export const dynamic = "error";
 
 // The first-visit banner, the tabs and the two columns: the profile on the left; on the right the README sheet,
 // Pinned, the numbers ledger, the reels, the career graph, Month by month (with the up line), and last "Write to me".
-// The graph, the feed and the composer each sit in their own Suspense boundary, so hydration can yield between them.
+// No Suspense boundaries here: React outlines large ones into a hidden div that only a script reveals, which would
+// hide the graph, the feed and the composer from visitors without JS.
 export default function Home() {
   // "Today" is the build's calendar day in India (the page is prerendered). graphYears stays number[] (Task 3); the
   // year buttons end with "Earlier", the school years before the graph's first year, so it is appended here.
@@ -38,15 +38,9 @@ export default function Home() {
             <Pinned />
             <Numbers />
             <Reels />
-            <Suspense>
-              <CareerGraph today={today} years={years} />
-            </Suspense>
-            <Suspense>
-              <Feed today={today} years={years} />
-            </Suspense>
-            <Suspense>
-              <Composer />
-            </Suspense>
+            <CareerGraph today={today} years={years} />
+            <Feed today={today} years={years} />
+            <Composer />
           </div>
         </div>
       </main>

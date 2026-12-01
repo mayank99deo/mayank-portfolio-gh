@@ -18,6 +18,13 @@ async function read(page: Page, id: string) {
   await page.clock.runFor(1600);
 }
 
+/** The punched set, read from the visit's storage; [] when nothing is stored yet. */
+const punched = async (page: Page): Promise<string[]> =>
+  JSON.parse((await page.evaluate(() => sessionStorage.getItem("ticket"))) ?? "[]");
+
+/** On a phone the card hides while the sign-off band is in view: back to the top before looking at it. */
+const toTop = (page: Page) => page.evaluate(() => window.scrollTo(0, 0));
+
 test.beforeEach(async ({ page }) => {
   await page.clock.install();
 });
@@ -31,13 +38,17 @@ test("every section is marked, and each one read punches a hole", async ({
   for (const id of STOPS) await expect(stop(page, id)).toHaveCount(1);
   if (isMobile) await tab(page).click();
   await expect(count(page)).toHaveText("0 of 7 sections read");
-  let n = 0;
+  // a neighbouring section can be mostly on screen too, so assert the punched set, never an exact count
+  let before = 0;
   for (const id of STOPS) {
     await read(page, id);
-    n += 1;
-    if (n < STOPS.length)
-      await expect(count(page)).toHaveText(`${n} of 7 sections read`);
+    await expect.poll(() => punched(page)).toContain(id);
+    const now = (await punched(page)).length;
+    expect(now).toBeGreaterThanOrEqual(before);
+    before = now;
   }
+  await expect.poll(async () => (await punched(page)).length).toBe(STOPS.length);
+  await toTop(page);
   // the seventh punch turns the ticket over
   await expect(ticket(page).locator(".jt-next")).toHaveText("Groww autotrader");
   await expect(
@@ -58,9 +69,7 @@ test("a section skimmed past is not punched", async ({ page, isMobile }) => {
   await stop(page, "composer").evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.waitForTimeout(250);
   await page.clock.runFor(800);
-  expect(await page.evaluate(() => sessionStorage.getItem("ticket"))).not.toContain(
-    "pinned",
-  );
+  expect(await punched(page)).not.toContain("pinned");
 });
 
 test("a reload keeps the punches", async ({ page, isMobile }) => {
@@ -150,6 +159,7 @@ test.describe("reduced motion", () => {
     await page.goto("/");
     if (isMobile) await tab(page).click();
     for (const id of STOPS) await read(page, id);
+    await toTop(page);
     await expect(ticket(page).locator(".jt-next")).toBeVisible();
     const running = await page.evaluate(
       () => document.querySelector(".jt")?.getAnimations({ subtree: true }).length,
@@ -163,6 +173,7 @@ test("axe is clean on the open card", async ({ page, isMobile }) => {
   if (isMobile) await tab(page).click();
   await axeClean(page, ".jt");
   for (const id of STOPS) await read(page, id);
+  await toTop(page);
   await expect(ticket(page).locator(".jt-next")).toBeVisible();
   await axeClean(page, ".jt");
 });

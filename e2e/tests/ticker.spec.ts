@@ -29,7 +29,8 @@ test("keyboard pause, hover pause, one announcement, Mayank still fits", async (
   await page.keyboard.press("Enter");
   await expect(btn).toHaveText("Pause the ticker");
   if (!isMobile) {
-    await page.locator("body").focus();
+    // <body> is not focusable, so focus() would leave the button focused (and the ticker held): blur it for real
+    await btn.blur();
     await page.mouse.move(0, 0);
     await expect.poll(() => paused(page)).toBe(false);
     const box = await page.locator(band).boundingBox();
