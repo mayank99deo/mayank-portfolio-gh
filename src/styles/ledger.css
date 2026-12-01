@@ -1,0 +1,133 @@
+/* The numbers ledger: a page from his exercise book (design v3 §5.5, paste-ready). Rules every 32 px and every line box
+   in the ledger exactly 32 px, so the text sits on the rules at every width; the -7 px offset puts each rule just under
+   the baseline. The double red margin is at 176 px, as in every Indian school exercise book. Never add vertical padding
+   or margins that aren't multiples of 32, or the rules drift off the text. Ink numbers, graphite links; no lime. */
+.numbers {
+  container-type: inline-size;
+}
+.ledger {
+  list-style: none;
+  margin: 0;
+  position: relative;
+  color: var(--color-ink);
+  padding: 32px 22px 32px 0;
+  border-radius: 2px;
+  box-shadow: var(--shadow-sheet);
+  background:
+    repeating-linear-gradient(
+        transparent 0 31px,
+        var(--color-nb-rule) 31px 32px
+      )
+      0 -7px/100% 32px,
+    var(--color-notebook);
+}
+/* the double red margin */
+.ledger::before,
+.ledger::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 176px;
+  width: 1px;
+  background: rgba(180, 45, 28, 0.62);
+  pointer-events: none;
+}
+.ledger::after {
+  left: 180px;
+  background: rgba(180, 45, 28, 0.38);
+}
+.ledger li {
+  display: grid;
+  grid-template-columns: 176px minmax(0, 1fr) auto;
+  column-gap: 24px;
+  /* Every cell starts on the row's top line, so each row stays a whole number of 32 px lines. (§5.5's baseline
+     alignment pushes the smaller texts 3-4 px down and grows every row to 36 px: the rules then cross the words.)
+     Each text is instead sunk by --sink, which moves the paint and not the layout, until all three share one baseline
+     on the rule. The values are Archivo's: 16 px text sits 3 px higher in a 32 px line than 24 px text, 13 px 4 px. */
+  align-items: start;
+  padding: 0;
+}
+.ledger li > * {
+  position: relative;
+  top: var(--sink, 0);
+}
+.ledger b {
+  font: 800 24px/32px var(--font-text);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  padding-right: 14px;
+  text-align: right;
+}
+/* "₹8L → ₹22L": the drawn arrow sits on the text's line and can't grow the line box */
+.ledger b .arr {
+  width: 0.7em;
+  height: 0.5em;
+  margin: 0 0.18em 0 0.2em;
+  vertical-align: 0.1em;
+}
+.ledger span {
+  --sink: 3px;
+  font-size: 16px;
+  line-height: 32px;
+  padding-left: 6px;
+}
+.ledger a {
+  --sink: 4px;
+  color: var(--color-sheet-muted);
+  font-size: 13px;
+  line-height: 32px;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 3px;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    text-decoration-color var(--dur-1) var(--ease-out);
+}
+.ledger a:hover {
+  color: var(--color-ink);
+  text-decoration-color: var(--color-sheet-muted);
+}
+/* the quiet row: KnowAi's first days, in graphite */
+.ledger .quiet b {
+  --sink: 2px;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--color-sheet-muted);
+}
+.ledger .quiet span {
+  color: var(--color-sheet-muted);
+}
+
+/* Narrow: on phones, and from 769 to 951 px where the sidebar leaves the column under 640 px (the three columns would
+   squeeze each sentence into five lines there). Keyed on the ledger's own width, not the viewport. */
+@container (width < 640px) {
+  .ledger {
+    padding: 32px 14px 32px 0;
+  }
+  .ledger::before {
+    left: 0;
+  }
+  .ledger::after {
+    left: 4px;
+  }
+  /* one column: the number, the sentence (wrapping from rule to rule), then the link, each on its own rules */
+  .ledger li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0 0 0 20px;
+  }
+  .ledger b {
+    --sink: 1px;
+    text-align: left;
+    font-size: 22px;
+    padding: 0;
+  }
+  .ledger span {
+    padding-left: 0;
+  }
+  .ledger a {
+    justify-self: start;
+  }
+}

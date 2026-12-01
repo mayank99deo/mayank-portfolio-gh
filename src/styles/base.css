@@ -91,6 +91,11 @@ kbd {
   white-space: nowrap;
 }
 
+/* Zero-size SVG holding shared definitions (the ink filter): out of the flow, never painted. */
+.defs {
+  position: absolute;
+}
+
 /* Controls that need JS stay out of the page until the head script says JS is on. */
 html:not([data-js]) [data-js-palette],
 html:not([data-js]) [data-js-notes] {

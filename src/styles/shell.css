@@ -215,6 +215,37 @@ body:not(:has([data-js-keynote])) .notes-toggle {
   gap: 44px;
 }
 
+/* ---------- Section headings on night: a heading, and sometimes a quiet link on the right ---------- */
+.sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.sec-h {
+  margin: 0;
+  font: 650 16px/24px var(--font-text);
+  letter-spacing: -0.005em;
+}
+section > .sec-h {
+  margin-bottom: 14px;
+}
+.aside-link {
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+  transition:
+    color var(--dur-1) var(--ease-out),
+    text-decoration-color var(--dur-1) var(--ease-out);
+}
+.aside-link:hover {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
+
 /* ---------- Footer row ---------- */
 .site-foot {
   margin-top: auto;

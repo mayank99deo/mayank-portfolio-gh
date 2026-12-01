@@ -1,7 +1,4 @@
 /* Achievement stickers and the paper slip they open (design v3 §3.1, §5.4). Only paper and stickers cast shadows. */
-.defs {
-  position: absolute;
-}
 .badges {
   display: flex;
   flex-wrap: wrap;

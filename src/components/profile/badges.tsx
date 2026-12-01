@@ -21,13 +21,7 @@ function artProps(a: (typeof achievements)[number]): BadgeArtProps {
 export function Badges() {
   return (
     <>
-      {/* ink wobble: makes the small line art look hand-inked; only ever used on the badges */}
-      <svg width="0" height="0" className="defs" aria-hidden="true" focusable="false">
-        <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="2" seed="11" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8" xChannelSelector="R" yChannelSelector="G" />
-        </filter>
-      </svg>
+      {/* the art uses the page's ink wobble, url(#ink): see shell/ink-filter.tsx */}
       <div className="badges" data-js-badges>
         {achievements.map((a, i) => {
           const art = ART[a.badge] ?? FALLBACK;

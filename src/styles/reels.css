@@ -1,0 +1,132 @@
+/* Reels: cardboard mock-ups in his reel grammar (design v3 §5.6; the mock's .studio and .poster). Honest placeholders:
+   a maker's kraft board says "the real thing goes here" without pretending to be a video. Black marker doodles with the
+   ink wobble, caption plates in ink with one rail-yellow word. Cards are 4:5 (spec §5.10: 9:16 was too tall).
+   The Digital Mayank tile is his wall: the one place outside avatar.css with lime, and its caption carries the page's
+   one hot-lime word (guard G17 allows the wall colour in this file for that tile only). */
+:root {
+  /* kraft fibre: a 240 px tile, rasterised once; never on anything larger than a reel card */
+  --kraft-fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='k'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .9' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .30  0 0 0 0 .20  0 0 0 0 .11  0 0 0 -1.6 .95'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23k)'/%3E%3C/svg%3E");
+}
+
+/* Four in a row while each can be 150 px or wider, two by two below that (phones, and the narrow desktop column). */
+.reels {
+  container-type: inline-size;
+}
+.studio {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 176px));
+  gap: 14px;
+}
+@container (width < 642px) {
+  .studio {
+    grid-template-columns: repeat(2, minmax(0, 176px));
+  }
+}
+
+/* ---------- A kraft card ---------- */
+.poster {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  color: var(--color-ink);
+  background:
+    var(--kraft-fibre) 0 0/240px 240px,
+    var(--color-kraft);
+  /* the cardboard edge is a shadow, not a border, so it has no hard line */
+  box-shadow:
+    inset 0 0 0 1px rgba(60, 40, 20, 0.35),
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 12px 18px -12px rgba(0, 0, 0, 0.85);
+  transition: translate var(--dur-2) var(--ease-out);
+}
+.poster:hover {
+  translate: 0 -2px;
+}
+/* the ring sits on night, 3 px out (base.css), never on kraft */
+.poster:focus-visible {
+  border-radius: var(--r-reel);
+}
+.poster .chip {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  padding: 3px 7px;
+  border-radius: 3px;
+  background: var(--color-ink);
+  color: var(--color-text);
+  font: 600 12px/16px var(--font-text);
+}
+/* black marker on cardboard, between the chip and the caption */
+.poster .doodle {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 19%;
+  opacity: 0.88;
+}
+.poster .doodle svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.poster .cap {
+  position: relative;
+  align-self: center;
+  margin-bottom: 4%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--color-ink);
+  box-shadow: 0 0 0 1px rgba(244, 241, 234, 0.08);
+  color: var(--color-text);
+  font: 800 15px/19px var(--font-text);
+  text-align: center;
+  text-wrap: balance;
+}
+.poster .cap em {
+  font-style: normal;
+  color: var(--color-rail);
+}
+
+/* ---------- The Digital Mayank tile: his wall, his sticker, the one lime word ---------- */
+.poster.dm {
+  background:
+    var(--fibre) 0 0/360px 360px,
+    var(--color-wall);
+  background-blend-mode: multiply;
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.55),
+    0 12px 18px -12px rgba(0, 0, 0, 0.85);
+}
+.poster.dm img {
+  position: absolute;
+  top: 4%;
+  left: 50%;
+  width: 108%;
+  max-width: none;
+  height: auto;
+  translate: -50% 0;
+  filter: drop-shadow(0 1.5px 0 rgba(0, 0, 0, 0.35))
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.25));
+}
+.poster.dm .cap em {
+  color: var(--color-hot);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poster:hover {
+    translate: none;
+  }
+}
+@media (prefers-contrast: more) {
+  .poster,
+  .poster.dm {
+    background-image: none;
+  }
+}

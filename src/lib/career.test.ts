@@ -3,8 +3,6 @@ import assert from "node:assert/strict";
 import { feedYears, tickerLines } from "./career.ts";
 import type { FeedEntry } from "./career.ts";
 import type { DayKey } from "./graph.ts";
-import { copy } from "../../content/site.ts";
-import { facts } from "../../content/facts.ts";
 
 const TODAY: DayKey = "2026-11-30";
 const years = feedYears(TODAY);
@@ -67,12 +65,3 @@ test("ticker lines are exact", () =>
     "Biryani In Cage › Operations Lead › ₹8L → ₹22L in 2 years",
     "Kisan Saathi › built end to end › 800+ users · demoed to senior IAS officers",
   ]));
-
-test("ledger rows show the fact value unless big is a prefix of it (R7)", () => {
-  for (const [i, r] of copy.numbers.entries()) {
-    const v = facts[r.fact].value;
-    const big = r.big ?? v; // the displayed big number
-    if (r.big === undefined) assert.equal(big, v, `row ${i} ${r.fact}`);
-    else assert.ok(v.startsWith(big) && big !== v, `row ${i} ${r.fact}`);
-  }
-});

@@ -1,0 +1,62 @@
+/* "Write to me" (design v3 §7, unchanged from v2; the mock's .composer and .letter): his face crop (avatar.css .face),
+   then a plate on night with a ruled textarea and the view's one paper button. The plate is GitHub's comment box; the
+   rules every 24 px are the only nod to a letter pad. No lime here: the face's wall colour lives in avatar.css. */
+.composer {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+.composer > .face {
+  width: 40px;
+  height: 40px;
+}
+.letter {
+  padding: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+}
+.letter p {
+  margin: 2px 0 12px;
+  color: var(--color-text-muted);
+}
+textarea.ruled {
+  display: block;
+  width: 100%;
+  min-height: 104px;
+  resize: vertical;
+  padding: 8px 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  color: var(--color-text);
+  font: 400 15px/24px var(--font-text);
+  /* faint rules under each line; "local" so they scroll with the words */
+  background:
+    repeating-linear-gradient(
+        transparent 0 23px,
+        rgba(244, 241, 234, 0.07) 23px 24px
+      )
+      0 7px/100% 24px local,
+    var(--color-desk);
+}
+textarea.ruled::placeholder {
+  color: var(--color-text-subtle);
+  opacity: 1;
+}
+textarea.ruled:focus-visible {
+  outline-offset: 0;
+  border-color: transparent;
+}
+.letter .row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+  /* 16 px keeps phone browsers from zooming in on focus; the 24 px lines don't move */
+  textarea.ruled {
+    font-size: 16px;
+  }
+}
