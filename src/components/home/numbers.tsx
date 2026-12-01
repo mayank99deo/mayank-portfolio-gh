@@ -6,7 +6,7 @@ import { FactValue } from "./fact-value";
 
 export function Numbers() {
   return (
-    <section id="numbers" className="numbers" aria-labelledby="numbers-h">
+    <section id="numbers" className="numbers" aria-labelledby="numbers-h" data-js-stop="numbers">
       <h2 id="numbers-h" className="sec-h">
         Things I can put a number on
       </h2>

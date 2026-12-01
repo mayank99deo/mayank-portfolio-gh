@@ -6,7 +6,7 @@ import { copy } from "@content/site";
 
 export function Upline() {
   return (
-    <div className="upline">
+    <div className="upline" data-js-stop="upline">
       <h3 className="vh">Where I&apos;ve been</h3>
       <ol>
         {copy.upline.map((s) => (

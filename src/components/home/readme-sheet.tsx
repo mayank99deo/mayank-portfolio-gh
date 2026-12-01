@@ -59,7 +59,7 @@ function HandArrow() {
 export function ReadmeSheet() {
   const { body, from, quips } = copy.heroB;
   return (
-    <article className="sheet" aria-labelledby="readme-h">
+    <article className="sheet" aria-labelledby="readme-h" data-js-stop="readme">
       <header className="sheet-head">
         <Octicon name="book" />
         <span>

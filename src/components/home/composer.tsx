@@ -9,7 +9,7 @@ import { Face } from "@/components/profile/face";
 export function Composer() {
   const { title, body, placeholder, button } = copy.composer;
   return (
-    <section id="write" className="composer" aria-labelledby="write-h">
+    <section id="write" className="composer" aria-labelledby="write-h" data-js-stop="composer">
       <Face />
       <form
         className="letter"

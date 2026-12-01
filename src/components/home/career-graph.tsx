@@ -197,6 +197,7 @@ export function CareerGraph({ today, years }: { today: DayKey; years: Year[] }) 
       className="cg-sec"
       aria-labelledby="cg-h"
       data-year={year}
+      data-js-stop="graph"
     >
       {/* first in the section, so no year's items are ever painted before it hides them */}
       <style>{yearStyle(years)}</style>

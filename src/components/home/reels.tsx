@@ -112,7 +112,7 @@ function Card({ card }: { card: ReelCardModel }) {
 export function Reels() {
   const creator = pageFor("creator");
   return (
-    <section id="reels" className="reels" aria-labelledby="reels-h">
+    <section id="reels" className="reels" aria-labelledby="reels-h" data-js-stop="reels">
       <div className="sec-head">
         <h2 id="reels-h" className="sec-h">
           After hours, I make reels

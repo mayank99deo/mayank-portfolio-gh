@@ -11,6 +11,7 @@ import { Avatar } from "./avatar";
 import { Badges } from "./badges";
 import { ChannelsLine } from "./channels-line";
 import { StatusPill } from "./status-pill";
+import { JourneyTicket } from "@/components/home/journey-ticket";
 
 // UI labels for the two profile links: the words on the page, not claims about him.
 const LINK_LABEL: Record<string, string> = { GitHub: "Code on GitHub" };
@@ -80,6 +81,7 @@ export function ProfileSidebar() {
           <ChannelsLine />
         </section>
       </details>
+      <JourneyTicket />
       {/* Constant string: closes the fold under 768 px before first paint (src/lib/more-script.ts). */}
       <script dangerouslySetInnerHTML={{ __html: MORE_SCRIPT }} />
     </aside>

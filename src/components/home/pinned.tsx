@@ -11,7 +11,7 @@ import { PinnedCard } from "./pinned-card";
 export function Pinned() {
   const cards = getFeatured().map(cardModel);
   return (
-    <section className="pinned-sec" aria-labelledby="pinned-h">
+    <section className="pinned-sec" aria-labelledby="pinned-h" data-js-stop="pinned">
       <h2 id="pinned-h">
         Pinned <Keynote anchorId="pinned" n={2} />
       </h2>
