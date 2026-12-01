@@ -192,8 +192,16 @@ export function JourneyTicket({
   const mask = holes(punched);
   const dismiss = () => {
     storeFor("ticketOff").store.set(STORE.ticketOff, "1");
-    // the cross is about to unmount: hand focus to the nearest control above it, never to <body>
-    document.querySelector<HTMLElement>("[data-js-more] summary")?.focus();
+    // the cross is about to unmount: hand focus to a visible control just above it in the sidebar, never to <body>.
+    // The "More about me" summary only exists on phones; on a desk the last visible link or button before the ticket.
+    const near = [
+      ...(root.current
+        ?.closest("aside")
+        ?.querySelectorAll<HTMLElement>("summary, a[href], button") ?? []),
+    ].filter(
+      (el) => !root.current?.contains(el) && el.getClientRects().length > 0,
+    );
+    (near.find((el) => el.tagName === "SUMMARY") ?? near.at(-1))?.focus();
     setSay("Journey ticket hidden for this visit.");
     setOpen(false);
     setOff(true);

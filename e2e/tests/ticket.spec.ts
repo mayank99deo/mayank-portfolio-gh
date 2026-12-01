@@ -108,7 +108,10 @@ test("the cross hides it until a new context", async ({
     .click();
   await expect(ticket(page)).toHaveCount(0);
   // focus lands on a neighbour, not <body>, and the dismissal is announced from the permanent status line
-  await expect(page.locator("[data-js-more] summary")).toBeFocused();
+  await expect(
+    page.locator("aside[aria-label='About Mayank'] :focus"),
+  ).toHaveCount(1);
+  await expect(page.locator("body")).not.toBeFocused();
   await expect(page.locator(".jt [role=status]")).toHaveText(
     "Journey ticket hidden for this visit.",
   );
