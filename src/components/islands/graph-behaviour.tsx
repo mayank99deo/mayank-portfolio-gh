@@ -7,7 +7,10 @@
 //   the shared tooltip (#cg-tip, a manual popover, aria-hidden: it repeats the focused cell's label) and the legend
 //     band it lights (.on);
 //   data-year on #graph and #feed, the year buttons' aria-pressed, the heading and the status line;
-//   data-view="list" on #graph and the list button's label.
+//   data-view="list" on #graph and the list button's label;
+//   the graph scroller's scrollLeft: on phones the newest year opens with today's week one week in from the right edge
+//     (the scroller is right-to-left, so without JS it opens at 31 December, which early in a year is a screen of
+//     empty weeks); a past year opens at its last week.
 // Keys (riz-frontend §3.1): arrows move a day or a week, Home/End go to the row's first or last day, PageUp/PageDown
 // to the column's, Ctrl+Home/End to the year's first or last day. Esc hides the tooltip (unless another handler
 // already used that Esc) and leaves focus where it is. The track comes from html[data-track]: a MutationObserver
@@ -42,6 +45,8 @@ export function GraphBehaviour({ items, milestones, years, today }: Props) {
     if (!sec || !grid || !tip) return;
     const html = document.documentElement;
     const feed = document.getElementById("feed");
+    const scroller = sec.querySelector<HTMLElement>("[data-js-cg-scroll]");
+    const main = sec.querySelector<HTMLElement>("[data-js-cg-main]");
     const body = grid.tBodies[0];
     const [bold, rest] = tip.children as unknown as HTMLElement[];
     const bands = sec.querySelectorAll("[data-js-band]");
@@ -56,11 +61,15 @@ export function GraphBehaviour({ items, milestones, years, today }: Props) {
     /* ---------- tooltip ---------- */
     const place = () => {
       if (!shown) return;
+      // measured at the origin, so the last cell's position can't narrow (and wrap) the new label
+      tip.style.left = tip.style.top = "0px";
       const r = shown.getBoundingClientRect();
       const w = tip.offsetWidth;
       const h = tip.offsetHeight;
+      // kept inside the graph's column, so it never covers the year buttons beside it
+      const right = Math.min(html.clientWidth - 8, main?.getBoundingClientRect().right ?? Infinity);
       const left = r.left + r.width / 2 - w / 2;
-      tip.style.left = `${Math.max(8, Math.min(html.clientWidth - w - 8, left))}px`;
+      tip.style.left = `${Math.max(8, Math.min(right - w, left))}px`;
       // flush with the gap above the cell, so the pointer can move onto the tip without crossing another day
       tip.style.top = `${r.top - h - 3 < 8 ? r.bottom + 3 : r.top - h - 3}px`;
     };
@@ -197,6 +206,19 @@ export function GraphBehaviour({ items, milestones, years, today }: Props) {
       });
     };
 
+    // One batch of reads, then one write; scrolling inside the scroller shifts no layout.
+    const reveal = () => {
+      if (!scroller) return;
+      const td = year === years[0] ? grid.querySelector<HTMLElement>('td[aria-current="date"]') : null;
+      if (!td) {
+        scroller.scrollLeft = 0; // the rtl start: the year's last week
+        return;
+      }
+      const box = scroller.getBoundingClientRect();
+      const r = td.getBoundingClientRect();
+      scroller.scrollLeft += r.right + 2 * r.width - box.right; // the browser clamps it to the scroll range
+    };
+
     const status = sec.querySelector("[data-js-cg-status]");
     const title = sec.querySelector("[data-js-cg-title]");
     const choose = (y: Year) => {
@@ -212,6 +234,7 @@ export function GraphBehaviour({ items, milestones, years, today }: Props) {
       if (status) status.textContent = words;
       if (y === "earlier") return;
       paint(true);
+      reveal();
       for (const a of grid.getAnimations()) a.play(); // the weeks unroll again (none under reduced motion)
     };
     const onClick = (e: MouseEvent) => {
@@ -236,10 +259,17 @@ export function GraphBehaviour({ items, milestones, years, today }: Props) {
     };
     const mo = new MutationObserver(relabel);
     mo.observe(html, { attributes: true, attributeFilter: ["data-track"] });
-    // a shared ?track= link painted the right colours already; the labels follow when the page is idle
-    let idle = 0;
-    if (track() !== "all")
-      idle = (window.requestIdleCallback ?? setTimeout)(() => paint(false)) as number;
+    // When the page is idle: bring today's week into the phone scroller, and on a shared ?track= link (whose colours
+    // were right from the first paint) relabel the cells. Reads come before writes.
+    const settle = () => {
+      if (scroller && !scroller.scrollLeft) reveal(); // unless the visitor has scrolled it already
+      if (track() !== "all") paint(false);
+    };
+    const idle = (
+      "requestIdleCallback" in window
+        ? requestIdleCallback(settle, { timeout: 1500 })
+        : setTimeout(settle, 200)
+    ) as number;
 
     grid.addEventListener("mouseover", onOver);
     grid.addEventListener("focusin", onFocus);

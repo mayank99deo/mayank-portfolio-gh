@@ -3,16 +3,14 @@ import type { Page } from "@playwright/test";
 import { copy } from "../../content/site.ts";
 import { tour } from "../../content/tour.ts";
 import { feedYears, graphYears, listRows } from "../../src/lib/career.ts";
-import { istToday } from "../../src/lib/graph.ts";
+import { monthNames } from "../../src/lib/graph.ts";
+import type { DayKey } from "../../src/lib/graph.ts";
 import { axeClean, layoutShift, watchShift } from "./helpers.ts";
 
 // The resistor-coded career graph, Month by month and the up line (design v3 §5.10, §5.11, §5.13, §6.2, §6.3;
-// riz-frontend §3.1). The site is prerendered, so "today" is the build's calendar day in India; CI builds and tests on
-// the same run, so the test's own IST day names the same year.
-const TODAY = istToday(new Date());
-const YEARS = graphYears(TODAY);
-const NEWEST = YEARS[0];
-const FEED = feedYears(TODAY);
+// riz-frontend §3.1). The site is prerendered, so its "today" is the build's calendar day in India. Every
+// date-dependent expectation is derived from the page's own today (the aria-current="date" cell), never from the
+// test machine's clock, so the suite holds on any day of any year, 1 January included.
 
 const grid = (page: Page) => page.locator("#cg");
 const tip = (page: Page) => page.locator("#cg-tip");
@@ -35,6 +33,25 @@ const focusedAt = (page: Page) =>
     return [(td.parentElement as HTMLTableRowElement).sectionRowIndex, td.cellIndex - 1];
   });
 
+const pad2 = (n: number | string) => String(n).padStart(2, "0");
+/** The page's today, read from its aria-current="date" cell ("Tuesday 1 December 2026. …"). */
+async function pageToday(page: Page): Promise<DayKey> {
+  const label = (await todayCell(page).getAttribute("aria-label")) ?? "";
+  const m = /^\w+ (\d{1,2}) (\w+) (\d{4})/.exec(label);
+  const month = m ? monthNames.indexOf(m[2]) + 1 : 0;
+  if (!m || !month) throw new Error(`today's cell has no date: "${label}"`);
+  return `${m[3]}-${pad2(month)}-${pad2(m[1])}` as DayKey;
+}
+const dayOfYear = (d: DayKey) => {
+  const [y, m, day] = d.split("-").map(Number);
+  return (Date.UTC(y, m - 1, day) - Date.UTC(y, 0, 1)) / 86_400_000 + 1;
+};
+/** The page's today and the graph years and feed it implies (newest first, then "earlier"). */
+async function fromPage(page: Page) {
+  const today = await pageToday(page);
+  return { today, years: graphYears(today), feed: feedYears(today) };
+}
+
 /** The graph island has hydrated: focusing today's cell shows the tooltip. */
 async function graphReady(page: Page): Promise<void> {
   await expect(async () => {
@@ -45,14 +62,17 @@ async function graphReady(page: Page): Promise<void> {
 
 test("the heading names the newest year, the grid is 54 × 7 and one tab stop", async ({ page }) => {
   await page.goto("/");
-  await expect(title(page)).toHaveText(`What I had running in ${NEWEST}`);
-  await expect(page.getByRole("heading", { level: 2, name: `What I had running in ${NEWEST}` })).toBeVisible();
+  const { today, years } = await fromPage(page);
+  expect(years[0]).toBe(Number(today.slice(0, 4)));
+  await expect(title(page)).toHaveText(`What I had running in ${years[0]}`);
+  await expect(page.getByRole("heading", { level: 2, name: `What I had running in ${years[0]}` })).toBeVisible();
   await expect(grid(page).locator('tbody td[role="gridcell"]')).toHaveCount(378);
   await expect(grid(page).locator("tbody tr")).toHaveCount(7);
   await expect(grid(page).locator('td[tabindex="0"]')).toHaveCount(1);
   await expect(todayCell(page)).toHaveAttribute("tabindex", "0");
+  // the live days are 1 January to today, and no others
   const live = await grid(page).locator("tbody td[tabindex]").count();
-  expect(live).toBeGreaterThan(300);
+  expect(live).toBe(dayOfYear(today));
   // empty days (before 1 January, after today) carry no label and no tab stop
   const empty = grid(page).locator("tbody td:not([tabindex])");
   expect(await empty.count()).toBe(378 - live);
@@ -70,8 +90,9 @@ test("the heading names the newest year, the grid is 54 × 7 and one tab stop", 
 test("arrows, Home/End and PageUp/PageDown move focus, and one cell stays the tab stop", async ({ page }) => {
   await page.goto("/");
   await graphReady(page);
-  // start on a day whose four neighbours are all days (any build date), read from the table itself
-  const plan = await page.evaluate(() => {
+  // start on a day whose four neighbours are all days, read from the table itself; early in January the newest year
+  // has no such day yet, so the test moves to the previous (whole) year first
+  const findPlan = () => page.evaluate(() => {
     const rows = (document.getElementById("cg") as HTMLTableElement).tBodies[0].rows;
     const live = (y: number, x: number) => !!rows[y]?.cells[x + 1]?.hasAttribute("tabindex");
     let at: number[] | null = null;
@@ -82,10 +103,29 @@ test("arrows, Home/End and PageUp/PageDown move focus, and one cell stays the ta
     const [r, c] = at;
     const xs = [...Array(54).keys()].filter((x) => live(r, x));
     const ys = [...Array(7).keys()].filter((y) => live(y, xs[xs.length - 1]));
-    return { r, c, rowFirst: xs[0], rowLast: xs[xs.length - 1], colTop: ys[0], colBottom: ys[ys.length - 1] };
+    const days = [...Array(378).keys()].filter((i) => live(i % 7, Math.floor(i / 7)));
+    const label = (i: number) => rows[i % 7].cells[Math.floor(i / 7) + 1].getAttribute("aria-label");
+    return {
+      r,
+      c,
+      rowFirst: xs[0],
+      rowLast: xs[xs.length - 1],
+      colTop: ys[0],
+      colBottom: ys[ys.length - 1],
+      firstDay: label(days[0]),
+      lastDay: label(days[days.length - 1]),
+    };
   });
+  let plan = await findPlan();
+  if (!plan) {
+    const { years } = await fromPage(page);
+    await yearButton(page, String(years[1])).click();
+    await expect(title(page)).toHaveText(`What I had running in ${years[1]}`);
+    plan = await findPlan();
+  }
   expect(plan).not.toBeNull();
-  const { r, c, rowFirst, rowLast, colTop, colBottom } = plan!;
+  const { r, c, rowFirst, rowLast, colTop, colBottom, firstDay, lastDay } = plan!;
+  expect(firstDay).toMatch(/^\w+ 1 January \d{4}\./);
   await page.locator(`#cg tbody tr:nth-child(${r + 1}) td:nth-of-type(${c + 1})`).focus();
   expect(await focusedAt(page)).toEqual([r, c]);
   await expect(grid(page).locator('td[tabindex="0"]')).toHaveCount(1);
@@ -111,12 +151,11 @@ test("arrows, Home/End and PageUp/PageDown move focus, and one cell stays the ta
   expect(await focusedAt(page)).toEqual([colBottom, rowLast]);
   expect(colBottom).toBeGreaterThan(colTop);
 
-  // Ctrl+Home: 1 January; Ctrl+End: today
+  // Ctrl+Home: the year's first day (1 January); Ctrl+End: its last day (today, or 31 December of a past year)
   await page.keyboard.press("Control+Home");
-  const jan1 = new Date(Date.UTC(NEWEST, 0, 1)).toLocaleDateString("en-GB", { weekday: "long", timeZone: "UTC" });
-  await expect(page.locator("#cg td:focus")).toHaveAttribute("aria-label", new RegExp(`^${jan1} 1 January ${NEWEST}`));
+  await expect(page.locator("#cg td:focus")).toHaveAttribute("aria-label", firstDay ?? "");
   await page.keyboard.press("Control+End");
-  await expect(todayCell(page)).toBeFocused();
+  await expect(page.locator("#cg td:focus")).toHaveAttribute("aria-label", lastDay ?? "");
 
   // roving tab stop: exactly one, and it is the focused cell
   await page.keyboard.press("ArrowLeft");
@@ -145,15 +184,16 @@ test("focus shows the tooltip with the cell's label and one lit band; Esc hides 
   await expect(cell).toBeFocused();
 });
 
-test(`"${YEARS[1]}" switches the heading, the grid and the feed; "Earlier" shows the school entries`, async ({
+test("the previous year switches the heading, the grid and the feed; Earlier shows the school entries", async ({
   page,
 }) => {
-  const prev = YEARS[1];
   await page.goto("/");
+  const { years, feed } = await fromPage(page);
+  const [newest, prev] = years;
   await graphReady(page);
   await yearButton(page, String(prev)).click();
   await expect(yearButton(page, String(prev))).toHaveAttribute("aria-pressed", "true");
-  await expect(yearButton(page, String(NEWEST))).toHaveAttribute("aria-pressed", "false");
+  await expect(yearButton(page, String(newest))).toHaveAttribute("aria-pressed", "false");
   await expect(title(page)).toHaveText(`What I had running in ${prev}`);
   await expect(page.locator("[data-js-cg-status]")).toHaveText(`What I had running in ${prev}`);
   // the grid now holds that year: 31 December is the tab stop, and no day is "today"
@@ -163,7 +203,7 @@ test(`"${YEARS[1]}" switches the heading, the grid and the feed; "Earlier" shows
   );
   await expect(todayCell(page)).toHaveCount(0);
 
-  const want = FEED.find((f) => f.year === prev);
+  const want = feed.find((f) => f.year === prev);
   expect(want?.groups.length).toBeGreaterThan(0);
   expect(await visibleTexts(page, "#feed .month")).toEqual(want?.groups.map((g) => g.heading));
   const events = want?.groups.flatMap((g) => g.entries.map((e) => e.text)) ?? [];
@@ -175,10 +215,12 @@ test(`"${YEARS[1]}" switches the heading, the grid and the feed; "Earlier" shows
   expect(shown).toEqual(events);
 
   await yearButton(page, "Earlier").click();
-  await expect(title(page)).toHaveText(`Before ${YEARS[YEARS.length - 1]}`);
+  await expect(title(page)).toHaveText(`Before ${years[years.length - 1]}`);
   await expect(page.locator(".cg-scroll")).toBeHidden();
   await expect(page.locator("#cg-list")).toBeVisible();
-  const school = FEED.find((f) => f.year === "earlier")?.groups.flatMap((g) => g.entries) ?? [];
+  // Earlier is a list already, so there is no "View as list" to press
+  await expect(page.locator("[data-js-cg-list]")).toBeHidden();
+  const school = feed.find((f) => f.year === "earlier")?.groups.flatMap((g) => g.entries) ?? [];
   expect(school).toHaveLength(4);
   expect(await visibleTexts(page, "#cg-list tbody tr td:first-child")).toEqual(school.map((e) => e.text));
   // each school entry names its year, since no heading does
@@ -188,8 +230,23 @@ test(`"${YEARS[1]}" switches the heading, the grid and the feed; "Earlier" shows
 
 test("?track=create recedes the other tracks' events and colours the cells by Create", async ({ page }) => {
   await page.goto("/?track=create");
-  const off = page.locator('#feed .event[data-t]:not([data-t~="create"])').first();
-  const onTrack = page.locator('#feed .event[data-t~="create"]').first();
+  const { years, feed } = await fromPage(page);
+  // a graph year whose feed has both a Create event and a tracked event of another track (the newest year may not yet)
+  const both = feed.find((f) => {
+    const es = f.groups.flatMap((g) => g.entries);
+    return (
+      typeof f.year === "number" &&
+      es.some((e) => e.tracks.includes("create")) &&
+      es.some((e) => e.tracks.length > 0 && !e.tracks.includes("create"))
+    );
+  });
+  expect(both).toBeTruthy();
+  if (both!.year !== years[0]) {
+    await graphReady(page);
+    await yearButton(page, String(both!.year)).click();
+  }
+  const off = page.locator('#feed .event[data-t]:not([data-t~="create"]):visible').first();
+  const onTrack = page.locator('#feed .event[data-t~="create"]:visible').first();
   await expect(off).toBeVisible();
   await expect(onTrack).toBeVisible();
   const colour = (l: typeof off) => l.evaluate((e) => getComputedStyle(e).color);
@@ -216,7 +273,7 @@ test("?track=create recedes the other tracks' events and colours the cells by Cr
         return [getComputedStyle(e).backgroundColor, want];
       }),
   );
-  expect(pairs.length).toBeGreaterThan(10);
+  expect(pairs.length).toBeGreaterThan(0);
   for (const [got, want] of pairs) expect(got).toBe(want);
   // once hydrated, each of those cells' labels counts only Create, like its colour (the server wrote the All counts)
   await expect
@@ -243,24 +300,34 @@ test("a shared ?track= link and scrolling to the graph do not shift the page", a
   expect(await layoutShift(page)).toBeLessThanOrEqual(0.01);
 });
 
-test("at 390 the graph's scroller opens at its newest weeks", async ({ page }) => {
+test("at 390 the graph's scroller shows today's week, on any day of the year", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   const scroller = page.locator(".cg-scroll");
-  const m = await scroller.evaluate((s) => ({
-    left: s.scrollLeft,
-    overflow: s.scrollWidth - s.clientWidth,
-  }));
-  expect(m.overflow).toBeGreaterThan(100);
-  expect(Math.abs(m.left)).toBeLessThanOrEqual(1);
-  // today's cell is inside the scroller's visible box
-  const [cell, box] = await Promise.all([
-    todayCell(page).boundingBox(),
-    scroller.boundingBox(),
-  ]);
-  expect(cell && box).toBeTruthy();
-  expect(cell!.x).toBeGreaterThanOrEqual(box!.x);
-  expect(cell!.x + cell!.width).toBeLessThanOrEqual(box!.x + box!.width);
+  expect(await scroller.evaluate((s) => s.scrollWidth - s.clientWidth)).toBeGreaterThan(100);
+  /** The cell lies wholly inside the scroller's visible box. */
+  const inView = async (cell: ReturnType<typeof todayCell>) => {
+    const [c, b] = await Promise.all([cell.boundingBox(), scroller.boundingBox()]);
+    return !!c && !!b && c.x >= b.x && c.x + c.width <= b.x + b.width;
+  };
+  // the island brings today in from the right edge when the page is idle (early in a year that is far to the left)
+  await expect.poll(() => inView(todayCell(page))).toBe(true);
+
+  // a past year opens at its last week: 31 December is in view
+  const { years } = await fromPage(page);
+  await graphReady(page);
+  await yearButton(page, String(years[1])).click();
+  const dec31 = grid(page).locator('td[tabindex="0"]');
+  await expect(dec31).toHaveAttribute("aria-label", new RegExp(`^\\w+ 31 December ${years[1]}`));
+  expect(await inView(dec31)).toBe(true);
+
+  // back to the newest year from the far left of the scroller: today comes into view again, whatever the date
+  await scroller.evaluate((s) => {
+    s.scrollLeft = -s.scrollWidth; // rtl: negative is towards January; the browser clamps it
+  });
+  await yearButton(page, String(years[0])).click();
+  await expect(todayCell(page)).toHaveCount(1);
+  expect(await inView(todayCell(page))).toBe(true);
 });
 
 test("the boards read Deoghar, Mesra, Bangalore in order, in English only", async ({ page }) => {
@@ -321,15 +388,21 @@ test("with motion allowed, the weeks unroll (so the reduced-motion check is not 
 
 test.describe("without JS", () => {
   test.use({ javaScriptEnabled: false });
-  test(`the list view and the ${YEARS[1]} feed are visible`, async ({ page }) => {
+  test("the list view and every feed year are visible", async ({ page }) => {
     await page.goto("/");
+    const { today, years, feed } = await fromPage(page);
     await expect(page.locator("#cg-list")).toBeVisible();
-    const rows = listRows(TODAY);
+    const rows = listRows(today);
     expect(rows.length).toBeGreaterThan(4);
     expect(await visibleTexts(page, "#cg-list tbody tr td:first-child")).toEqual(rows.map((r) => r.text));
-    await expect(page.locator(`#feed .feed-year[data-y="${YEARS[1]}"]`)).toBeVisible();
-    await expect(page.locator(`#feed .feed-year[data-y="earlier"]`)).toBeVisible();
+    // every year that has entries, past years and Earlier included
+    const withEntries = feed.filter((f) => f.groups.length).map((f) => String(f.year));
+    expect(withEntries).toContain(String(years[1]));
+    expect(withEntries).toContain("earlier");
+    for (const y of withEntries) await expect(page.locator(`#feed .feed-year[data-y="${y}"]`)).toBeVisible();
     await expect(grid(page)).toBeVisible();
+    // the scroller's no-JS default is right-to-left, so it opens at the year's last weeks
+    await expect(page.locator(".cg-scroll")).toHaveCSS("direction", "rtl");
     await expect(page.locator(".cg-years")).toBeHidden();
     await expect(page.locator(".cg-listbtn")).toBeHidden();
   });

@@ -46,8 +46,9 @@ html:not([data-js]) .cg-row {
   white-space: nowrap;
 }
 
-/* The scroller opens at "now" with no JS: it is right-to-left, the canvas inside is left-to-right. When the graph fits,
-   margin-right: auto keeps it on the left; when it doesn't, it overflows to the left and the newest weeks show. */
+/* The scroller opens at the year's end with no JS: it is right-to-left, the canvas inside is left-to-right. When the
+   graph fits, margin-right: auto keeps it on the left; when it doesn't, it overflows to the left and the last weeks show.
+   With JS, the graph island then brings today's week in from the right edge (early in a year that is far left). */
 .cg-scroll {
   direction: rtl;
   overflow-x: auto;
@@ -264,7 +265,7 @@ html[data-js] .cg-sec[data-year="earlier"] .cg-list {
 }
 .cg-sec[data-view="list"] .cg-scroll,
 .cg-sec[data-year="earlier"] .cg-scroll,
-.cg-sec[data-year="earlier"] .cg-legend,
+.cg-sec[data-year="earlier"] .cg-legend /* with "View as list": Earlier is a list already */,
 .cg-sec[data-view="list"] :is(.cg-scale, .cg-ms-key) {
   display: none;
 }

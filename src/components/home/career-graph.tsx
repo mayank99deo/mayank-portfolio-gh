@@ -212,11 +212,11 @@ export function CareerGraph({ today, years }: { today: DayKey; years: Year[] }) 
       </p>
       <p className="vh" role="status" data-js-cg-status />
       <div className="cg-row">
-        <div className="cg-main">
+        <div className="cg-main" data-js-cg-main>
           <a className="cg-skip" href="#feed">
             Skip to Month by month
           </a>
-          <div className="cg-scroll">
+          <div className="cg-scroll" data-js-cg-scroll>
             <div className="cg-canvas">
               <Grid year={year} today={today} />
               <Annotations years={years} />
