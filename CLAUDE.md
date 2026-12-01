@@ -17,9 +17,9 @@ Folder map:
 - `scripts` build-time tooling and guard
 - `public` static assets
 
-CI (`.github/workflows/ci.yml`, push to `dev` and pull requests to `main`): lint, typecheck, test and build (the guard
-runs inside the build), then Playwright and axe, then Lighthouse CI, from the separate `e2e/` package. Browsers and
-Lighthouse run only there, never on a dev machine. Actions logs are public, so the guard prints rule IDs, list sizes
+CI (`.github/workflows/ci.yml`): every push to `dev` runs lint, typecheck, test and build (the guard runs inside the
+build). Pull requests to `main` and manual runs (`gh workflow run ci --ref dev`) add Playwright and axe, then Lighthouse
+CI, from the separate `e2e/` package, once per batch. Browsers and Lighthouse run only there, never on a dev machine. Actions logs are public, so the guard prints rule IDs, list sizes
 and term indices (`S#k`) there, never letters (`GUARD_REPORT=index`, forced on GitHub Actions). The private lists come
 from repository secrets with the same names as `.env.local`. Actions are pinned to full commit SHAs.
 

@@ -5,12 +5,15 @@ on:
     branches: [dev]
   pull_request:
     branches: [main]
+  # Full browser suite on demand (e.g. to verify a speed fix) without opening a pull request.
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  # Per event, so a push to dev never cancels a manual full run.
+  group: ci-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
@@ -39,12 +42,18 @@ jobs:
           GUARD_TERMS_EVERYWHERE: ${{ secrets.GUARD_TERMS_EVERYWHERE }}
           GUARD_TERMS_EMPLOYER: ${{ secrets.GUARD_TERMS_EMPLOYER }}
           GUARD_SCOPED_CODE_ALLOW: ${{ secrets.GUARD_SCOPED_CODE_ALLOW }}
-      - run: pnpm --dir e2e install --frozen-lockfile
-      - run: pnpm --dir e2e exec playwright install --with-deps chromium
-      - run: pnpm --dir e2e test
-      - run: pnpm --dir e2e exec lhci autorun
+      # Pushes to dev stop here (fast checks). The browser suite runs once per batch: on pull requests to main and on
+      # manual dispatch.
+      - if: github.event_name != 'push'
+        run: pnpm --dir e2e install --frozen-lockfile
+      - if: github.event_name != 'push'
+        run: pnpm --dir e2e exec playwright install --with-deps chromium
+      - if: github.event_name != 'push'
+        run: pnpm --dir e2e test
+      - if: github.event_name != 'push'
+        run: pnpm --dir e2e exec lhci autorun
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: always() && github.event_name != 'push'
         with:
           name: reports
           path: |
