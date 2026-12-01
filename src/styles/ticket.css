@@ -1,6 +1,6 @@
 /* The Journey ticket (design v3 §5.10): an Edmondson rail ticket on sheet stock, ink print, a light paper shadow. Each
    punch is a real hole cut by a mask (inline, from the island), so the night shows through. Desktop: the last thing in
-   the sidebar, sticky once the sidebar has scrolled away. Phones: a 44 px tab at the right edge that opens the card. */
+   the sidebar, sticky once the sidebar has scrolled away. Phones: a slim 24 x 56 px stub at the right edge (it sits over the 16 px page gutter and only 8 px of a card's padding) that opens the card. */
 .jt {
   position: sticky;
   top: 16px;
@@ -81,8 +81,8 @@
 }
 .jt-route {
   margin: 6px 0 0;
-  font: 800 11px/16px var(--font-text);
-  letter-spacing: 0.03em;
+  font: 800 10px/16px var(--font-text);
+  letter-spacing: 0.02em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -153,14 +153,15 @@
     z-index: 40;
     display: grid;
     place-items: center;
-    width: 44px;
-    height: 44px;
+    width: 24px;
+    height: 56px;
     padding: 0;
     border: 0;
     border-radius: var(--r-paper) 0 0 var(--r-paper);
+    writing-mode: vertical-rl;
     background: var(--color-sheet);
     color: var(--color-ink);
-    font: 800 12px/1 var(--font-text);
+    font: 800 11px/1 var(--font-text);
     font-variant-numeric: tabular-nums;
     box-shadow: var(--shadow-slip);
     cursor: pointer;

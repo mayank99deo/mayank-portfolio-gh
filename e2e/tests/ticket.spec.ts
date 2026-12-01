@@ -100,8 +100,8 @@ test("on a phone only the tab shows, and Esc closes the card", async ({
   await expect(tab(page)).toBeVisible();
   await expect(page.locator(".jt-card")).toBeHidden();
   const box = await tab(page).boundingBox();
-  expect(box?.width).toBe(44);
-  expect(box?.height).toBe(44);
+  expect(box?.width).toBe(24);
+  expect(box?.height).toBeGreaterThanOrEqual(44);
   await expect(tab(page)).toHaveAccessibleName(/Journey ticket, 0\/7/);
   await tab(page).click();
   await expect(page.locator(".jt-card")).toBeVisible();

@@ -2,7 +2,7 @@
 // The Journey ticket: a small rail ticket that gets a hole punched for each Home section the visitor actually reads,
 // then turns over to "Next station". One IntersectionObserver watches the [data-js-stop] sections; a section that stays
 // mostly on screen for 1.5 s is punched (timers pause while the tab is hidden). Punches live in sessionStorage.
-// On phones (<= 768 px) CSS folds the card into a 44 px tab at the right edge; the tab opens it as a popover.
+// On phones (<= 768 px) CSS folds the card into a slim 24 px stub at the right edge; the tab opens it as a popover.
 import { useEffect, useRef, useState } from "react";
 import { EVENTS, STORE } from "@/lib/keys";
 import { storeFor } from "@/lib/storage";

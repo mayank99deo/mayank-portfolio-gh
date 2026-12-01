@@ -197,7 +197,8 @@ html[data-track="create"] .pin-seg [data-js-track="create"]:focus-visible {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
-/* The diff button is the foot's last item, pushed to the right: on a narrow card it drops to a row of its own. */
+/* The foot's bottom row is always tracks, source and the diff button (pushed right). The hand-written chip takes the row
+   above it, so a long chip never pushes the button onto a row of its own. */
 .pin-foot {
   display: flex;
   align-items: center;
@@ -215,7 +216,9 @@ html[data-track="create"] .pin-seg [data-js-track="create"]:focus-visible {
   gap: 5px;
 }
 .pin-chip {
-  display: inline-block;
+  order: -1;
+  flex: 0 0 100%;
+  display: block;
   font: 400 17px/20px var(--font-hand);
   color: var(--color-pencil);
   rotate: -2deg;

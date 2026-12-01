@@ -87,8 +87,8 @@ html[data-signoff="armed"] .signoff:not(.play):not(.live) .word path {
 }
 .tk-pause {
   position: absolute;
-  right: 8px;
-  bottom: 3px;
+  right: 36px; /* inset past the 28 px text lane: it sits on the band, never on the running text */
+  bottom: 36px;
   height: 22px;
   padding: 0 8px;
   pointer-events: auto;
