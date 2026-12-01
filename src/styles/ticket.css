@@ -8,13 +8,25 @@
   width: 240px;
   max-width: 100%;
 }
+.jt[data-off="true"] {
+  margin: 0;
+  width: 0;
+  height: 0;
+}
 .jt-tab {
+  display: none;
+}
+/* The ticket only works with JS (the punches, the turn, the cross), so without it nothing is offered. */
+html:not([data-js]) .jt {
   display: none;
 }
 .jt-card {
   width: 240px;
   height: 120px;
   perspective: 900px;
+  /* on the card, not the faces: each face is masked by its punched holes, which would cut the shadow away too */
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55))
+    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
 }
 .jt-turn {
   position: relative;
@@ -36,8 +48,6 @@
   color: var(--color-ink);
   border-radius: var(--r-paper);
   border-top: 5px solid var(--color-redline);
-  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.55))
-    drop-shadow(0 8px 10px rgba(0, 0, 0, 0.4));
   padding: 8px 12px 0;
   box-sizing: border-box;
 }

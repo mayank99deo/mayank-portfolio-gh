@@ -260,23 +260,24 @@ test("?track=create recedes the other tracks' events and colours the cells by Cr
     p.remove();
     return c;
   });
-  expect(await colour(off)).toBe(subtle);
-  expect(await colour(onTrack)).not.toBe(subtle);
+  await expect.poll(() => colour(off)).toBe(subtle);
+  await expect.poll(() => colour(onTrack)).not.toBe(subtle);
   // cells whose Create level differs from their overall level are painted by the Create level
-  const pairs = await page.locator("#cg td[data-lc]").evaluateAll((els) =>
-    els
-      .filter((e) => (e as HTMLElement).dataset.lc !== (e as HTMLElement).dataset.l)
-      .map((e) => {
-        const probe = document.createElement("i");
-        probe.style.backgroundColor = `var(--color-r${(e as HTMLElement).dataset.lc})`;
-        document.body.append(probe);
-        const want = getComputedStyle(probe).backgroundColor;
-        probe.remove();
-        return [getComputedStyle(e).backgroundColor, want];
-      }),
-  );
-  expect(pairs.length).toBeGreaterThan(0);
-  for (const [got, want] of pairs) expect(got).toBe(want);
+  const pairs = () =>
+    page.locator("#cg td[data-lc]").evaluateAll((els) =>
+      els
+        .filter((e) => (e as HTMLElement).dataset.lc !== (e as HTMLElement).dataset.l)
+        .map((e) => {
+          const probe = document.createElement("i");
+          probe.style.backgroundColor = `var(--color-r${(e as HTMLElement).dataset.lc})`;
+          document.body.append(probe);
+          const want = getComputedStyle(probe).backgroundColor;
+          probe.remove();
+          return [getComputedStyle(e).backgroundColor, want];
+        }),
+    );
+  expect((await pairs()).length).toBeGreaterThan(0);
+  await expect.poll(async () => (await pairs()).filter(([got, want]) => got !== want).length).toBe(0);
   // once hydrated, each of those cells' labels counts only Create, like its colour (the server wrote the All counts)
   await expect
     .poll(() =>

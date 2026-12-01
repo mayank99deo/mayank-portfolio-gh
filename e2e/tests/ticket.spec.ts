@@ -6,7 +6,8 @@ import { axeClean, collectConsoleErrors } from "./helpers.ts";
 // The Journey ticket (design §5.10): a hole punched per Home section read for 1.5 s, then "Next station". Playwright's
 // clock skips the dwell time, so no test waits for real seconds.
 
-const ticket = (page: Page) => page.getByRole("region", { name: "Journey ticket" });
+const ticket = (page: Page) =>
+  page.getByRole("region", { name: "Journey ticket" });
 const count = (page: Page) => page.locator(".jt-count");
 const tab = (page: Page) => page.locator(".jt-tab");
 const stop = (page: Page, id: string) => page.locator(`[data-js-stop="${id}"]`);
@@ -20,7 +21,9 @@ async function read(page: Page, id: string) {
 
 /** The punched set, read from the visit's storage; [] when nothing is stored yet. */
 const punched = async (page: Page): Promise<string[]> =>
-  JSON.parse((await page.evaluate(() => sessionStorage.getItem("ticket"))) ?? "[]");
+  JSON.parse(
+    (await page.evaluate(() => sessionStorage.getItem("ticket"))) ?? "[]",
+  );
 
 /** On a phone the card hides while the sign-off band is in view: back to the top before looking at it. */
 const toTop = (page: Page) => page.evaluate(() => window.scrollTo(0, 0));
@@ -47,7 +50,9 @@ test("every section is marked, and each one read punches a hole", async ({
     expect(now).toBeGreaterThanOrEqual(before);
     before = now;
   }
-  await expect.poll(async () => (await punched(page)).length).toBe(STOPS.length);
+  await expect
+    .poll(async () => (await punched(page)).length)
+    .toBe(STOPS.length);
   await toTop(page);
   // the seventh punch turns the ticket over
   await expect(ticket(page).locator(".jt-next")).toHaveText("Groww autotrader");
@@ -66,10 +71,14 @@ test("every section is marked, and each one read punches a hole", async ({
 test("a section skimmed past is not punched", async ({ page, isMobile }) => {
   await page.goto("/");
   if (isMobile) await tab(page).click();
-  await stop(page, "pinned").evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await stop(page, "pinned").evaluate((el) =>
+    el.scrollIntoView({ block: "start" }),
+  );
   await page.waitForTimeout(250);
   await page.clock.runFor(800);
-  await stop(page, "composer").evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await stop(page, "composer").evaluate((el) =>
+    el.scrollIntoView({ block: "start" }),
+  );
   await page.waitForTimeout(250);
   await page.clock.runFor(800);
   expect(await punched(page)).not.toContain("pinned");
@@ -86,7 +95,11 @@ test("a reload keeps the punches", async ({ page, isMobile }) => {
   await expect(count(page)).toHaveText(/^[1-7] of 7 sections read$/);
 });
 
-test("the cross hides it until a new context", async ({ page, browser, isMobile }) => {
+test("the cross hides it until a new context", async ({
+  page,
+  browser,
+  isMobile,
+}) => {
   await page.goto("/");
   if (isMobile) await tab(page).click();
   await page
@@ -94,6 +107,11 @@ test("the cross hides it until a new context", async ({ page, browser, isMobile 
     .getByRole("button", { name: "Hide the journey ticket" })
     .click();
   await expect(ticket(page)).toHaveCount(0);
+  // focus lands on a neighbour, not <body>, and the dismissal is announced from the permanent status line
+  await expect(page.locator("[data-js-more] summary")).toBeFocused();
+  await expect(page.locator(".jt [role=status]")).toHaveText(
+    "Journey ticket hidden for this visit.",
+  );
   await page.reload();
   await expect(ticket(page)).toHaveCount(0);
   const fresh = await browser.newContext();
@@ -151,21 +169,27 @@ test("on a desk it sits at the end of the sidebar and sticks in the corner", asy
   expect(size?.height).toBe(120);
   await page.evaluate(() => window.scrollTo(0, 3000));
   await page.waitForTimeout(150);
-  const top = await page.locator(".jt").evaluate((el) => el.getBoundingClientRect().top);
+  const top = await page
+    .locator(".jt")
+    .evaluate((el) => el.getBoundingClientRect().top);
   expect(top).toBeGreaterThanOrEqual(0);
   expect(top).toBeLessThanOrEqual(24);
 });
 
 test.describe("reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-  test("the flip has no running animation or transition", async ({ page, isMobile }) => {
+  test("the flip has no running animation or transition", async ({
+    page,
+    isMobile,
+  }) => {
     await page.goto("/");
     if (isMobile) await tab(page).click();
     for (const id of STOPS) await read(page, id);
     await toTop(page);
     await expect(ticket(page).locator(".jt-next")).toBeVisible();
     const running = await page.evaluate(
-      () => document.querySelector(".jt")?.getAnimations({ subtree: true }).length,
+      () =>
+        document.querySelector(".jt")?.getAnimations({ subtree: true }).length,
     );
     expect(running).toBe(0);
   });
@@ -179,4 +203,13 @@ test("axe is clean on the open card", async ({ page, isMobile }) => {
   await toTop(page);
   await expect(ticket(page).locator(".jt-next")).toBeVisible();
   await axeClean(page, ".jt");
+});
+
+test.describe("without JS", () => {
+  test.use({ javaScriptEnabled: false });
+  test("the ticket's controls are not offered", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".jt")).toBeHidden();
+    await expect(page.locator(".jt-tab")).toBeHidden();
+  });
 });

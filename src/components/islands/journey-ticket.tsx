@@ -100,7 +100,10 @@ export function JourneyTicket({
     const arm = (stop: Stop) => {
       if (timers.has(stop) || document.hidden) return;
       if (state.since[stop] === undefined) return;
-      timers.set(stop, window.setTimeout(() => run(stop), DWELL_MS));
+      timers.set(
+        stop,
+        window.setTimeout(() => run(stop), DWELL_MS),
+      );
     };
     const disarm = (stop: Stop) => {
       const t = timers.get(stop);
@@ -140,7 +143,8 @@ export function JourneyTicket({
     const onHide = () => {
       if (document.hidden) {
         for (const s of [...timers.keys()]) disarm(s);
-        for (const s of STOPS) state = onVisibility(state, s, false, Date.now());
+        for (const s of STOPS)
+          state = onVisibility(state, s, false, Date.now());
       } else {
         for (const [s, v] of seen) if (v) vis(s, true);
       }
@@ -155,6 +159,7 @@ export function JourneyTicket({
 
     const show = () => {
       storeFor("ticketOff").store.del(STORE.ticketOff);
+      setSay("");
       setOff(false);
       setOpen(true);
     };
@@ -183,12 +188,13 @@ export function JourneyTicket({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (off) return <p className="vh" role="status" />;
-
   const n = punched.length;
   const mask = holes(punched);
   const dismiss = () => {
     storeFor("ticketOff").store.set(STORE.ticketOff, "1");
+    // the cross is about to unmount: hand focus to the nearest control above it, never to <body>
+    document.querySelector<HTMLElement>("[data-js-more] summary")?.focus();
+    setSay("Journey ticket hidden for this visit.");
     setOpen(false);
     setOff(true);
   };
@@ -197,7 +203,8 @@ export function JourneyTicket({
     <section
       ref={root}
       className="jt"
-      aria-label="Journey ticket"
+      aria-label={off ? undefined : "Journey ticket"}
+      data-off={off ? "true" : "false"}
       data-open={open ? "true" : "false"}
       data-hide-tab={atSignoff ? "true" : "false"}
       data-done={done ? "true" : "false"}
@@ -206,67 +213,78 @@ export function JourneyTicket({
       <p className="vh" role="status">
         {say}
       </p>
-      <button
-        ref={tab}
-        type="button"
-        className="jt-tab"
-        aria-expanded={open}
-        aria-controls="jt-card"
-        onClick={() => setOpen((o) => !o)}
-      >
-        <span className="vh">Journey ticket, </span>
-        {n}/{total}
-      </button>
-      <div className="jt-card" id="jt-card">
-        <div className="jt-turn">
-          <div className="jt-face jt-front" style={mask} inert={done}>
-            <div className="jt-top">
-              <span className="jt-kind">Journey ticket</span>
-              <button
-                type="button"
-                className="jt-x"
-                onClick={dismiss}
-                aria-label="Hide the journey ticket"
+      {off ? null : (
+        <>
+          <button
+            ref={tab}
+            type="button"
+            className="jt-tab"
+            aria-expanded={open}
+            aria-controls="jt-card"
+            onClick={() => setOpen((o) => !o)}
+          >
+            <span className="vh">Journey ticket, </span>
+            {n}/{total}
+          </button>
+          <div className="jt-card" id="jt-card">
+            <div className="jt-turn">
+              <div className="jt-face jt-front" style={mask} inert={done}>
+                <div className="jt-top">
+                  <span className="jt-kind">Journey ticket</span>
+                  <button
+                    type="button"
+                    className="jt-x"
+                    onClick={dismiss}
+                    aria-label="Hide the journey ticket"
+                  >
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                      <path d="M2 2L10 10M10 2L2 10" />
+                    </svg>
+                  </button>
+                </div>
+                <p className="jt-route">{route.join(" → ")}</p>
+                <p className="jt-count">
+                  {n} of {total} sections read
+                </p>
+                <ol className="jt-holes" aria-hidden="true">
+                  {STOPS.map((s) => (
+                    <li
+                      key={s}
+                      data-punched={punched.includes(s) ? "true" : "false"}
+                    />
+                  ))}
+                </ol>
+              </div>
+              <div
+                className="jt-face jt-back"
+                style={holes([...STOPS])}
+                inert={!done}
               >
-                <svg viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M2 2L10 10M10 2L2 10" />
-                </svg>
-              </button>
+                <div className="jt-top">
+                  <span className="jt-kind">Next station</span>
+                  <button
+                    type="button"
+                    className="jt-x"
+                    onClick={dismiss}
+                    aria-label="Hide the journey ticket"
+                  >
+                    <svg viewBox="0 0 12 12" aria-hidden="true">
+                      <path d="M2 2L10 10M10 2L2 10" />
+                    </svg>
+                  </button>
+                </div>
+                {next ? <p className="jt-next">{next.title}</p> : null}
+                {next?.disclaimer ? (
+                  <p className="jt-note">{next.disclaimer}</p>
+                ) : null}
+                <a className="jt-link" href="/now">
+                  {caption}
+                </a>
+              </div>
             </div>
-            <p className="jt-route">{route.join(" → ")}</p>
-            <p className="jt-count">
-              {n} of {total} sections read
-            </p>
-            <ol className="jt-holes" aria-hidden="true">
-              {STOPS.map((s) => (
-                <li key={s} data-punched={punched.includes(s) ? "true" : "false"} />
-              ))}
-            </ol>
           </div>
-          <div className="jt-face jt-back" style={holes([...STOPS])} inert={!done}>
-            <div className="jt-top">
-              <span className="jt-kind">Next station</span>
-              <button
-                type="button"
-                className="jt-x"
-                onClick={dismiss}
-                aria-label="Hide the journey ticket"
-              >
-                <svg viewBox="0 0 12 12" aria-hidden="true">
-                  <path d="M2 2L10 10M10 2L2 10" />
-                </svg>
-              </button>
-            </div>
-            {next ? <p className="jt-next">{next.title}</p> : null}
-            {next?.disclaimer ? (
-              <p className="jt-note">{next.disclaimer}</p>
-            ) : null}
-            <a className="jt-link" href="/now">
-              {caption}
-            </a>
-          </div>
-        </div>
-      </div>
+        </>
+      )}
     </section>
   );
 }
