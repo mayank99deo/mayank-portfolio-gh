@@ -1,1 +1,97 @@
-/* now page styles: filled in by its page task. */
+/* The Projects board: three plate columns; In progress carries the LED (static, never blinking). */
+.now {
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.now-updated {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font: 500 13px/20px var(--font-mono);
+}
+.now-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.board-col {
+  padding: 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-desk-deep);
+}
+.board-col h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  font: 650 14px/20px var(--font-text);
+}
+.board-col h2 .counter {
+  padding: 0 7px;
+  border-radius: var(--r-pill);
+  background: var(--color-plate-raised);
+  color: var(--color-text-muted);
+  font: 500 12px/18px var(--font-text);
+}
+.board-col h2.live::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 34% 32%,
+    #fff1c2 0 16%,
+    var(--color-rail) 46%,
+    #b07f12 100%
+  );
+  box-shadow: 0 0 0 1px #5a4a2e;
+}
+.board-col ul {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  color: var(--color-text);
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+a.bcard:hover {
+  border-color: var(--color-rule-strong);
+  background: var(--color-plate-raised);
+}
+.bc-title {
+  font: 600 14px/20px var(--font-text);
+}
+a.bcard:hover .bc-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.bc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 16px;
+}
+@media (max-width: 768px) {
+  .now-board {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,1 +1,200 @@
-/* work page styles: filled in by its page task. */
+/* The Repositories list: Home's pinned plates in a grid, a filter row, and the Archive shelf as compact rows. Which
+   filter is chosen lives on html[data-track] and html[data-type] (the head script sets them before first paint), so a
+   shared link paints filtered. The selects drive the same hiding through :has, so it works without JS too. */
+.work {
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.work-filter {
+  margin: 16px 0 20px;
+}
+.wf-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px 16px;
+}
+.wf-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font: 500 12px/16px var(--font-text);
+  color: var(--color-text-muted);
+}
+.wf-field select {
+  min-width: 190px;
+  height: 32px;
+  padding: 0 28px 0 10px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  color: var(--color-text);
+  font: 500 14px/20px var(--font-text);
+}
+.wf-field select:hover {
+  background: var(--color-plate-raised);
+}
+.wf-go {
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  color: var(--color-text);
+  font: 500 14px/20px var(--font-text);
+}
+html[data-js] .wf-go {
+  display: none;
+}
+.wf-count {
+  margin: 0 0 0 auto;
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.wf-clear {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.work-filter .blank {
+  margin-top: 16px;
+}
+
+.work-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.work-cell {
+  display: flex;
+  min-width: 0;
+}
+.work-cell > .pin {
+  flex: 1;
+  height: auto;
+  min-height: var(--pin-h);
+}
+.work-cell .pin-desc {
+  -webkit-line-clamp: 3;
+}
+@media (max-width: 680px) {
+  .work-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .wf-field,
+  .wf-field select {
+    width: 100%;
+  }
+  .wf-count {
+    margin-left: 0;
+  }
+}
+
+.work-archive {
+  margin-top: 40px;
+}
+.work-archive h2 {
+  margin: 0;
+  font: 650 16px/24px var(--font-text);
+}
+.work-archive-lead {
+  margin: 0 0 12px;
+  color: var(--color-text-muted);
+}
+.arch-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+}
+.arch-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 16px;
+  align-items: center;
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-rule-soft);
+}
+.arch-row:first-child {
+  border-top: 0;
+}
+.arch-name {
+  grid-column: 1;
+  font: 650 14px/20px var(--font-text);
+  color: var(--color-text);
+}
+.arch-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.arch-desc {
+  grid-column: 1;
+  color: var(--color-text-muted);
+}
+.arch-meta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+.arch-period {
+  white-space: nowrap;
+}
+@media (max-width: 680px) {
+  .arch-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .arch-meta {
+    grid-column: 1;
+    grid-row: auto;
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- Filtering: hide what does not match. The shelf hides when it has nothing left. ---------- */
+html[data-track="build"] .work [data-tracks]:not([data-tracks~="build"]),
+.work:has(select[name="track"] option[value="build"]:checked)
+  [data-tracks]:not([data-tracks~="build"]),
+html[data-track="automate"] .work [data-tracks]:not([data-tracks~="automate"]),
+.work:has(select[name="track"] option[value="automate"]:checked)
+  [data-tracks]:not([data-tracks~="automate"]),
+html[data-track="create"] .work [data-tracks]:not([data-tracks~="create"]),
+.work:has(select[name="track"] option[value="create"]:checked)
+  [data-tracks]:not([data-tracks~="create"]),
+html[data-track="analyse"] .work [data-tracks]:not([data-tracks~="analyse"]),
+.work:has(select[name="track"] option[value="analyse"]:checked)
+  [data-tracks]:not([data-tracks~="analyse"]),
+html[data-type="work"] .work [data-group]:not([data-group="work"]),
+.work:has(select[name="type"] option[value="work"]:checked)
+  [data-group]:not([data-group="work"]),
+html[data-type="own"] .work [data-group]:not([data-group="own"]),
+.work:has(select[name="type"] option[value="own"]:checked)
+  [data-group]:not([data-group="own"]),
+html[data-type="open-source"]
+  .work
+  [data-group]:not([data-group="open-source"]),
+.work:has(select[name="type"] option[value="open-source"]:checked)
+  [data-group]:not([data-group="open-source"]),
+html[data-type="built-for"] .work [data-group]:not([data-group="built-for"]),
+.work:has(select[name="type"] option[value="built-for"]:checked)
+  [data-group]:not([data-group="built-for"]),
+html[data-type="creator"] .work [data-group]:not([data-group="creator"]),
+.work:has(select[name="type"] option[value="creator"]:checked)
+  [data-group]:not([data-group="creator"]) {
+  display: none;
+}
+
+/* A long state label ("Built for …, Deoghar") wraps under the name instead of widening the card. */
+.work .pin-top {
+  flex-wrap: wrap;
+}
+.work .pin-label {
+  max-width: 100%;
+  white-space: normal;
+}

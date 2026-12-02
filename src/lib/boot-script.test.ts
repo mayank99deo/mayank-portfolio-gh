@@ -173,3 +173,15 @@ test("boot script is a constant string with only the quip count in it", () => {
   assert.equal(bootScript(2.7), bootScript(2));
   assert.ok(!/<\/script/i.test(bootScript(5)));
 });
+
+test("boot script takes any of the four tracks and a known type only", () => {
+  assert.equal(run({ search: "?track=analyse" })["data-track"], "analyse");
+  assert.equal(run({ search: "?type=own" })["data-type"], "own");
+  assert.equal(
+    run({ search: "?track=build&type=built-for" })["data-type"],
+    "built-for",
+  );
+  assert.equal(run({ search: "?type=zzz" })["data-type"], undefined);
+  assert.equal(run({ search: "?type=Own" })["data-type"], undefined);
+  assert.equal(run({})["data-type"], undefined);
+});
