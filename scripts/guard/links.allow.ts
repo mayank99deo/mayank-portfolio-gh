@@ -8,7 +8,8 @@ export const approvedLinks: string[] = [
   "https://d-human.fit",
   "https://biryaniincage.com",
   "https://github.com/U-Cut/u-cut",
-  "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume.pdf?download=1",
+  // The resume PDF, re-printed 2026-12-02 without the GitHub link; the earlier file is no longer linked.
+  "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume-2026-12.pdf?download=1",
   // The Meet Mayank reel on Home (Mayank, 2026-12-02): this one file on his Blob store, not the host.
   "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/meet-mayank.mp4",
 ];

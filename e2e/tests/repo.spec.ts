@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { projects } from "../../content/projects.ts";
+import { profile } from "../../content/site.ts";
 import { axeClean, collectConsoleErrors, noOverflow } from "./helpers.ts";
 
 // /work/<slug>: one repository page per top-level project.
@@ -44,10 +45,14 @@ test("Kisan Saathi shows its archive banner, five sections and its milestone", a
   await expect(page.locator("#milestones")).toContainText("Latest");
   await expect(page.locator("#milestones time")).toHaveText("22 May 2026");
   await expect(page.locator(".btn-off")).toHaveText("Site archived");
-  await expect(page.getByRole("link", { name: "Source" })).toHaveAttribute(
-    "href",
-    "https://github.com/mayank29deo/KisanSaathi",
-  );
+  // the Source button follows the GitHub switch (profile.showGithub)
+  const source = page.getByRole("link", { name: "Source" });
+  if (profile.showGithub)
+    await expect(source).toHaveAttribute(
+      "href",
+      "https://github.com/mayank29deo/KisanSaathi",
+    );
+  else await expect(source).toHaveCount(0);
 });
 
 test("the BIM page has no img, video or iframe in main", async ({ page }) => {

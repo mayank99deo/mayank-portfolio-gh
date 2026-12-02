@@ -90,6 +90,8 @@ export interface DistContext {
   budget: { baselineGzBytes: number; ownGzBytes: number };
   terms: Terms;
   env: GuardEnv;
+  /** His GitHub handle while profile.showGithub is off: no link to it may reach the built output (G7). */
+  hiddenGithub?: string;
 }
 
 export type DistRule = (ctx: DistContext) => Violation[];

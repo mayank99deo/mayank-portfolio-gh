@@ -8,6 +8,7 @@ import type { FactId } from "../../content/facts.ts";
 import { chipText } from "./cards.ts";
 import { getFact, getFeatured } from "./content.ts";
 import { periodLabel } from "./dates.ts";
+import { shownLinks } from "./github.ts";
 
 export interface ResumeLink {
   label: string;
@@ -84,7 +85,7 @@ export function resumeModel(): ResumeModel {
       location: profile.location,
       email: { text: profile.email, href: `mailto:${profile.email}` },
       phone: { display: profile.phone.display, tel: profile.phone.tel },
-      links: profile.socials.map((s) => ({
+      links: shownLinks(profile.socials).map((s) => ({
         label: s.label,
         href: s.href,
         text: bare(s.href),

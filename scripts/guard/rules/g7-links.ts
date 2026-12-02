@@ -186,10 +186,42 @@ function attributeUrls(html: string): string[] {
   return out;
 }
 
-/** Built output: no plain-http links, and embeds load on click so no iframe is prerendered. */
+/** A link to github.com/<handle> or anything under it, in any case, with or without www. */
+function githubOf(handle: string): RegExp {
+  const h = handle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // a JSON-escaped slash (github.com\/name) counts too
+  return new RegExp(
+    String.raw`(?:^|[^\w.-])(?:www\.)?github\.com\\?/${h}(?![\w-])`,
+    "i",
+  );
+}
+
+/**
+ * Built output: no plain-http links, and embeds load on click so no iframe is prerendered. While his GitHub links are
+ * hidden (profile.showGithub off), no page, payload, script or stylesheet may carry a link to his profile or its repos.
+ */
 export const g7Dist: DistRule = (ctx: DistContext): Violation[] => {
   const redact = redactorFor(ctx.terms);
   const out: Violation[] = [];
+  if (ctx.hiddenGithub) {
+    const re = githubOf(ctx.hiddenGithub);
+    const files = [
+      ...ctx.pages.map((p) => ({ file: `page ${p.route}`, text: p.html })),
+      ...ctx.texts.map((t) => ({ file: t.path, text: t.text })),
+    ];
+    const seen = new Set<string>();
+    for (const { file, text } of files)
+      if (!seen.has(file) && re.test(text)) {
+        seen.add(file);
+        out.push({
+          rule: "G7",
+          level: "fail",
+          file: redact(file),
+          path: "github",
+          detail: "link to his hidden GitHub profile (profile.showGithub is off)",
+        });
+      }
+  }
   for (const p of ctx.pages) {
     const file = redact(`page ${p.route}`);
     if (/href\s*=\s*["']http:/i.test(p.html))

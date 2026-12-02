@@ -464,8 +464,11 @@ test("g7 approves the hosted resume PDF exactly, and nothing else on its host", 
   assert.ok(urlAllowed(href));
   for (const bad of [
     `${host}/media/other.pdf`,
+    href.replace("?download=1", ""),
+    href.replace("?download=1", "?download=2"),
+    // the earlier print, replaced on 2026-12-02 and no longer approved
+    `${host}/media/Mayank-Narayan-Resume.pdf?download=1`,
     `${host}/media/Mayank-Narayan-Resume.pdf`,
-    `${host}/media/Mayank-Narayan-Resume.pdf?download=2`,
     `${host}/`,
     href.replace("public.blob", "public.blobx"),
   ]) {
@@ -509,4 +512,51 @@ test("g7 approves the Meet Mayank reel's exact file, and no other file on its ho
     [],
   );
   assert.equal(dist(`<video src="${others[0]}"></video>`).length, 1);
+});
+
+test("g7 dist fails on any link to a hidden GitHub profile, and only while it is hidden", () => {
+  const run = (
+    html: string,
+    hiddenGithub?: string,
+    texts: { path: string; text: string }[] = [],
+  ) =>
+    g7Dist({
+      pages: [{ route: "/", html }],
+      texts,
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+      hiddenGithub,
+    });
+  const fails = (html: string, texts: { path: string; text: string }[] = []) =>
+    run(html, "demo", texts).filter((v) => v.path === "github");
+  for (const leak of [
+    '<a href="https://github.com/demo">x</a>',
+    '<a href="https://github.com/demo/a-repo">x</a>',
+    '<a href="https://WWW.GitHub.com/Demo">x</a>',
+    'self.__next_f.push([1,"{\\"href\\":\\"https:\\/\\/github.com\\/demo\\/a\\"}"])',
+  ])
+    assert.equal(fails(leak).length, 1, leak);
+  // a payload or script file counts too
+  assert.equal(
+    fails("<p>x</p>", [
+      { path: ".next/static/chunks/a.js", text: '"https://github.com/demo"' },
+    ]).length,
+    1,
+  );
+  for (const fine of [
+    '<a href="https://github.com/demox">x</a>',
+    '<a href="https://github.com/other/demo">x</a>',
+    // an address with the handle in it (built from parts, as in g14.test.ts) and GitHub's noreply host
+    `<p>${["demo", "example.org"].join("@")}, users.noreply.github.com</p>`,
+  ])
+    assert.deepEqual(fails(fine), [], fine);
+  // shown: no check
+  assert.deepEqual(
+    run('<a href="https://github.com/demo">x</a>', undefined).filter(
+      (v) => v.path === "github",
+    ),
+    [],
+  );
 });

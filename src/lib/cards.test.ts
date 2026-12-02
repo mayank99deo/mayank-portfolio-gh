@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { getFeatured, getProject } from "./content.ts";
 import { cardModel, chipText, orderFor, stateLabel } from "./cards.ts";
 import type { Project } from "../../content/schema.ts";
+import { profile } from "../../content/site.ts";
 
 const project = (slug: string): Project => {
   const p = getProject(slug);
@@ -82,7 +83,10 @@ test("private and missing repos get no source link", () => {
   const by = Object.fromEntries(
     getFeatured().map((p) => [p.slug, cardModel(p)]),
   );
-  assert.match(by["kisan-saathi"].source?.href ?? "", /^https:\/\//);
+  // Kisan Saathi's repo is under his GitHub profile, so it follows the GitHub switch (src/lib/github.ts)
+  if (profile.showGithub)
+    assert.match(by["kisan-saathi"].source?.href ?? "", /^https:\/\//);
+  else assert.equal(by["kisan-saathi"].source, undefined);
   assert.match(by["u-cut"].source?.href ?? "", /^https:\/\//);
   assert.equal(by["bim-automation-suite"].source, undefined); // internal
   assert.equal(by["d-human"].source, undefined); // private

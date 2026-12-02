@@ -6,6 +6,7 @@ import { pipelineLayout } from "./pipeline.ts";
 import { repoPage, repoSlugs, sideOf } from "./repo.ts";
 import type { RepoPage } from "./repo.ts";
 import { facts } from "../../content/facts.ts";
+import { profile } from "../../content/site.ts";
 import type { Project } from "../../content/schema.ts";
 
 const page = (slug: string): RepoPage => {
@@ -108,7 +109,12 @@ test("banners and buttons follow the rules", () => {
   const ks = page("kisan-saathi");
   assert.equal(ks.banner, "archived");
   assert.deepEqual(ks.primary, { label: "Site archived" });
-  assert.equal(ks.source, "https://github.com/mayank29deo/KisanSaathi");
+  // the Source button follows the GitHub switch (src/lib/github.ts)
+  assert.equal(
+    ks.source,
+    profile.showGithub ? "https://github.com/mayank29deo/KisanSaathi" : undefined,
+  );
+  assert.equal(page("u-cut").source, "https://github.com/U-Cut/u-cut");
   assert.deepEqual(page("d-human").primary, {
     label: "Visit site",
     href: "https://d-human.fit",

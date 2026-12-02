@@ -3,6 +3,7 @@
 import { getProjects, getTopLevelProjects } from "./content.ts";
 import { stateLabel } from "./cards.ts";
 import { periodLabel } from "./dates.ts";
+import { shownLinks } from "./github.ts";
 import { caseSheet } from "./sheets.ts";
 import type { Sheet } from "./sheets.ts";
 import { TRACK_LABEL } from "./track-order.ts";
@@ -50,15 +51,15 @@ const isPublicRepo = (p: Project) =>
 /** The "Source" button: only a repo that is public, or a public archive. */
 function sourceOf(p: Project): string | undefined {
   if (!isPublicRepo(p)) return undefined;
-  return p.links.find((l) => l.kind === "repo")?.href;
+  return shownLinks(p.links).find((l) => l.kind === "repo")?.href;
 }
 
 /** The one filled button. The first rule that fits wins. */
 function primaryOf(p: Project): RepoPage["primary"] {
-  const demo = p.links.find((l) => l.kind === "demo");
+  const demo = shownLinks(p.links).find((l) => l.kind === "demo");
   if (p.confidentiality === "capability-only")
     return demo ? { label: "Public demo", href: demo.href } : undefined;
-  const site = p.links.find((l) => l.kind === "site");
+  const site = shownLinks(p.links).find((l) => l.kind === "site");
   if (site && p.status === "live")
     return { label: "Visit site", href: site.href };
   if (p.framing === "creator") {
@@ -95,7 +96,7 @@ export function sideOf(p: Project): RepoSide {
     rows,
     outcomes: p.outcomes.map((o) => o.fact),
     // the repo link is the header's Source button, and the primary button's link is not repeated here
-    links: p.links.filter(
+    links: shownLinks(p.links).filter(
       (l) => l.kind !== "repo" && l.href !== primaryOf(p)?.href,
     ),
   };

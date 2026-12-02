@@ -3,6 +3,7 @@
 // slip and the fold on phones are wired by the page-behaviour island.
 import { copy, profile } from "@content/site";
 import { currentRole } from "@/lib/content";
+import { shownLinks } from "@/lib/github";
 import { MORE_SCRIPT } from "@/lib/more-script";
 import { pageFor } from "@/lib/routes";
 import { ChevronIcon, Octicon } from "@/components/shell/icons";
@@ -61,7 +62,7 @@ export function ProfileSidebar() {
               India time
             </span>
           </Row>
-          {profile.socials.map((s) => (
+          {shownLinks(profile.socials).map((s) => (
             <Row key={s.label} icon="link">
               <a href={s.href} target="_blank" rel="noopener">
                 {LINK_LABEL[s.label] ?? s.label}

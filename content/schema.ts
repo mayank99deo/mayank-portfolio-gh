@@ -182,6 +182,12 @@ export interface Profile {
   socials: Link[];
   githubPrimary: string;
   /**
+   * Shows links to github.com/<githubPrimary> (his profile and its repos). Off: every such link is left out wherever
+   * the site renders links (src/lib/github.ts), and the dist guard fails if one reaches the built pages. Content keeps
+   * the links either way.
+   */
+  showGithub: boolean;
+  /**
    * The resume as a PDF, printed from /resume's own print view and hosted on Vercel Blob. `?download=1` makes the
    * store send it as an attachment (the download attribute alone is ignored across origins). `bytes` sizes the link.
    */

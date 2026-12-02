@@ -1,9 +1,11 @@
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 import { guardEnv, loadTerms, GuardConfigError } from "./env.ts";
 import type { DistContext, Terms } from "./types.ts";
+import type * as M_site from "../../content/site.ts";
 
 function walk(dir: string, rel = ""): string[] {
   if (!existsSync(dir)) return [];
@@ -154,5 +156,14 @@ export async function loadDistContext(
     budget,
     terms,
     env: guardEnv(procEnv),
+    hiddenGithub: await hiddenGithub(root),
   };
+}
+
+/** His GitHub handle while the content switch hides it, else undefined (also for a root without content). */
+async function hiddenGithub(root: string): Promise<string | undefined> {
+  const site = join(root, "content", "site.ts");
+  if (!existsSync(site)) return undefined;
+  const { profile } = (await import(pathToFileURL(site).href)) as typeof M_site;
+  return profile.showGithub ? undefined : profile.githubPrimary;
 }

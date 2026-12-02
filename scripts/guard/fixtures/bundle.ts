@@ -69,6 +69,7 @@ const neutralProfile: Profile = {
   },
   socials: [],
   githubPrimary: "demo",
+  showGithub: true,
 };
 
 const neutralCopy: Copy = {

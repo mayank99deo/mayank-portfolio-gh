@@ -1,6 +1,7 @@
 // The pinned cards as plain data: what each card says, from /content. Server only: the track switcher island gets
 // slugs and track lists, never this module (it reads content).
 import { getFact } from "./content.ts";
+import { shownLinks } from "./github.ts";
 import type { FactId } from "../../content/facts.ts";
 import type { Project, Track } from "../../content/schema.ts";
 
@@ -61,7 +62,7 @@ function icon(p: Project): CardModel["icon"] {
 function source(p: Project): CardModel["source"] {
   if (p.repo.visibility !== "public" && p.repo.visibility !== "public-archive")
     return undefined;
-  const link = p.links.find((l) => l.kind === "repo");
+  const link = shownLinks(p.links).find((l) => l.kind === "repo");
   return link ? { href: link.href } : undefined;
 }
 

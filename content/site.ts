@@ -26,10 +26,14 @@ export const profile = {
     { label: "GitHub", href: "https://github.com/mayank29deo", kind: "social" },
   ],
   githubPrimary: "mayank29deo",
+  // Mayank's decision (2026-12-02): launch with his GitHub links hidden until he has cleaned up his public repos, then
+  // flip this to true. Off, no link to his GitHub profile or its repos renders anywhere; the links stay in content.
+  showGithub: false,
+  // Re-printed from /resume without the GitHub link (2026-12-02). A new name, because the old file is cached for a year.
   resumePdf: {
-    href: "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume.pdf?download=1",
-    filename: "Mayank-Narayan-Resume.pdf",
-    bytes: 254924,
+    href: "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume-2026-12.pdf?download=1",
+    filename: "Mayank-Narayan-Resume-2026-12.pdf",
+    bytes: 254316,
   },
 } as const satisfies Profile;
 

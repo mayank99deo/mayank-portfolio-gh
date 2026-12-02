@@ -166,9 +166,39 @@ test("the sidebar lists role, place, links, achievements and channels", async ({
     "/resume",
   );
   await expect(s.getByRole("link", { name: "LinkedIn" })).toBeVisible();
-  await expect(s.getByRole("link", { name: "Code on GitHub" })).toBeVisible();
+  // shown only while the GitHub switch is on (profile.showGithub)
+  await expect(s.getByRole("link", { name: "Code on GitHub" })).toHaveCount(
+    profile.showGithub ? 1 : 0,
+  );
   await expect(s.locator(".channels")).toContainText("I post as");
   await expect(s.locator(".channels a")).toHaveCount(0);
+});
+
+test("while the GitHub switch is off, no page links to his GitHub profile or its repos", async ({
+  page,
+}) => {
+  test.skip(profile.showGithub, "the switch is on");
+  const his = `a[href*="github.com/${profile.githubPrimary}" i]`;
+  for (const path of [
+    "/",
+    "/work",
+    "/work/kisan-saathi",
+    "/creator",
+    "/about",
+    "/now",
+    "/resume",
+    "/contact",
+    "/this-page-does-not-exist",
+  ]) {
+    await page.goto(path);
+    await expect(page.locator(his), path).toHaveCount(0);
+  }
+  // other GitHub accounts still show: U-Cut's own org
+  await page.goto("/work/u-cut");
+  await expect(page.getByRole("link", { name: "Source" })).toHaveAttribute(
+    "href",
+    "https://github.com/U-Cut/u-cut",
+  );
 });
 
 test("the sidebar passes axe, closed and open", async ({ page }) => {

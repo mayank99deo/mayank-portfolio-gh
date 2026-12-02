@@ -1,6 +1,7 @@
 // The Tools section of a capability-only page: one folder per tool, each with its one-liner, what it does, its
 // pipeline and its before → after. Diagrams only: no screenshots, video or embeds of any kind.
 import { Octicon } from "@/components/shell/icons";
+import { shownLinks } from "@/lib/github";
 import { DiffView } from "@/components/parts/diff-view";
 import { Pipeline } from "@/components/parts/pipeline";
 import type { Project } from "../../../content/schema";
@@ -15,7 +16,7 @@ export function Folders({ folders }: { folders: Project[] }) {
       <div className="folders">
         {folders.map((f) => {
           const id = f.repo.name;
-          const demo = f.links.find((l) => l.kind === "demo");
+          const demo = shownLinks(f.links).find((l) => l.kind === "demo");
           return (
             <article
               key={f.slug}

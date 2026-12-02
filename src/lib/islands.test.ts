@@ -51,7 +51,7 @@ test("the directive check reads only the first statement", () => {
 const IMPORT = /(?:from\s*|import\s*\(\s*|import\s+)["']([^"']+)["']/g;
 // Content and the modules that read it stay on the server: islands get plain strings and numbers as props.
 const SERVER_ONLY =
-  /(^|\/)content\/|^@content\/|(^|\/)lib\/(content|career|home|cards|work|repo|studio|about|board|resume)(\.ts)?$/;
+  /(^|\/)content\/|^@content\/|(^|\/)lib\/(content|career|home|cards|work|repo|studio|about|board|resume|github)(\.ts)?$/;
 
 test("islands never import content or the modules that read it", () => {
   for (const f of islands) {
@@ -64,7 +64,7 @@ test("islands never import content or the modules that read it", () => {
   assert.ok(SERVER_ONLY.test("@/lib/content"));
   assert.ok(SERVER_ONLY.test("../../lib/career.ts"));
   assert.ok(SERVER_ONLY.test("@/lib/cards"));
-  for (const name of ["work", "repo", "studio", "about", "board", "resume"]) {
+  for (const name of ["work", "repo", "studio", "about", "board", "resume", "github"]) {
     assert.ok(SERVER_ONLY.test(`@/lib/${name}`), name);
     assert.ok(SERVER_ONLY.test(`../../lib/${name}.ts`), name);
   }
