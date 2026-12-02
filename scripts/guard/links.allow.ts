@@ -8,6 +8,8 @@ export const approvedLinks: string[] = [
   "https://d-human.fit",
   "https://biryaniincage.com",
   "https://github.com/U-Cut/u-cut",
+  // The Meet Mayank reel on Home (Mayank, 2026-12-02): this one file on his Blob store, not the host.
+  "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/meet-mayank.mp4",
 ];
 
 export const approvedMailto: string[] = ["mailto:mayank29deo@gmail.com"];

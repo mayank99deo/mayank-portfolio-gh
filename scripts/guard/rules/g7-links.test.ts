@@ -317,3 +317,36 @@ test("g7 accepts the embed bases in page code and nothing past them", () => {
   );
   assert.equal(v.length, 1);
 });
+
+test("g7 approves the Meet Mayank reel's exact file, and no other file on its host", () => {
+  const host = "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com";
+  const reel = `${host}/media/meet-mayank.mp4`;
+  const others = [
+    `${host}/media/other.mp4`,
+    `${host}/media/meet-mayank.mp4.bak`,
+    `${host}/media/`,
+    host,
+    "https://other.public.blob.vercel-storage.com/media/meet-mayank.mp4",
+  ];
+  assert.ok(urlAllowed(reel));
+  for (const u of others) assert.equal(urlAllowed(u), false, u);
+  // in page code
+  assert.deepEqual(g7(ctxWith("src/x.tsx", `v("${reel}")`)), []);
+  for (const u of others)
+    assert.equal(g7(ctxWith("src/x.tsx", `v("${u}")`)).length, 1, u);
+  // in a built page, where the player and its no-JS fallback put it in src
+  const dist = (html: string) =>
+    g7Dist({
+      pages: [{ route: "/", html }],
+      texts: [],
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+    });
+  assert.deepEqual(
+    dist(`<video src="${reel}" poster="/media/a.webp" preload="none"></video>`),
+    [],
+  );
+  assert.equal(dist(`<video src="${others[0]}"></video>`).length, 1);
+});

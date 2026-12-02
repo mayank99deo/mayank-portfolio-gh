@@ -5,6 +5,7 @@ import { Banner } from "@/components/home/banner";
 import { CareerGraph } from "@/components/home/career-graph";
 import { Composer } from "@/components/home/composer";
 import { Feed } from "@/components/home/feed";
+import { MeetReel } from "@/components/home/meet-reel";
 import { Numbers } from "@/components/home/numbers";
 import { Pinned } from "@/components/home/pinned";
 import { ReadmeSheet } from "@/components/home/readme-sheet";
@@ -16,8 +17,9 @@ import { Tabs } from "@/components/shell/tabs";
 
 export const dynamic = "error";
 
-// The first-visit banner, the tabs and the two columns: the profile on the left; on the right the README sheet,
-// Pinned, the numbers ledger, the reels, the career graph, Month by month (with the up line), and last "Write to me".
+// The first-visit banner, the tabs and the two columns: the profile on the left; on the right the README sheet, the
+// Meet Mayank reel, Pinned, the numbers ledger, the reels, the career graph, Month by month (with the up line), and
+// last "Write to me".
 // No Suspense boundaries here: React outlines large ones into a hidden div that only a script reveals, which would
 // hide the graph, the feed and the composer from visitors without JS.
 export default function Home() {
@@ -35,6 +37,7 @@ export default function Home() {
           <ProfileSidebar />
           <div className="main">
             <ReadmeSheet />
+            <MeetReel />
             <Pinned />
             <Numbers />
             <Reels />
