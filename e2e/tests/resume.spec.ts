@@ -51,6 +51,7 @@ test("print hides the chrome and fits one A4 page", async ({ page }, info) => {
   ])
     await expect(page.locator(chrome), chrome).toBeHidden();
   await expect(sheet(page)).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
   const pdf = await page.pdf({ format: "A4" });
   const pages = pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g) ?? [];
   expect(pages).toHaveLength(1);

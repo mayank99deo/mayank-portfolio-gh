@@ -253,7 +253,9 @@ html:not([data-js]) [data-js-copy],
   }
 }
 
-/* ---------- Print: the sheet alone, light, on one A4 page ---------- */
+/* ---------- Print: the sheet alone, light, on one A4 page ----------
+   Checked with the 12 mm margins on (a 703 x 1032 px page box): the sheet is about 940 px tall, so it keeps ~9% of
+   the page in hand for font differences between machines. */
 /* Every page prints on A4 (the site has no other print styles); only /resume hides its chrome. */
 @page {
   size: A4;
@@ -297,8 +299,8 @@ html:not([data-js]) [data-js-copy],
     background: #fff;
     box-shadow: none;
     color: #000;
-    font-size: 8.6pt;
-    line-height: 1.32;
+    font-size: 8.5pt;
+    line-height: 1.27;
   }
   .rs article.rd::before {
     content: none;
@@ -324,7 +326,7 @@ html:not([data-js]) [data-js-copy],
   }
   .rs .rd .rd-contact {
     margin-top: 3pt;
-    font-size: 8.6pt;
+    font-size: 8.5pt;
     line-height: 1.3;
   }
   .rd-headline,
@@ -335,7 +337,7 @@ html:not([data-js]) [data-js-copy],
     color: #000;
   }
   .rs .rd h3 {
-    margin: 8pt 0 3pt;
+    margin: 7pt 0 2.5pt;
     padding-bottom: 1.5pt;
     border-bottom-color: #000;
     font-size: 7.6pt;
@@ -365,5 +367,12 @@ html:not([data-js]) [data-js-copy],
   }
   .rd-skills > div + div {
     margin-top: 0;
+  }
+  /* With 12 mm margins the page box is 703 px wide, under the phone breakpoint above: keep the two columns. */
+  .rd-cols {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  .rd-ach {
+    columns: 2;
   }
 }
