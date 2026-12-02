@@ -226,3 +226,16 @@
     translate: none;
   }
 }
+.ach-all {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.ach-all:hover {
+  color: var(--color-text);
+  text-decoration-color: var(--color-text);
+}
