@@ -1,1 +1,375 @@
-/* contact page styles: filled in by its page task. */
+/* /contact (design v3: the Home composer's skin): GitHub's "New issue". The form is the composer's plate (.letter)
+   with its ruled textarea and the view's one paper button; the sidebar is hairline sections on night. The email card
+   is a raised plate with a rail-yellow edge; the reply in the sent view is his note on paper. No lime here: the face
+   crops take their wall colour from avatar.css. */
+.ct {
+  padding-top: 24px;
+}
+.ct-grid {
+  align-items: start;
+}
+
+/* ---------- The form ---------- */
+.ct-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+.ct-field > label,
+.ct-labels legend,
+.ct-msg-head > label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  font-weight: 600;
+}
+.ct-input {
+  display: block;
+  width: 100%;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-desk);
+  color: var(--color-text);
+  font: 400 15px/24px var(--font-text);
+}
+.ct-input:focus-visible {
+  outline-offset: 0;
+  border-color: transparent;
+}
+.ct-input[aria-invalid="true"],
+.ct-form textarea.ruled[aria-invalid="true"] {
+  border-color: var(--color-coral);
+}
+/* .ct-form leads each p rule here: the composer skin sets .letter p */
+.ct-form .ct-hint {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ct-form .ct-err {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 6px 0 0;
+  color: var(--color-coral);
+  font-size: 13px;
+  line-height: 18px;
+}
+.ct-err .ico {
+  margin-top: 1px;
+}
+.ct-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+/* ---------- What's this about? (radio pills, each with its description) ---------- */
+.ct-labels {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.ct-opts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ct-opt {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out);
+}
+.ct-opt:hover {
+  border-color: var(--color-rule-strong);
+}
+.ct-opt:has(input:checked) {
+  border-color: var(--color-text-muted);
+  background: var(--color-plate-raised);
+}
+.ct-opt:has(input:focus-visible) {
+  outline: 2px solid var(--color-rail);
+  outline-offset: 2px;
+}
+.ct-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-pill);
+  color: var(--color-text-muted);
+  font: 500 12px/22px var(--font-text);
+}
+.ct-pill .ico {
+  display: none;
+  width: 12px;
+  height: 12px;
+}
+.ct-opt:has(input:checked) .ct-pill {
+  border-color: var(--color-text);
+  color: var(--color-text);
+  font-weight: 650;
+}
+.ct-opt:has(input:checked) .ct-pill .ico {
+  display: inline-block;
+}
+.ct-desc {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* ---------- Message: Write / Preview ---------- */
+.ct-msg-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.ct-msg-head > label {
+  margin: 0;
+}
+.ct-mode {
+  display: inline-flex;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+}
+.ct-mode button {
+  height: 28px;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+.ct-mode button + button {
+  border-left: 1px solid var(--color-rule);
+}
+.ct-mode button:hover {
+  color: var(--color-text);
+}
+.ct-mode button[aria-pressed="true"] {
+  background: var(--color-plate-raised);
+  color: var(--color-text);
+  font-weight: 650;
+}
+.ct-mode button:first-child {
+  border-radius: 5px 0 0 5px;
+}
+.ct-mode button:last-child {
+  border-radius: 0 5px 5px 0;
+}
+.ct-form textarea.ruled {
+  min-height: 176px;
+}
+.ct-preview {
+  min-height: 176px;
+  padding: 8px 12px;
+  border: 1px dashed var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  font: 400 15px/24px var(--font-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ct-muted {
+  color: var(--color-text-muted);
+}
+
+/* JS-only controls: the Write/Preview switch and Copy message. */
+html:not([data-js]) [data-js-mode],
+html:not([data-js]) [data-js-copymsg] {
+  display: none;
+}
+
+/* The honeypot: visually hidden like .vh, and aria-hidden in the markup. */
+.ct-hp {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ct-form .row {
+  margin-top: 0;
+}
+.ct-form .btn:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* ---------- The email card (fallback) ---------- */
+.ct-card {
+  padding: 14px 16px;
+  border: 1px solid var(--color-rule-strong);
+  border-left: 3px solid var(--color-rail);
+  border-radius: var(--r-plate);
+  background: var(--color-plate-raised);
+}
+.ct-card h3 {
+  margin: 0;
+  font: 650 16px/24px var(--font-text);
+}
+.ct-card p {
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+.ct-card .ct-card-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-top: 12px;
+}
+.ct-copied {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.ct-copied:empty {
+  display: none;
+}
+
+/* ---------- Sent: the conversation's timeline ---------- */
+.ct-sent {
+  padding: 20px;
+}
+.ct-timeline {
+  display: grid;
+  gap: 14px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-event {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+}
+.ct-event .ico {
+  color: var(--color-text);
+}
+.ct-reply {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.ct-reply .face {
+  width: 40px;
+  height: 40px;
+}
+.ct-reply p {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--r-paper);
+  background: var(--color-sheet);
+  box-shadow: var(--shadow-slip);
+  color: var(--color-sheet-ink);
+  font-size: 15px;
+  line-height: 22px;
+}
+.ct-sent .ct-next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 0;
+}
+
+/* ---------- Sidebar ---------- */
+.ct-side-sec {
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-rule-soft);
+}
+.ct-side-sec + .ct-side-sec {
+  padding-top: 16px;
+}
+.ct-side-sec:last-child {
+  border-bottom: 0;
+}
+.ct-side h2 {
+  margin: 0 0 8px;
+  color: var(--color-text-muted);
+  font: 600 12px/18px var(--font-text);
+}
+.ct-side p {
+  margin: 0;
+}
+.ct-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.ct-who .face {
+  width: 24px;
+  height: 24px;
+  box-shadow: 0 0 0 1.5px var(--color-paper);
+}
+.ct-direct {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ct-direct li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ct-direct .ico {
+  color: var(--color-text-muted);
+}
+.ct-direct a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.ct-direct a:hover {
+  text-decoration-color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  .ct-form,
+  .ct-sent {
+    padding: 16px;
+  }
+  .ct-opts,
+  .ct-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* 16 px keeps phone browsers from zooming in on focus */
+  .ct-input {
+    font-size: 16px;
+  }
+  .ct-form .row .btn {
+    width: 100%;
+  }
+  .ct-side-quiet {
+    display: none;
+  }
+  .ct-side-sec + .ct-side-sec {
+    padding-top: 0;
+  }
+}
