@@ -182,6 +182,14 @@ export interface Profile {
   socials: Link[];
   githubPrimary: string;
 }
+/** A framed certificate on /about: a small WebP in public/certificates. */
+export interface CertificateImage {
+  src: `/certificates/${string}.webp`;
+  width: number;
+  height: number; // intrinsic size, for zero layout shift
+  alt: string;
+  caption: string;
+}
 export interface Achievement {
   id: string;
   title: string;
@@ -189,6 +197,7 @@ export interface Achievement {
   badge: string; // sticker name, e.g. "High Yield"
   fact?: FactId;
   when?: When;
+  certificates?: CertificateImage[];
 }
 export interface Education {
   institution: string;
@@ -318,4 +327,51 @@ export interface Fact {
   short?: string;
   display?: "normal" | "subtle";
   confirm?: boolean; // local draft marker; the guard refuses to commit it
+}
+
+/* ---------- page copy (content/pages.ts) and skills (content/skills.ts) ---------- */
+export type ContactLabelId = "hello" | "collaborate" | "build" | "question";
+/** A "What's this about?" label on the contact form. */
+export interface ContactLabel {
+  id: ContactLabelId;
+  name: string;
+  description: string;
+}
+/** One chapter of the About story. */
+export interface Chapter {
+  id: string;
+  title: string;
+  period?: string;
+  body: string[]; // one string per paragraph
+  board?: number; // index into copy.upline: that station board is drawn just before this chapter
+  ref?: string; // top-level project slug
+}
+export interface SkillGroup {
+  name: string;
+  items: string[];
+}
+export interface Pages {
+  work: { lead: string };
+  repo: { archived: string; internal: string };
+  creator: {
+    wallEmpty: string;
+    collabs: string;
+    tape: string;
+    film: { title: string; logline: string };
+  };
+  about: {
+    title: string;
+    lead: string;
+    chapters: Chapter[];
+    beyond: { title: string; body: string }[];
+    wallLead: string;
+  };
+  now: { lead: string };
+  contact: {
+    title: string;
+    lead: string;
+    labels: ContactLabel[];
+    sent: string;
+    fallback: string;
+  };
 }

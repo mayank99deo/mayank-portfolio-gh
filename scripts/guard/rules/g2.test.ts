@@ -69,3 +69,26 @@ test("g2 masks terms in object keys that appear in the path", () => {
   assert.ok(v[0].path.startsWith("facts.v"));
   assert.ok(!JSON.stringify(v).includes("vrintok"));
 });
+
+test("g2 scans page copy and skills with the everywhere and employer lists", () => {
+  const base = makeBundle();
+  const v = g2(
+    makeCtx({
+      content: {
+        ...base,
+        pages: {
+          ...base.pages,
+          contact: { ...base.pages.contact, lead: "We shipped Vrintok today." },
+        },
+        skills: [{ name: "Tools", items: ["Skreeb"] }],
+      },
+    }),
+  );
+  assert.deepEqual(
+    v.map((x) => [x.file, x.path]),
+    [
+      ["content/pages.ts", "pages.contact.lead"],
+      ["content/skills.ts", "skills[0].items[0]"],
+    ],
+  );
+});

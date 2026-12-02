@@ -20,6 +20,8 @@ export const CONTENT_FILE: Record<string, string> = {
   now: "content/now.ts",
   timeline: "content/timeline.ts",
   tour: "content/tour.ts",
+  pages: "content/pages.ts",
+  skills: "content/skills.ts",
   facts: "content/facts.ts",
 };
 

@@ -13,6 +13,8 @@ import type * as M_timeline from "../../content/timeline.ts";
 import type * as M_tour from "../../content/tour.ts";
 import type * as M_facts from "../../content/facts.ts";
 import type * as M_projects from "../../content/projects.ts";
+import type * as M_pages from "../../content/pages.ts";
+import type * as M_skills from "../../content/skills.ts";
 import type { ContentBundle, SourceContext, Terms } from "./types.ts";
 
 async function load<T>(root: string, file: string): Promise<T> {
@@ -171,18 +173,31 @@ export async function loadSourceContext(
 ): Promise<SourceContext> {
   const procEnv = opts.env ?? process.env;
   const terms = opts.terms ?? loadTerms(procEnv);
-  const [site, exp, ach, creator, now, timeline, tour, facts, projects] =
-    await Promise.all([
-      load<typeof M_site>(root, "content/site.ts"),
-      load<typeof M_experience>(root, "content/experience.ts"),
-      load<typeof M_achievements>(root, "content/achievements.ts"),
-      load<typeof M_creator>(root, "content/creator.ts"),
-      load<typeof M_now>(root, "content/now.ts"),
-      load<typeof M_timeline>(root, "content/timeline.ts"),
-      load<typeof M_tour>(root, "content/tour.ts"),
-      load<typeof M_facts>(root, "content/facts.ts"),
-      load<typeof M_projects>(root, "content/projects.ts"),
-    ]);
+  const [
+    site,
+    exp,
+    ach,
+    creator,
+    now,
+    timeline,
+    tour,
+    facts,
+    projects,
+    pages,
+    skills,
+  ] = await Promise.all([
+    load<typeof M_site>(root, "content/site.ts"),
+    load<typeof M_experience>(root, "content/experience.ts"),
+    load<typeof M_achievements>(root, "content/achievements.ts"),
+    load<typeof M_creator>(root, "content/creator.ts"),
+    load<typeof M_now>(root, "content/now.ts"),
+    load<typeof M_timeline>(root, "content/timeline.ts"),
+    load<typeof M_tour>(root, "content/tour.ts"),
+    load<typeof M_facts>(root, "content/facts.ts"),
+    load<typeof M_projects>(root, "content/projects.ts"),
+    load<typeof M_pages>(root, "content/pages.ts"),
+    load<typeof M_skills>(root, "content/skills.ts"),
+  ]);
   const content: ContentBundle = {
     profile: site.profile,
     copy: site.copy,
@@ -195,6 +210,8 @@ export async function loadSourceContext(
     now: now.now,
     timeline: timeline.timeline,
     tour: tour.tour,
+    pages: pages.pages,
+    skills: skills.skills,
     facts: facts.facts,
   };
   const { files: repoFiles, mode: repoMode } = listRepoFilesWithMode(root, {

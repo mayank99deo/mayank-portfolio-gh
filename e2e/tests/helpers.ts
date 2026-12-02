@@ -1,24 +1,29 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { projects } from "../../content/projects.ts";
 
-// Routes that belong to later plans. They must return 404 until their plan lands; the page that adds one removes it
-// here. Project slugs come from /content so the list cannot drift from it.
+// Routes that must return 404 until their page file exists. Derived from the app folder, so adding a page is enough:
+// nothing edits this list by hand. Project slugs come from /content so the list cannot drift from it.
 const TOP_LEVEL_SLUGS = (
   projects as readonly { slug: string; parent?: string; draft?: boolean }[]
 )
   .filter((p) => !p.parent && !p.draft)
   .map((p) => p.slug);
 
+const APP = fileURLToPath(new URL("../../src/app/", import.meta.url));
+const hasPage = (route: string) => existsSync(join(APP, route, "page.tsx"));
+
 export const PENDING: string[] = [
-  "/work",
-  "/creator",
-  "/now",
-  "/about",
-  "/resume",
-  "/contact",
-  ...TOP_LEVEL_SLUGS.map((slug) => `/work/${slug}`),
+  ...["work", "creator", "now", "about", "resume", "contact"]
+    .filter((route) => !hasPage(route))
+    .map((route) => `/${route}`),
+  ...(hasPage(join("work", "[slug]"))
+    ? []
+    : TOP_LEVEL_SLUGS.map((slug) => `/work/${slug}`)),
 ];
 
 /** No page-level horizontal scroll at each width. */

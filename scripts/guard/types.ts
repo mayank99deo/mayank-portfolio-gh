@@ -8,6 +8,8 @@ import type {
   TimelineItem,
   TourNote,
   Project,
+  Pages,
+  SkillGroup,
 } from "../../content/schema.ts";
 import type { facts } from "../../content/facts.ts";
 
@@ -62,6 +64,8 @@ export interface ContentBundle {
   now: Now;
   timeline: TimelineItem[];
   tour: TourNote[];
+  pages: Pages;
+  skills: SkillGroup[];
   facts: typeof facts;
 }
 
