@@ -1,7 +1,16 @@
 {
   "ci": {
     "collect": {
-      "url": ["http://localhost:3000/"],
+      "url": [
+        "http://localhost:3000/",
+        "http://localhost:3000/work",
+        "http://localhost:3000/work/kisan-saathi",
+        "http://localhost:3000/creator",
+        "http://localhost:3000/about",
+        "http://localhost:3000/now",
+        "http://localhost:3000/resume",
+        "http://localhost:3000/contact"
+      ],
       "numberOfRuns": 3,
       "startServerCommand": "pnpm --dir .. start",
       "startServerReadyPattern": "Ready",
