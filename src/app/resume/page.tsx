@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { profile } from "@content/site";
-import { resumeModel, resumeText } from "@/lib/resume";
+import { fileSize, resumeModel, resumeText } from "@/lib/resume";
 import { sheetFor } from "@/lib/sheets";
 import { ResumeDoc } from "@/components/resume/resume-doc";
 import { ResumeTools } from "@/components/islands/resume-tools";
@@ -14,9 +14,10 @@ export const metadata: Metadata = { title: sheetFor("resume").title };
 
 // GitHub's file view of resume.md. Preview and Plain text are two radios that CSS switches with :has(), so both work
 // without JS; Print and Copy need JS and stay hidden until the head script says it is on. Print keeps only the
-// Preview sheet, on one A4 page. There is no PDF download.
+// Preview sheet, on one A4 page. Download PDF is that same print, hosted; it is a plain link, so it works without JS.
 export default function ResumePage() {
   const m = resumeModel();
+  const pdf = profile.resumePdf;
   return (
     <>
       <main id="main" className="rs">
@@ -66,6 +67,11 @@ export default function ResumePage() {
                 <button type="button" className="btn" data-js-print>
                   Print
                 </button>
+                {pdf ? (
+                  <a className="btn" href={pdf.href} download={pdf.filename}>
+                    Download PDF ({fileSize(pdf.bytes)})
+                  </a>
+                ) : null}
               </div>
             </div>
             <div className="rs-preview">

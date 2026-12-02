@@ -57,12 +57,21 @@ test("print hides the chrome and fits one A4 page", async ({ page }, info) => {
   expect(pages).toHaveLength(1);
 });
 
-test("no download control", async ({ page }) => {
+test("Download PDF links to the hosted print, named and sized", async ({
+  page,
+}) => {
+  const pdf = profile.resumePdf;
   await page.goto("/resume");
-  await expect(page.locator('a[download], a[href$=".pdf"]')).toHaveCount(0);
-  await expect(page.getByRole("link", { name: /download|pdf/i })).toHaveCount(
-    0,
+  const link = page.getByRole("link", { name: /^Download PDF \(\d+ (KB|MB)\)$/ });
+  await expect(link).toBeVisible();
+  await expect(link).toHaveAttribute("href", pdf.href);
+  await expect(link).toHaveAttribute("download", pdf.filename);
+  // the accessible name is the visible text
+  expect(await link.innerText()).toBe(
+    await link.evaluate((a) => a.textContent?.trim() ?? ""),
   );
+  // the only download control, and no button pretends to be one
+  await expect(page.locator('a[download], a[href*=".pdf"]')).toHaveCount(1);
   await expect(page.getByRole("button", { name: /download|pdf/i })).toHaveCount(
     0,
   );
@@ -76,6 +85,9 @@ test.describe("without JS", () => {
   }) => {
     await page.goto("/resume");
     await expect(page.getByRole("button", { name: "Print" })).toBeHidden();
+    await expect(
+      page.getByRole("link", { name: /^Download PDF/ }),
+    ).toHaveAttribute("href", profile.resumePdf.href);
     await show(page, "plain");
     await expect(raw(page)).toBeVisible();
     await expect(page.getByRole("button", { name: "Copy" })).toBeHidden();

@@ -411,3 +411,38 @@ test("the real case studies pass the MDX link check", async () => {
   assert.ok(Object.keys(mdx).length > 0);
   assert.deepEqual(g7(makeCtx({ mdx })), []);
 });
+
+test("g7 approves the hosted resume PDF exactly, and nothing else on its host", async () => {
+  const { profile } = await import("../../../content/site.ts");
+  const href = profile.resumePdf.href;
+  const host = new URL(href).origin;
+  const base = makeBundle();
+  const withPdf = (h: string) =>
+    g7(
+      makeCtx({
+        content: {
+          ...base,
+          profile: {
+            ...base.profile,
+            resumePdf: { href: h as `https://${string}`, filename: "x.pdf", bytes: 1 },
+          },
+        },
+      }),
+    );
+  assert.deepEqual(withPdf(href), []);
+  assert.ok(urlAllowed(href));
+  for (const bad of [
+    `${host}/media/other.pdf`,
+    `${host}/media/Mayank-Narayan-Resume.pdf`,
+    `${host}/media/Mayank-Narayan-Resume.pdf?download=2`,
+    `${host}/`,
+    href.replace("public.blob", "public.blobx"),
+  ]) {
+    assert.deepEqual(
+      withPdf(bad).map((v) => [v.path, v.detail]),
+      [["profile.resumePdf.href", "link is not on the approved list"]],
+      bad,
+    );
+    assert.equal(urlAllowed(bad), false, bad);
+  }
+});

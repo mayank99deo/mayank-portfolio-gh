@@ -26,6 +26,11 @@ export const profile = {
     { label: "GitHub", href: "https://github.com/mayank29deo", kind: "social" },
   ],
   githubPrimary: "mayank29deo",
+  resumePdf: {
+    href: "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume.pdf?download=1",
+    filename: "Mayank-Narayan-Resume.pdf",
+    bytes: 254924,
+  },
 } as const satisfies Profile;
 
 export const copy: Copy = {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { resumeModel, resumeText } from "./resume.ts";
+import { fileSize, resumeModel, resumeText } from "./resume.ts";
 import { facts } from "../../content/facts.ts";
 import { profile } from "../../content/site.ts";
 import { getFeatured } from "./content.ts";
@@ -114,4 +114,23 @@ test("plain text has every section, skills and achievement values", () => {
   assert.ok(m.achievements.includes("Highest scorer, 8th semester"));
   assert.ok(t.endsWith("\n"));
   assert.doesNotMatch(t, /\n\n\n/);
+});
+
+test("file sizes read as KB or MB", () => {
+  assert.equal(fileSize(254924), "255 KB");
+  assert.equal(fileSize(400), "1 KB");
+  assert.equal(fileSize(999_400), "999 KB");
+  assert.equal(fileSize(1_000_000), "1 MB");
+  assert.equal(fileSize(1_250_000), "1.3 MB");
+});
+
+test("the resume PDF is an exact Blob URL with a filename and a size", () => {
+  const pdf = profile.resumePdf;
+  assert.ok(pdf);
+  assert.match(
+    pdf.href,
+    /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/media\/[\w-]+\.pdf\?download=1$/,
+  );
+  assert.ok(pdf.href.includes(`/media/${pdf.filename}?`));
+  assert.ok(pdf.bytes > 0 && pdf.bytes < 500_000, "kept small");
 });

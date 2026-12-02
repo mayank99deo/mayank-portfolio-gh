@@ -45,6 +45,15 @@ export function allLinks(ctx: SourceContext): Located<Link>[] {
       path: "profile.phone.tel",
       value: { label: c.profile.phone.display, href: c.profile.phone.tel },
     },
+    ...(c.profile.resumePdf
+      ? [
+          {
+            file: "content/site.ts",
+            path: "profile.resumePdf.href",
+            value: { label: "resume PDF", href: c.profile.resumePdf.href },
+          },
+        ]
+      : []),
     ...c.projects.flatMap(projectLinks),
     ...c.channels.flatMap((ch, i) =>
       "link" in ch && ch.link

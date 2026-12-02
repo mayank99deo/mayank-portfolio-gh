@@ -181,6 +181,11 @@ export interface Profile {
   avatar: { src: string; small: string; face: string; alt: string };
   socials: Link[];
   githubPrimary: string;
+  /**
+   * The resume as a PDF, printed from /resume's own print view and hosted on Vercel Blob. `?download=1` makes the
+   * store send it as an attachment (the download attribute alone is ignored across origins). `bytes` sizes the link.
+   */
+  resumePdf?: { href: `https://${string}`; filename: string; bytes: number };
 }
 /** A framed certificate on /about: a small WebP in public/certificates. */
 export interface CertificateImage {

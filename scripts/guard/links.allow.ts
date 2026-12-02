@@ -8,6 +8,7 @@ export const approvedLinks: string[] = [
   "https://d-human.fit",
   "https://biryaniincage.com",
   "https://github.com/U-Cut/u-cut",
+  "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/Mayank-Narayan-Resume.pdf?download=1",
 ];
 
 export const approvedMailto: string[] = ["mailto:mayank29deo@gmail.com"];
