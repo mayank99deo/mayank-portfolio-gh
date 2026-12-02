@@ -1,7 +1,7 @@
 import { facts } from "../../../content/facts.ts";
 import { publicEverywhere, buzzwords } from "../terms.public.ts";
 import type { ContentBundle, SourceContext, Terms } from "../types.ts";
-import type { Copy, Experience, Profile, Project } from "../../../content/schema.ts";
+import type { Copy, Experience, Pages, Profile, Project, SkillGroup } from "../../../content/schema.ts";
 
 // Canary terms only. The real private lists never appear in tracked files.
 export const canaryTerms: Terms = {
@@ -92,6 +92,34 @@ const neutralCopy: Copy = {
   signoff: { word: "Word" },
 };
 
+const neutralPages: Pages = {
+  work: { lead: "A plain lead." },
+  repo: { archived: "A plain line.", internal: "A plain line." },
+  creator: {
+    wallEmpty: "A plain line.",
+    collabs: "A plain line.",
+    tape: "A plain line.",
+    film: { title: "A title", logline: "A plain logline." },
+  },
+  about: {
+    title: "A title",
+    lead: "A plain lead.",
+    chapters: [{ id: "c", title: "A title", body: ["A plain paragraph."] }],
+    beyond: [{ title: "A title", body: "A plain body." }],
+    wallLead: "A plain line.",
+  },
+  now: { lead: "A plain lead." },
+  contact: {
+    title: "A title",
+    lead: "A plain lead.",
+    labels: [{ id: "hello", name: "A name", description: "A plain description." }],
+    sent: "A plain line.",
+    fallback: "A plain line.",
+  },
+};
+
+const neutralSkills: SkillGroup[] = [{ name: "A group", items: ["A skill"] }];
+
 /**
  * A synthetic, neutral bundle for rule unit tests: real content changes over time, so it never feeds these tests.
  * Only the fact whitelist is real, because G4 and G5 check against it. Real content has its own integration tests
@@ -136,6 +164,8 @@ export function makeBundle(over: Partial<ContentBundle> = {}): ContentBundle {
       },
     ],
     tour: [],
+    pages: neutralPages,
+    skills: neutralSkills,
     facts,
     ...over,
   };

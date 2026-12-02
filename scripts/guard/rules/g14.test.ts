@@ -14,6 +14,7 @@ import {
   makeProject,
 } from "../fixtures/bundle.ts";
 import type { DistContext } from "../types.ts";
+import { profile } from "../../../content/site.ts";
 
 // Canary values are assembled at runtime, so this file itself passes the repo-wide identifier scan.
 const j = (...parts: string[]) => parts.join("");
@@ -292,4 +293,44 @@ test("approvedPhoneHits counts the approved number in any formatting", () => {
   assert.equal(approvedPhoneHits(j("+91-", own("-"))), 1);
   assert.equal(approvedPhoneHits(PHONE), 0);
   assert.equal(approvedPhoneHits("nothing"), 0);
+});
+
+test("g14 dist allows the approved phone only in contact and resume outputs, local and Vercel", () => {
+  // The published number as the site renders it, from content/site.ts.
+  const forms = [profile.phone.display, profile.phone.tel];
+  const run = (path: string, text: string) =>
+    g14Dist({
+      pages: [],
+      texts: [{ path, text }],
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+    });
+  for (const f of forms) {
+    for (const ok of [
+      ".next/server/app/contact.html",
+      ".next/server/app/resume.rsc",
+      ".next/output/functions/contact.prerender-fallback.html",
+      ".next/output/functions/contact.prerender-fallback.rsc",
+      ".next/output/functions/resume.prerender-fallback.html",
+      ".next/output/functions/resume.prerender-fallback.rsc",
+    ])
+      assert.deepEqual(run(ok, `x ${f} y`), [], `${ok} ${f}`);
+    for (const bad of [
+      ".next/output/functions/work.prerender-fallback.html",
+      ".next/output/functions/index.prerender-fallback.html",
+      ".next/output/functions/contactx.prerender-fallback.html",
+      ".next/output/functions/resumes.prerender-fallback.rsc",
+      ".next/output/static/404.html",
+      ".next/output/contact.prerender-fallback.html",
+      "x/.next/output/functions/contact.prerender-fallback.html",
+      ".next/static/chunks/x.js",
+    ]) {
+      const v = run(bad, `x ${f} y`);
+      assert.equal(v.length, 1, `${bad} ${f}`);
+      assert.equal(v[0].detail, "approved phone outside /contact and /resume");
+      assert.ok(!JSON.stringify(v).includes(OWN));
+    }
+  }
 });

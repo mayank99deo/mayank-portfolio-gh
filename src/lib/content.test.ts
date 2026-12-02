@@ -22,6 +22,8 @@ import { channels, reels } from "../../content/creator.ts";
 import { now } from "../../content/now.ts";
 import { timeline } from "../../content/timeline.ts";
 import { tour } from "../../content/tour.ts";
+import { pages } from "../../content/pages.ts";
+import { skills } from "../../content/skills.ts";
 
 test("six featured projects in order", () =>
   assert.deepEqual(
@@ -486,4 +488,123 @@ test("avatar files exist and stay small", () => {
     const bytes = statSync(file).size;
     assert.ok(bytes <= kb * 1024, `${path} is ${bytes} bytes, over ${kb} KB`);
   }
+});
+
+/* ---------- page copy (content/pages.ts) and skills ---------- */
+
+/** Every string in a value, deep. */
+function strings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (Array.isArray(value)) return value.flatMap(strings);
+  if (value && typeof value === "object") return Object.values(value).flatMap(strings);
+  return [];
+}
+
+test("about chapters run in order with the three boards on the up line", () => {
+  const chapters = pages.about.chapters;
+  const ids = chapters.map((c) => c.id);
+  assert.deepEqual(ids, ["village", "shop-floor", "farmers", "growth", "bim", "teaching", "through-line"]);
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(
+    chapters.flatMap((c) => c.board ?? []),
+    [0, 1, 2],
+  );
+  for (const c of chapters) {
+    if (c.board !== undefined) assert.ok(copy.upline[c.board], `${c.id}: board ${c.board}`);
+    assert.ok(c.title.trim(), `${c.id}: title`);
+    assert.ok(c.body.length > 0, `${c.id}: body`);
+    for (const p of c.body) assert.ok(p.trim().length > 0, `${c.id}: empty paragraph`);
+  }
+  assert.deepEqual(
+    chapters.map((c) => c.ref),
+    [undefined, "biryani-in-cage-web", "kisan-saathi", "growth-engines", "bim-automation-suite", "knowai", undefined],
+  );
+});
+
+// Names that must never appear sit on the private lists, which G2 checks in the build. Here only the wording around
+// them is checked.
+test("page copy keeps the hometown wording and drops the second programme", () => {
+  const text = strings(pages).join("\n");
+  assert.ok(pages.about.lead.includes("a village near Deoghar"));
+  assert.ok(strings(pages.about.chapters[0]).some((s) => s.includes("near Deoghar")));
+  // In prose (ids aside), the village is only ever "a village near Deoghar".
+  for (const s of strings(pages).filter((x) => x.includes(" ")))
+    assert.doesNotMatch(s, /\bvillages?\b(?! near Deoghar)/i, s);
+  assert.doesNotMatch(text, /post-?graduate|diploma|\bMBA\b|management|2026\s*[–-]\s*(20)?28/i);
+  assert.ok(pages.about.lead.includes("BIT Mesra"));
+});
+
+test("science-congress copy says what happened and never claims a win", () => {
+  const text = [...strings(pages.about.chapters), ...strings(pages.creator.film)];
+  for (const t of text) assert.ok(!/\b(won|win|winner|champion)\b/i.test(t), t);
+  assert.ok(pages.about.chapters[0].body.some((p) => p.includes("national round")));
+  assert.ok(pages.about.chapters[0].body.some((p) => p.includes("“Child Scientist”")));
+});
+
+test("contact labels are the four from the spec", () => {
+  assert.deepEqual(
+    pages.contact.labels.map((l) => l.id),
+    ["hello", "collaborate", "build", "question"],
+  );
+  for (const l of pages.contact.labels) assert.ok(l.name && l.description, l.id);
+  assert.ok(pages.contact.sent.includes("I read every message myself"));
+});
+
+test("skills are the four groups from the latest resume", () => {
+  assert.deepEqual(
+    skills.map((g) => g.name),
+    ["Languages", "Automation and AI", "Frameworks and libraries", "Tools"],
+  );
+  const items = skills.flatMap((g) => g.items);
+  assert.equal(items.length, 26);
+  assert.equal(new Set(items.map((i) => i.toLowerCase())).size, items.length);
+  assert.deepEqual(skills[0].items, ["Python", "C", "C++", "JavaScript", "SQL", "HTML"]);
+});
+
+test("Kisan Saathi, the studio and U-Cut have one workflow each; KnowAi has its launch release", () => {
+  const flow = (slug: string) => {
+    const actions = getProject(slug)?.actions ?? [];
+    assert.equal(actions.length, 1, slug);
+    const w = actions[0];
+    // every job's needs point at a job listed before it, so the run graph draws left to right
+    const seen = new Set<string>();
+    for (const j of w.jobs) {
+      for (const n of j.needs ?? []) assert.ok(seen.has(n), `${slug}: ${j.id} needs ${n}`);
+      assert.ok(j.steps.length > 0, `${slug}: ${j.id} steps`);
+      seen.add(j.id);
+    }
+    return w;
+  };
+  const ks = flow("kisan-saathi");
+  assert.deepEqual([ks.file, ks.name, ks.status], ["diagnose.yml", "Leaf photo to advice", "success"]);
+  assert.deepEqual(ks.jobs.map((j) => j.id), ["photo", "diagnose", "advise"]);
+  assert.equal(ks.jobs[1].tool, "TensorFlow.js");
+
+  const studio = flow("studio");
+  assert.deepEqual([studio.file, studio.name, studio.status], ["make-a-reel.yml", "Make a reel", "success"]);
+  assert.deepEqual(studio.jobs.map((j) => j.id), ["plan", "script", "voice", "animate", "render", "cover", "post"]);
+  const job = (id: string) => studio.jobs.find((j) => j.id === id);
+  assert.deepEqual(job("voice")?.needs, ["script"]);
+  assert.deepEqual(job("animate")?.needs, ["script"]);
+  assert.deepEqual(job("render")?.needs, ["voice", "animate"]);
+  assert.deepEqual(getProject("studio")?.issues?.map((i) => [i.n, i.state]), [[1, "open"]]);
+
+  const uc = flow("u-cut");
+  assert.deepEqual([uc.file, uc.name, uc.status], ["dump-to-reel.yml", "Photo dump to reel", "in-progress"]);
+  assert.deepEqual(uc.jobs.map((j) => j.id), ["sort", "template", "render", "mp4"]);
+  assert.deepEqual(getProject("u-cut")?.issues?.map((i) => [i.n, i.state]), [[1, "open"]]);
+
+  assert.deepEqual(
+    getProject("knowai")?.releases?.map((r) => [r.tag, r.name, r.date, r.kind]),
+    [["v1.0", "KnowAi goes live", "2026-11-01", "latest"]],
+  );
+});
+
+test("the BIM item on the now board points at the suite", () =>
+  assert.equal(now.items.find((i) => i.title === "R&D in BIM automation")?.project, "bim-automation-suite"));
+
+test("the Hinglish line appears once, in the creator copy", () => {
+  assert.equal(pages.creator.tape, "Agli reel mein milte hain.");
+  const all = strings([profile, copy, getProjects(), experience, education, achievements, channels, reels, now, timeline, tour, facts, pages, skills]);
+  assert.equal(all.filter((s) => /milte/i.test(s)).length, 1);
 });

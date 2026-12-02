@@ -81,6 +81,8 @@ export const g1: SourceRule = (ctx: SourceContext): Violation[] => {
     "channels",
     "reels",
     "tour",
+    "pages",
+    "skills",
   ] as const) {
     sources.push({ file: CONTENT_FILE[key], root: key, value: c[key] });
   }

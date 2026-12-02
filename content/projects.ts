@@ -53,6 +53,30 @@ export const projects = [
       { n: 3, title: "Farmer-to-expert connections", state: "open" },
       { n: 4, title: "Credit tie-ups with financial institutions", state: "open" },
     ],
+    actions: [
+      {
+        file: "diagnose.yml",
+        name: "Leaf photo to advice",
+        on: "a farmer photographs a leaf",
+        status: "success",
+        jobs: [
+          { id: "photo", name: "Leaf photo", steps: ["Taken on the phone"] },
+          {
+            id: "diagnose",
+            name: "Diagnose",
+            steps: ["EfficientNet-B3, in the browser"],
+            needs: ["photo"],
+            tool: "TensorFlow.js",
+          },
+          {
+            id: "advise",
+            name: "Advice",
+            steps: ["Crop advisory in Hindi or English, by voice or text"],
+            needs: ["diagnose"],
+          },
+        ],
+      },
+    ],
     diffs: [
       {
         file: "diagnosis.md",
@@ -121,6 +145,15 @@ export const projects = [
     summary: "Hinglish reels that walk people in smaller towns through building websites, apps and automations with AI.",
     repo: { name: "knowai", visibility: "none", topics: ["hinglish", "reels", "build-with-ai", "education"] },
     readme: false,
+    releases: [
+      {
+        tag: "v1.0",
+        name: "KnowAi goes live",
+        date: "2026-11-01",
+        notes: ["The first Hinglish build-with-AI reels went out"],
+        kind: "latest",
+      },
+    ],
     diffs: [
       {
         file: "first-build.md",
@@ -156,6 +189,46 @@ export const projects = [
     summary: "A one-person, code-first video studio: reels scripted, voiced, animated and rendered with code.",
     repo: { name: "creator-studio", visibility: "none", topics: ["video", "motion-graphics", "reels", "hyperframes"] },
     readme: false,
+    issues: [{ n: 1, title: "Open-source the reel preset library", state: "open" }],
+    actions: [
+      {
+        file: "make-a-reel.yml",
+        name: "Make a reel",
+        on: "a reel is planned in the sheet",
+        status: "success",
+        jobs: [
+          {
+            id: "plan",
+            name: "Plan in a sheet",
+            steps: ["Script, hook and assets lined up weeks ahead"],
+            tool: "Google Sheets",
+          },
+          { id: "script", name: "Write the script", steps: ["A Hinglish script with a hook"], needs: ["plan"] },
+          {
+            id: "voice",
+            name: "Voice it",
+            steps: ["AI voiceover, line by line"],
+            needs: ["script"],
+            tool: "ElevenLabs",
+          },
+          {
+            id: "animate",
+            name: "Animate in code",
+            steps: ["Motion graphics in HyperFrames"],
+            needs: ["script"],
+            tool: "HyperFrames",
+          },
+          {
+            id: "render",
+            name: "Render",
+            steps: ["Picture and voice rendered together"],
+            needs: ["voice", "animate"],
+          },
+          { id: "cover", name: "Cover poster", steps: ["A cover poster for every reel"], needs: ["render"] },
+          { id: "post", name: "Post", steps: ["Published with the end card"], needs: ["cover"] },
+        ],
+      },
+    ],
     diffs: [
       {
         file: "reel.md",
@@ -222,6 +295,38 @@ export const projects = [
     feed: { start: "Started U-Cut, an open-source reel maker for Mac" },
     repo: { name: "u-cut", visibility: "public", topics: ["open-source", "macos", "video", "reels"] },
     readme: false,
+    issues: [
+      {
+        n: 1,
+        title: "Connect an LLM through MCP, so one plain-English command scripts, renders and posts a reel",
+        state: "open",
+      },
+    ],
+    actions: [
+      {
+        file: "dump-to-reel.yml",
+        name: "Photo dump to reel",
+        on: "you drop in clips, photos or a plain-English brief",
+        status: "in-progress",
+        jobs: [
+          { id: "sort", name: "Sort by scene", steps: ["Cafés, mountains, home, flights, stations, metros"] },
+          {
+            id: "template",
+            name: "Pick a template",
+            steps: ["In-house templates and the reel library"],
+            needs: ["sort"],
+          },
+          {
+            id: "render",
+            name: "Render locally",
+            steps: ["HyperFrames render with local audio"],
+            needs: ["template"],
+            tool: "HyperFrames",
+          },
+          { id: "mp4", name: "Finished MP4", steps: ["Saved on your Mac"], needs: ["render"] },
+        ],
+      },
+    ],
     diffs: [
       {
         file: "dump-to-reel.md",

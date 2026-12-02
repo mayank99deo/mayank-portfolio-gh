@@ -40,3 +40,21 @@ export function pageFor(key: PageKey): Page {
 export function pagePaths(): string[] {
   return PAGES.map((p) => p.path);
 }
+
+// A same-site link: a path, then optionally one #fragment. No query, no trailing slash, no protocol or host.
+const INTERNAL = /^(\/[^#?\s]*)(?:#[\w-]+)?$/;
+const WORK_SLUG = /^\/work\/([^/]+)$/;
+
+/**
+ * True when `href` goes to a page this site builds: a PAGES path, or `/work/<slug>` for one of `slugs` (top-level
+ * project slugs), each optionally followed by `#fragment`. Absolute URLs, sub-paths, unknown slugs and lookalikes such
+ * as `/works` are false.
+ */
+export function knownPath(href: string, slugs: readonly string[]): boolean {
+  const m = INTERNAL.exec(href);
+  if (!m) return false;
+  const path = m[1];
+  if (PAGES.some((p) => p.path === path)) return true;
+  const w = WORK_SLUG.exec(path);
+  return w !== null && slugs.includes(w[1]);
+}

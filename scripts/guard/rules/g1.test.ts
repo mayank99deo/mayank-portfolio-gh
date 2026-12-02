@@ -227,3 +227,42 @@ test("g1 scans achievements that are undated or dated from July 2026, and their 
     ["facts.canary-fact.label"],
   );
 });
+
+test("g1 scans page copy and skills with the scoped list", () => {
+  const base = makeBundle();
+  const inPages = g1(
+    makeCtx({
+      content: {
+        ...base,
+        pages: {
+          ...base.pages,
+          about: {
+            ...base.pages.about,
+            chapters: [
+              { id: "c", title: "A title", body: ["A note on plum quat."] },
+            ],
+          },
+        },
+      },
+    }),
+  );
+  assert.deepEqual(
+    inPages.map((v) => [v.rule, v.file, v.path]),
+    [["G1", "content/pages.ts", "pages.about.chapters[0].body[0]"]],
+  );
+  const inSkills = g1(
+    makeCtx({
+      content: { ...base, skills: [{ name: "Tools", items: ["Zorblax"] }] },
+    }),
+  );
+  assert.deepEqual(
+    inSkills.map((v) => [v.rule, v.file, v.path]),
+    [["G1", "content/skills.ts", "skills[0].items[0]"]],
+  );
+  assert.ok(
+    !JSON.stringify([...inPages, ...inSkills])
+      .toLowerCase()
+      .includes("zorblax"),
+  );
+  assert.deepEqual(g1(makeCtx()), []);
+});

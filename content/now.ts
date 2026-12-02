@@ -14,6 +14,7 @@ export const now: Now = {
       title: "R&D in BIM automation",
       column: "in-progress",
       track: "automate",
+      project: "bim-automation-suite",
     },
     {
       title: "A new KnowAi build series",

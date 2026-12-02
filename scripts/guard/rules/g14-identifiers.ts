@@ -58,10 +58,13 @@ export const g14: SourceRule = (ctx: SourceContext): Violation[] => {
   return out;
 };
 
-/** The only routes that may carry the approved phone number (their pages, payloads and bodies). */
+/**
+ * The only routes that may carry the approved phone number (their pages, payloads and bodies): in .next/server/app
+ * for local and CI builds, and in .next/output/functions for Vercel's Build Output (`<route>.prerender-fallback.*`).
+ */
 export const PHONE_ROUTES = ["contact", "resume"] as const;
 const PHONE_PATH = new RegExp(
-  `^\\.next/server/app/(?:${PHONE_ROUTES.join("|")})[./]`,
+  `^\\.next/(?:server/app|output/functions)/(?:${PHONE_ROUTES.join("|")})[./]`,
 );
 
 export const g14Dist: DistRule = (ctx: DistContext): Violation[] => {
