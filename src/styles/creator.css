@@ -1,1 +1,257 @@
-/* creator page styles: filled in by its page task. */
+/* /creator: kraft mock-ups (reels.css), kraft tape, the paper-cut strip, channel folders, the film card and the reel
+   dialog. Paper-cuts and tape are this page's only; no lime here (the Digital Mayank tile keeps its own in reels.css). */
+.creator {
+  padding-top: 20px;
+  padding-bottom: 56px;
+}
+.cr-sec {
+  margin-top: 40px;
+  scroll-margin-top: 16px;
+}
+.cr-sec > .sec-h {
+  margin-bottom: 16px;
+}
+.folder {
+  scroll-margin-top: 16px;
+}
+
+/* ---------- The paper-cut strip: kraft, sheet and ink layers, torn along the top, each lifted off the night ---------- */
+.cuts {
+  position: relative;
+  height: 56px;
+  margin-top: 4px;
+}
+.cuts i {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+}
+.cuts i:nth-child(1) {
+  height: 56px;
+  background: var(--color-kraft);
+  clip-path: polygon(0 55%, 6% 30%, 13% 48%, 21% 14%, 30% 40%, 38% 22%, 47% 46%, 56% 12%, 65% 38%, 74% 20%, 83% 44%, 91% 18%, 100% 40%, 100% 100%, 0 100%);
+}
+.cuts i:nth-child(2) {
+  height: 40px;
+  background: var(--color-sheet);
+  clip-path: polygon(0 40%, 8% 62%, 17% 28%, 26% 52%, 35% 20%, 44% 48%, 53% 30%, 62% 56%, 71% 24%, 80% 50%, 89% 28%, 100% 54%, 100% 100%, 0 100%);
+}
+.cuts i:nth-child(3) {
+  height: 24px;
+  background: var(--color-ink);
+  clip-path: polygon(0 50%, 10% 26%, 19% 58%, 29% 30%, 40% 60%, 50% 24%, 60% 54%, 70% 28%, 81% 60%, 91% 32%, 100% 56%, 100% 100%, 0 100%);
+}
+.cuts {
+  filter: drop-shadow(0 3px 2px rgba(0, 0, 0, 0.5));
+}
+
+/* ---------- Kraft tape for the one Hinglish line ---------- */
+.tape-row {
+  margin: 28px 0 0;
+}
+.tape {
+  display: inline-block;
+  padding: 6px 16px 7px;
+  rotate: -1.5deg;
+  font: 400 20px/24px var(--font-hand);
+  color: var(--color-ink);
+  background:
+    var(--kraft-fibre) 0 0/240px 240px,
+    #c9a272;
+  clip-path: polygon(1% 8%, 4% 0, 9% 7%, 15% 1%, 85% 2%, 91% 8%, 96% 0, 99% 9%, 100% 92%, 95% 100%, 90% 93%, 10% 98%, 5% 92%, 0 100%);
+}
+.cr-sec .blank {
+  margin-top: 20px;
+}
+
+/* ---------- Channel folders ---------- */
+.folders {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--r-plate);
+}
+.folder {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 16px;
+}
+.folder + .folder {
+  border-top: 1px solid var(--color-rule-soft);
+}
+.folder-ico {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: var(--color-text-muted);
+}
+.folder-ico .ico {
+  width: 20px;
+  height: 20px;
+}
+.folder-ico .face-crop {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.folder-body {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.folder-body h3 {
+  margin: 0;
+  font: 650 15px/24px var(--font-text);
+}
+.folder-body p {
+  max-width: 70ch;
+  margin: 2px 0 0;
+  color: var(--color-text-muted);
+}
+.folder .pin-label {
+  flex: none;
+}
+.folder :target,
+.folder:target {
+  background: rgba(244, 241, 234, 0.05);
+}
+
+/* ---------- The film card, release-style ---------- */
+.film-card {
+  display: flex;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--color-rule-soft);
+  border-radius: var(--r-plate);
+}
+.film-ico {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 3px;
+  color: var(--color-text-muted);
+}
+.film-card h3 {
+  margin: 0;
+  font: 650 16px/24px var(--font-text);
+}
+.film-card p {
+  max-width: 70ch;
+  margin: 4px 0 0;
+  color: var(--color-text-muted);
+}
+
+/* ---------- The wall with real reels, and its dialog (rendered only once reel links exist) ---------- */
+.wall {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 176px));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.facade {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  padding: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  background:
+    var(--kraft-fibre) 0 0/240px 240px,
+    var(--color-kraft);
+  color: var(--color-ink);
+  font: 700 14px/18px var(--font-text);
+  text-align: left;
+  cursor: pointer;
+}
+.facade img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.facade-name {
+  position: relative;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--color-ink);
+  color: var(--color-text);
+}
+.reel-dialog {
+  width: min(92vw, 420px);
+  max-height: 92vh;
+  padding: 0;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 10px;
+  background: var(--color-ink);
+  color: var(--color-text);
+}
+.reel-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+.reel-box {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+}
+.reel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-weight: 600;
+}
+.reel-bar button {
+  padding: 4px 12px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+  font: 600 14px/20px var(--font-text);
+  cursor: pointer;
+}
+.reel-frame {
+  aspect-ratio: 9 / 16;
+  max-height: 70vh;
+  margin-inline: auto;
+}
+.reel-frame[data-aspect="16:9"] {
+  aspect-ratio: 16 / 9;
+  max-height: none;
+}
+.reel-frame iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.reel-watch {
+  justify-self: start;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 560px) {
+  .folder {
+    flex-wrap: wrap;
+  }
+  .folder .pin-label {
+    margin-left: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tape {
+    rotate: none;
+  }
+}

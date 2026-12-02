@@ -45,8 +45,24 @@ const COMMIT = new RegExp(
   `^${escapeRegExp(SITE_REPO)}/commit(/[0-9a-f]{7,40})?$`,
 );
 
-/** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored). */
+/**
+ * Reel embed and watch bases, up to the id (the creator page's player and its "watch on" link). Accepted as prefixes
+ * in page code and built pages only; content links stay exact-match against the approved list.
+ */
+export const EMBED_BASES: string[] = [
+  "https://www.youtube-nocookie.com/embed/",
+  "https://www.youtube.com/watch?v=",
+  "https://www.instagram.com/reel/",
+];
+
+/** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored), or a reel embed base. */
 export function urlAllowed(url: string): boolean {
   const u = trimSlash(url);
-  return linkApproved(url) || INFRA.has(u) || u === SITE_REPO || COMMIT.test(u);
+  return (
+    linkApproved(url) ||
+    INFRA.has(u) ||
+    u === SITE_REPO ||
+    COMMIT.test(u) ||
+    EMBED_BASES.some((b) => url.startsWith(b))
+  );
 }
