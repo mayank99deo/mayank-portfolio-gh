@@ -19,7 +19,7 @@ export const pages: Pages = {
     film: {
       title: "A short film",
       logline:
-        "A Mumbai software engineer, laid off by AI, goes home to a village near Deoghar and finds 19–25-year-olds making AI videos and running YouTube channels to support their families. A comedy with a little social commentary, made for a talent contest.",
+        "A Mumbai software engineer, laid off by AI, goes home to a village near Deoghar and finds young people making AI videos and running YouTube channels to support their families. A comedy with a little social commentary, made for a talent contest.",
     },
   },
   about: {
