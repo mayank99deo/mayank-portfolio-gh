@@ -1,0 +1,210 @@
+/* The before → after diff view (repo pages). "Before" is struck in coral, "after" is underlined in marker yellow;
+   the − and + and the line numbers are drawn here, never read out. Unified stacks the two blocks; Split sets them
+   side by side. Below a 640 px container it is always unified and the switch is gone. */
+.dv {
+  container-type: inline-size;
+  margin: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  overflow: hidden;
+}
+.dv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-plate-raised);
+  color: var(--color-text-muted);
+  font: 500 12px/20px var(--font-code);
+}
+.dv-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dv-count {
+  font-variant-numeric: tabular-nums;
+}
+.dv-mode {
+  display: inline-flex;
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  overflow: hidden;
+  font-family: var(--font-text);
+}
+.dv-r {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.dv-mode label {
+  display: block;
+  padding: 0 10px;
+  color: var(--color-text-muted);
+  font: 500 12px/24px var(--font-text);
+  cursor: pointer;
+}
+.dv-mode label + .dv-r + label,
+.dv-mode .dv-r + label + .dv-r + label {
+  border-left: 1px solid var(--color-rule-strong);
+}
+.dv-mode label:hover {
+  color: var(--color-text);
+}
+/* pressed: paper, like the track switcher */
+.dv-r:checked + label {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-weight: 650;
+}
+.dv-r:focus-visible + label {
+  outline: 2px solid var(--color-rail);
+  outline-offset: 2px;
+}
+.dv-r:checked:focus-visible + label {
+  outline-offset: -4px;
+  outline-color: var(--color-ink);
+}
+
+.dv-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.dv-side ol {
+  margin: 0;
+  padding: 8px 0;
+  list-style: none;
+  counter-reset: ln;
+}
+.dv-side li {
+  display: grid;
+  grid-template-columns: 32px 16px minmax(0, 1fr);
+  align-items: baseline;
+  padding: 2px 12px 2px 0;
+  counter-increment: ln;
+  font-size: 14px;
+  line-height: 20px;
+}
+/* line numbers and signs: drawn, not read out */
+.dv-side li::before {
+  content: counter(ln);
+  content: counter(ln) / "";
+  padding-right: 10px;
+  color: var(--color-text-subtle);
+  font: 400 11px/20px var(--font-code);
+  text-align: right;
+}
+.dv-side li::after {
+  grid-column: 2;
+  grid-row: 1;
+  font: 600 14px/20px var(--font-code);
+  text-align: center;
+}
+.dv-before li::after {
+  content: "−";
+  content: "−" / "";
+  color: var(--color-coral);
+}
+.dv-after li::after {
+  content: "+";
+  content: "+" / "";
+  color: var(--color-rail);
+}
+.dv-side del,
+.dv-side ins {
+  grid-column: 3;
+  grid-row: 1;
+  text-decoration: none;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dv-before del {
+  color: var(--color-text-muted);
+  text-decoration: line-through;
+  text-decoration-color: var(--color-coral);
+  text-decoration-thickness: 2px;
+}
+.dv-after ins {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 6' preserveAspectRatio='none'%3E%3Cpath d='M1 3.4C26 2 60 4.4 99 2.6' fill='none' stroke='%23F3C02E' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E")
+    0 100% / 100% 6px no-repeat;
+  padding-bottom: 3px;
+  align-self: start;
+  justify-self: start;
+}
+.dv-after {
+  border-top: 1px solid var(--color-rule-soft);
+}
+
+/* Split: before on the left, after on the right */
+.dv:has(.dv-r-split:checked) .dv-body {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.dv:has(.dv-r-split:checked) .dv-after {
+  border-top: 0;
+  border-left: 1px solid var(--color-rule-soft);
+}
+
+@container (max-width: 639px) {
+  .dv-mode {
+    display: none;
+  }
+  .dv:has(.dv-r-split:checked) .dv-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dv:has(.dv-r-split:checked) .dv-after {
+    border-left: 0;
+    border-top: 1px solid var(--color-rule-soft);
+  }
+}
+
+/* ---------- Fact chips (under a diff, or anywhere a few numbers sit together) ---------- */
+.fchips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+}
+.dv .fchips {
+  background: var(--color-plate);
+}
+.fchip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 10px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-pill);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.fchip b {
+  color: var(--color-text);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.fchip .arr {
+  width: 14px;
+  height: 9px;
+  margin: 0 3px;
+}
+.fchip.quiet {
+  border-color: var(--color-rule);
+  color: var(--color-text-subtle);
+}
+.fchip.quiet b {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}

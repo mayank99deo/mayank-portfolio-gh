@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sheetFor } from "./sheets.ts";
+import { caseSheet, sheetFor } from "./sheets.ts";
 import type { SheetKey } from "./sheets.ts";
 import { FOOTER_NAV, PAGES, TABS, pagePaths, pageFor } from "./routes.ts";
 
@@ -40,3 +40,9 @@ test("one route table feeds the tabs, the footer and the 404", () => {
   assert.equal(pageFor("contact").title, "Contact");
   assert.equal(new Set(PAGES.map((p) => p.key)).size, PAGES.length);
 });
+
+test("case-study sheets read 2.n after their order", () =>
+  assert.deepEqual(caseSheet("kisan-saathi", 1), {
+    title: "kisan-saathi",
+    no: "2.1",
+  }));

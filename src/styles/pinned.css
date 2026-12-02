@@ -297,6 +297,17 @@ html[data-track="create"] .pin:not([data-tracks~="create"]) .g {
   filter: saturate(0) brightness(0.75);
 }
 
+/* A card that carries an info line (a disclaimer) is a little taller; the line is never clipped. */
+.pin-note {
+  margin: -4px 0 0;
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  line-height: 16px;
+}
+.pin:has(.pin-note) {
+  --pin-h: 196px;
+}
+
 /* ---------- Before → after ---------- */
 .pin-diff {
   margin-left: auto;

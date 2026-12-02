@@ -1,0 +1,188 @@
+/* The run graph. A cell is 100 units wide and --row-h tall (the TSX holds the same number as ROW), so the connector
+   SVG, stretched over the grid, lands on the cells at any width. Horizontal by default; below a 560 px container the
+   two axes swap and the run goes top to bottom. Each job opens to a log that floats over what is below it, so
+   opening one never moves the graph or its lines. */
+.pl {
+  --row-h: 72px;
+  container-type: inline-size;
+  margin: 0;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+}
+.pl-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--color-rule);
+  border-radius: var(--r-plate) var(--r-plate) 0 0;
+  background: var(--color-plate-raised);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.pl-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font: 500 12px/20px var(--font-code);
+}
+.pl-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text);
+  font-weight: 500;
+}
+.pl-on {
+  margin-left: auto;
+}
+
+.pl-graph {
+  position: relative;
+  padding: 12px;
+}
+.pl-lines {
+  position: absolute;
+  inset: 12px;
+  width: calc(100% - 24px);
+  height: calc(100% - 24px);
+  overflow: visible;
+}
+.pl-lines path {
+  fill: none;
+  stroke: var(--color-steel);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+.pl-v {
+  display: none;
+}
+.pl-jobs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), var(--row-h));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pl-job {
+  grid-column: calc(var(--c) + 1);
+  grid-row: calc(var(--r) + 1);
+  position: relative;
+  padding: 8px 20px;
+  min-width: 0;
+}
+.pl-job details {
+  height: 56px;
+}
+.pl-job summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding: 0 12px;
+  list-style: none;
+  cursor: pointer;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-plate-raised);
+  font-weight: 600;
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.pl-job summary::-webkit-details-marker {
+  display: none;
+}
+.pl-job summary:hover,
+.pl-job details[open] summary {
+  border-color: var(--color-text-muted);
+}
+.pl-job summary .ico {
+  color: var(--color-text-muted);
+}
+.pl[data-status="success"] .pl-job summary .ico {
+  color: var(--color-text);
+}
+.pl-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pl-body {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% - 4px);
+  left: 20px;
+  width: max(calc(100% - 40px), min(260px, 80cqw));
+  padding: 12px 14px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-plate-raised);
+}
+.pl-job[data-late] .pl-body {
+  left: auto;
+  right: 20px;
+}
+.pl-steps {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.pl-steps li {
+  position: relative;
+  padding-left: 14px;
+}
+.pl-steps li + li {
+  margin-top: 4px;
+}
+.pl-steps li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--color-text-subtle);
+}
+.pl-tool {
+  display: inline-block;
+  padding: 0 8px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-pill);
+  color: var(--color-text-muted);
+  font: 500 12px/20px var(--font-code);
+}
+
+@container (max-width: 559px) {
+  .pl-h {
+    display: none;
+  }
+  .pl-v {
+    display: block;
+  }
+  .pl-jobs {
+    grid-template-columns: repeat(var(--rows), minmax(0, 1fr));
+    grid-template-rows: repeat(var(--cols), var(--row-h));
+  }
+  .pl-job {
+    grid-column: calc(var(--r) + 1);
+    grid-row: calc(var(--c) + 1);
+  }
+  .pl-job[data-late] .pl-body {
+    left: 20px;
+    right: auto;
+  }
+  .pl-on {
+    margin-left: 0;
+    flex-basis: 100%;
+  }
+}

@@ -146,3 +146,18 @@ test("orderFor puts matches first and keeps their order", () => {
     "u-cut",
   ]);
 });
+
+test("past roles read Past role and the disclaimer rides on the card", () => {
+  assert.deepEqual(stateLabel(project("growth-engines")), {
+    text: "Past role",
+    live: false,
+  });
+  const groww = project("groww-autotrader");
+  assert.ok(groww.disclaimer);
+  assert.equal(cardModel(groww).note, groww.disclaimer);
+  assert.equal(cardModel(project("knowai")).note, undefined);
+  assert.equal(stateLabel(project("kisan-saathi")).text, "Public archive");
+  assert.equal(stateLabel(project("bim-automation-suite")).text, "Internal");
+  for (const p of getFeatured())
+    assert.doesNotMatch(JSON.stringify(cardModel(p)), /venture/i, p.slug);
+});

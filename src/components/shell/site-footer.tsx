@@ -3,12 +3,12 @@
 import { profile } from "@content/site";
 import { buildInfo } from "@/lib/build-info";
 import { FOOTER_NAV, pageFor } from "@/lib/routes";
-import type { SheetKey } from "@/lib/sheets";
+import type { Sheet, SheetKey } from "@/lib/sheets";
 import { Mark } from "./mark";
 import { Signoff } from "./signoff";
 import { TitleBlock } from "./title-block";
 
-export function SiteFooter({ sheet }: { sheet: SheetKey }) {
+export function SiteFooter({ sheet }: { sheet: SheetKey | Sheet }) {
   const info = buildInfo(process.env, new Date());
   return (
     <footer className="site-foot">
