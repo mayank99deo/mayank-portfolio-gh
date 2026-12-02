@@ -290,3 +290,30 @@ test("g7 dist rejects an unapproved absolute href or src", () => {
     [],
   );
 });
+
+test("g7 accepts the embed bases in page code and nothing past them", () => {
+  for (const ok of [
+    "https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1&playsinline=1&rel=0",
+    "https://www.youtube.com/watch?v=abcdefghijk",
+    "https://www.instagram.com/reel/Cabc_12-x/embed/",
+    "https://www.instagram.com/reel/Cabc_12-x/",
+  ])
+    assert.ok(urlAllowed(ok), ok);
+  for (const bad of [
+    "https://www.youtube.com/embed/abcdefghijk",
+    "https://youtube-nocookie.com/embed/abcdefghijk",
+    "https://www.youtube-nocookie.com.evil.example/embed/abcdefghijk",
+    "https://www.instagram.com/zorblax",
+    "https://www.instagram.com/",
+  ])
+    assert.equal(urlAllowed(bad), false, bad);
+  // content links stay exact-match
+  const v = g7(
+    ctxOf(
+      makeProject({
+        links: [link("https://www.instagram.com/reel/Cabc_12-x/")],
+      }),
+    ),
+  );
+  assert.equal(v.length, 1);
+});

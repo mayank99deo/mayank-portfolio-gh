@@ -5,7 +5,6 @@
 import type { ReactNode } from "react";
 import { profile } from "@content/site";
 import { reelCards } from "@/lib/home";
-import type { ReelCardModel } from "@/lib/home";
 import { pageFor } from "@/lib/routes";
 
 // The mock's doodles, by channel. Path numbers are comma-separated: the guard reads long spaced digit runs as phones.
@@ -45,6 +44,16 @@ const DOODLES: Record<string, ReactNode> = {
       <path d="M4,76c20,-3,60,-2,92,-4" strokeWidth="1.4" />
     </>
   ),
+  // a car side-on: body, cabin and two wheels on the road
+  "car-page": (
+    <>
+      <path d="M6,52c0,-8,8,-10,14,-12l12,-14c3,-3,6,-4,10,-4h20c5,0,8,2,11,6l8,10c6,1,12,3,12,10v4H6Z" />
+      <path d="M34,26l-8,14h42l-8,-14" />
+      <circle cx="28" cy="58" r="8" fill="currentColor" fillOpacity=".25" />
+      <circle cx="74" cy="58" r="8" fill="currentColor" fillOpacity=".25" />
+      <path d="M2,72h96" strokeWidth="1.4" />
+    </>
+  ),
   // half a pitch: the halfway line, the centre circle, a goal, and the ball's dotted flight
   football: (
     <>
@@ -58,21 +67,37 @@ const DOODLES: Record<string, ReactNode> = {
   ),
 };
 
-function Caption({ card }: { card: ReelCardModel }) {
+type Caption = { before: string; em: string; after: string };
+
+function CaptionPlate({ caption }: { caption: Caption }) {
   return (
     <span className="cap">
-      {card.before}
-      <em>{card.em}</em>
-      {card.after}
+      {caption.before}
+      <em>{caption.em}</em>
+      {caption.after}
     </span>
   );
 }
 
-function Card({ card }: { card: ReelCardModel }) {
-  if (card.dm)
+/** The channel whose tile is his wall: the sticker on lime. */
+const DM = "digital-mayank";
+
+/** One kraft mock-up (or, for Digital Mayank, the lime wall tile). The caption plate is optional. */
+export function ReelMock({
+  slug,
+  name,
+  caption,
+  href,
+}: {
+  slug: string;
+  name: string;
+  caption?: Caption;
+  href: string;
+}) {
+  if (slug === DM)
     return (
-      <a className="poster dm" href={card.href}>
-        <span className="vh">{card.name}: </span>
+      <a className="poster dm" href={href}>
+        <span className="vh">{name}: </span>
         <img
           src={profile.avatar.small}
           alt=""
@@ -81,14 +106,14 @@ function Card({ card }: { card: ReelCardModel }) {
           loading="lazy"
           decoding="async"
         />
-        <Caption card={card} />
+        {caption ? <CaptionPlate caption={caption} /> : null}
       </a>
     );
-  const doodle = DOODLES[card.slug];
+  const doodle = DOODLES[slug];
   return (
-    <a className="poster" href={card.href}>
-      <span className="chip">{card.name}</span>
-      <span className="vh">: </span>
+    <a className="poster" href={href}>
+      <span className="chip">{name}</span>
+      {caption ? <span className="vh">: </span> : null}
       {doodle ? (
         <span className="doodle" aria-hidden="true">
           <svg
@@ -104,7 +129,7 @@ function Card({ card }: { card: ReelCardModel }) {
           </svg>
         </span>
       ) : null}
-      <Caption card={card} />
+      {caption ? <CaptionPlate caption={caption} /> : null}
     </a>
   );
 }
@@ -123,7 +148,13 @@ export function Reels() {
       </div>
       <div className="studio">
         {reelCards().map((c) => (
-          <Card key={c.slug} card={c} />
+          <ReelMock
+            key={c.slug}
+            slug={c.slug}
+            name={c.name}
+            caption={{ before: c.before, em: c.em, after: c.after }}
+            href={c.href}
+          />
         ))}
       </div>
     </section>
