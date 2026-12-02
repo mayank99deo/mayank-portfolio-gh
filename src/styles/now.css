@@ -77,6 +77,12 @@ a.bcard:hover {
 .bc-title {
   font: 600 14px/20px var(--font-text);
 }
+.bc-note {
+  margin-top: -4px;
+  color: var(--color-text-subtle);
+  font-size: 12px;
+  line-height: 16px;
+}
 a.bcard:hover .bc-title {
   text-decoration: underline;
   text-underline-offset: 3px;

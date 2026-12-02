@@ -28,6 +28,19 @@ test("three columns with headings in order, each card link resolves", async ({
     expect((await request.get(href)).status(), href).toBe(200);
 });
 
+test("a card for a project with a disclaimer shows it under the title", async ({
+  page,
+}) => {
+  await page.goto("/now");
+  const card = page.locator('.bcard[href="/work/groww-autotrader"]');
+  await expect(card.locator(".bc-note")).toContainText("Not financial advice");
+  for (const it of boardColumns().flatMap((c) => c.items))
+    if (it.disclaimer)
+      await expect(
+        page.locator(".bcard", { hasText: it.title }).first(),
+      ).toContainText(it.disclaimer);
+});
+
 test("axe, console and overflow", async ({ page }) => {
   const errors = collectConsoleErrors(page);
   await page.goto("/now");
