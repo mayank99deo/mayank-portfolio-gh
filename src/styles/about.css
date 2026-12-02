@@ -1,1 +1,333 @@
-/* about page styles: filled in by its page task. */
+/* /about, the wiki page: the story on a vertical up line, achievements, the certificate wall, beyond work, and the
+   aside (Pages, Education, Stack). Night plates; paper only on the frames and the dialog. */
+.about-main > section,
+.about-main > .upline-v {
+  margin-bottom: 48px;
+}
+.about-main h2 {
+  margin: 0 0 12px;
+  font: 650 20px/28px var(--font-text);
+  letter-spacing: -0.01em;
+}
+
+/* ---------- The spine: rails down the left, chapters beside them ---------- */
+.spine {
+  position: relative;
+  margin: 0;
+  padding: 0 0 0 36px;
+  list-style: none;
+}
+.spine::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  bottom: 8px;
+  width: 5px;
+  border: 1.5px solid var(--color-steel);
+  border-top: 0;
+  border-bottom: 0;
+  background: repeating-linear-gradient(180deg, var(--color-steel) 0 9px, transparent 9px 18px);
+}
+.spine > li {
+  position: relative;
+  max-width: 70ch;
+  padding-bottom: 36px;
+}
+.spine > li:last-child {
+  padding-bottom: 0;
+}
+.spine > li::before {
+  content: "";
+  position: absolute;
+  left: -32px;
+  top: 10px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--color-desk);
+  border: 2px solid var(--color-rail);
+}
+.spine > li:target h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rail);
+  text-underline-offset: 6px;
+}
+.spine p {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 26px;
+}
+.spine .spine-period {
+  margin: -6px 0 12px;
+  color: var(--color-text-muted);
+  font: 500 13px/20px var(--font-mono, var(--font-text));
+}
+.spine .spine-board {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 0 0 14px;
+}
+.spine-board small {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.spine .spine-link {
+  margin: 0;
+  font-size: 14px;
+}
+.spine-link a {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule-strong);
+  text-underline-offset: 3px;
+}
+.spine-link a:hover {
+  text-decoration-color: var(--color-text);
+}
+
+/* ---------- Achievements ---------- */
+.ach-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 32px;
+  padding: 0;
+  list-style: none;
+}
+.ach-list li {
+  padding: 14px 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+}
+.ach-badge {
+  color: var(--color-text-muted);
+  font: 600 12px/18px var(--font-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ach-list h3 {
+  margin: 2px 0 4px;
+  font: 600 15px/22px var(--font-text);
+}
+.ach-list p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+.ach-value {
+  display: inline-block;
+  margin-top: 8px;
+  color: var(--color-text);
+  font: 650 16px/22px var(--font-text);
+}
+.ach-value .ico {
+  vertical-align: -2px;
+}
+
+/* ---------- The certificate wall ---------- */
+.wall-h {
+  margin: 0 0 4px;
+  font: 650 16px/24px var(--font-text);
+}
+.wall-lead {
+  margin: 0 0 16px;
+  color: var(--color-text-muted);
+}
+.wall-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 24px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cert {
+  margin: 0;
+}
+/* The frame: 3 px ink, a 1 px steel hairline outside it, paper shadow, straight, no mat. */
+.cert-frame {
+  display: block;
+  width: 100%;
+  border: 3px solid var(--color-ink);
+  outline: 1px solid var(--color-steel);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-sheet);
+  line-height: 0;
+}
+.cert-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.cert-frame:focus-visible {
+  outline: 3px solid var(--color-rail);
+  outline-offset: 5px;
+}
+.cert figcaption {
+  margin-top: 12px;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+/* ---------- The viewer dialog ---------- */
+.cert-dialog {
+  /* the reset zeroes dialog margins, which is what centres a modal: put them back */
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: fit-content;
+  height: fit-content;
+  max-width: 96vw;
+  max-height: 94vh;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  overflow: visible;
+}
+.cert-dialog::backdrop {
+  background: rgba(10, 8, 6, 0.82);
+}
+.cert-dialog-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.cert-dialog img {
+  display: block;
+  width: auto;
+  max-width: min(96vw, 1100px);
+  height: auto;
+  max-height: calc(94vh - 90px);
+  border: 3px solid var(--color-ink);
+  outline: 1px solid var(--color-steel);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-sheet);
+}
+.cert-dialog p {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14px;
+}
+.cert-close {
+  align-self: flex-end;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+  background: var(--color-plate);
+  color: var(--color-text);
+  font: 600 14px/20px var(--font-text);
+  cursor: pointer;
+}
+.cert-close:hover {
+  background: var(--color-plate-raised);
+}
+.cert-close:focus-visible {
+  outline: 3px solid var(--color-rail);
+  outline-offset: 2px;
+}
+
+/* ---------- Beyond ---------- */
+.beyond dl {
+  display: grid;
+  gap: 14px;
+  max-width: 70ch;
+  margin: 0;
+}
+.beyond dt {
+  font: 600 15px/22px var(--font-text);
+}
+.beyond dd {
+  margin: 0;
+  color: var(--color-text-muted);
+  line-height: 24px;
+}
+
+/* ---------- The aside ---------- */
+.about-side {
+  align-self: start;
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 24px;
+}
+.about-side h2 {
+  margin: 0 0 10px;
+  font: 650 16px/24px var(--font-text);
+}
+.about-side nav ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.about-side nav a {
+  display: block;
+  padding: 3px 0 3px 12px;
+  border-left: 2px solid var(--color-rule);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 20px;
+}
+.about-side nav a:hover {
+  color: var(--color-text);
+}
+.about-side nav a[aria-current="location"] {
+  border-left-color: var(--color-rail);
+  color: var(--color-text);
+}
+.about-side section {
+  padding-top: 20px;
+  border-top: 1px solid var(--color-rule-soft);
+}
+.edu {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 21px;
+}
+.edu b {
+  display: block;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.edu span {
+  display: block;
+  margin-top: 4px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+.stack-group + .stack-group {
+  margin-top: 14px;
+}
+.stack-group h3 {
+  margin: 0 0 6px;
+  color: var(--color-text-muted);
+  font: 600 12px/18px var(--font-text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 768px) {
+  .about-side {
+    position: static;
+  }
+  .ach-list,
+  .wall-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cert-dialog {
+    animation: none;
+  }
+}
+.page-head:has(+ .page-2col) {
+  padding-top: 24px;
+}

@@ -75,6 +75,9 @@ export function ProfileSidebar() {
         <section aria-labelledby="ach-h">
           <h2 id="ach-h">Achievements</h2>
           <Badges />
+          <a className="ach-all" href="/about#achievements">
+            All achievements
+          </a>
         </section>
         <section aria-labelledby="ch-h">
           <h2 id="ch-h">Channels</h2>
