@@ -1,1 +1,369 @@
-/* resume page styles: filled in by its page task. */
+/* /resume (design v3: the preview is .sheet paper, print is light): GitHub's file view of resume.md. A plate with the
+   file bar (Preview / Plain text, Copy, Print), then either the sheet on the desk or the raw Markdown. */
+.rs-wrap {
+  padding-top: 24px;
+  padding-bottom: 64px;
+}
+.rs-file {
+  margin-top: 16px;
+  border: 1px solid var(--color-rule);
+  border-radius: var(--r-plate);
+  background: var(--color-desk-deep);
+}
+
+/* ---------- File bar ---------- */
+.rs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--color-rule);
+  border-radius: var(--r-plate) var(--r-plate) 0 0;
+  background: var(--color-plate);
+}
+.rs-seg {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-rule-strong);
+  border-radius: var(--r-plate);
+}
+.rs-seg label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out);
+}
+.rs-seg label:first-of-type {
+  border-radius: 5px 0 0 5px;
+}
+.rs-seg label:last-of-type {
+  border-radius: 0 5px 5px 0;
+  border-left: 1px solid var(--color-rule-strong);
+}
+.rs-seg label:hover {
+  color: var(--color-text);
+}
+.rs-seg input:checked + label {
+  background: var(--color-plate-raised);
+  color: var(--color-text);
+  font-weight: 650;
+}
+.rs-seg input:focus-visible + label {
+  outline: 2px solid var(--color-rail);
+  outline-offset: 2px;
+}
+.rs-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rs-status {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+.rs-status:empty {
+  display: none;
+}
+
+/* Copy needs JS and makes sense only on the raw text; Print needs JS. */
+html:not([data-js]) [data-js-print],
+html:not([data-js]) [data-js-copy],
+.rs:has(#rs-preview:checked) [data-js-copy] {
+  display: none;
+}
+
+/* ---------- Preview or Plain text ---------- */
+.rs:has(#rs-plain:checked) .rs-preview,
+.rs:has(#rs-preview:checked) .rs-plain {
+  display: none;
+}
+.rs-preview {
+  padding: 32px 24px 40px;
+}
+.rs-plain pre {
+  margin: 0;
+  padding: 20px 24px 28px;
+  color: var(--color-text);
+  font: 400 13px/21px var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 2;
+}
+
+/* ---------- The sheet ---------- */
+.rd {
+  max-width: 840px;
+  margin: 0 auto;
+  padding: 48px 56px 52px;
+  font-size: 14px;
+  line-height: 21px;
+}
+.rd a {
+  color: var(--color-sheet-ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(27, 26, 23, 0.35);
+  text-underline-offset: 2px;
+}
+.rd a:hover {
+  text-decoration-color: var(--color-sheet-ink);
+}
+.rd-head h2 {
+  margin: 0;
+  font: 900 32px/1.1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+.rd-headline {
+  margin: 8px 0 0;
+  color: var(--color-sheet-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+.rd .rd-contact {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 0;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-sheet-muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+.rd-contact li:not(:last-child)::after {
+  content: "·";
+  padding: 0 8px;
+}
+.rd h3 {
+  margin: 24px 0 10px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(27, 26, 23, 0.22);
+  color: var(--color-sheet-muted);
+  font: 650 12px/16px var(--font-text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rd-item + .rd-item {
+  margin-top: 14px;
+}
+.rd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+}
+.rd h4 {
+  margin: 0;
+  font: 650 15px/22px var(--font-text);
+}
+.rd-org {
+  font-weight: 500;
+}
+.rd-when {
+  color: var(--color-sheet-muted);
+  font-size: 13px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rd ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  list-style: disc;
+}
+.rd li + li {
+  margin-top: 2px;
+}
+.rd-facts {
+  font-weight: 600;
+}
+.rd-work a {
+  font-weight: 650;
+}
+.rd-chip {
+  color: var(--color-sheet-muted);
+}
+.rd-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0 32px;
+}
+.rd-edu {
+  margin: 0;
+}
+.rd-skills {
+  margin: 0;
+}
+.rd-skills > div + div {
+  margin-top: 4px;
+}
+.rd-skills dt {
+  display: inline;
+  font-weight: 650;
+}
+.rd-skills dt::after {
+  content: ": ";
+}
+.rd-skills dd {
+  display: inline;
+  margin: 0;
+}
+.rd-ach {
+  columns: 2;
+  column-gap: 32px;
+}
+.rd-ach li {
+  break-inside: avoid;
+}
+
+@media (max-width: 768px) {
+  .rs-bar {
+    padding: 8px;
+  }
+  .rs-seg label {
+    padding: 0 10px;
+  }
+  .rs-preview {
+    padding: 16px 8px 24px;
+  }
+  .rs-plain pre {
+    padding: 16px;
+    font-size: 12px;
+    line-height: 19px;
+  }
+  .rd {
+    padding: 28px 22px 32px;
+  }
+  .rd-head h2 {
+    font-size: 26px;
+  }
+  .rd-cols {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .rd-ach {
+    columns: 1;
+  }
+}
+
+/* ---------- Print: the sheet alone, light, on one A4 page ---------- */
+/* Every page prints on A4 (the site has no other print styles); only /resume hides its chrome. */
+@page {
+  size: A4;
+  margin: 12mm;
+}
+@media print {
+  html:has(main.rs),
+  html:has(main.rs) body {
+    color-scheme: light;
+    background: #fff !important;
+    color: #000;
+  }
+  html:has(main.rs) body {
+    display: block;
+    min-height: 0;
+  }
+  /* the header, footer (title block and sign-off) and anything the islands put on the page */
+  body:has(> main.rs) > :not(main),
+  .rs .page-head,
+  .rs-bar,
+  .rs-plain {
+    display: none !important;
+  }
+  .rs-wrap {
+    max-width: none;
+    padding: 0;
+  }
+  .rs-file {
+    margin: 0;
+    border: 0;
+    background: none;
+  }
+  .rs-preview,
+  .rs:has(#rs-plain:checked) .rs-preview {
+    display: block;
+    padding: 0;
+  }
+  .rd {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+    color: #000;
+    font-size: 8.6pt;
+    line-height: 1.32;
+  }
+  article.rd::before {
+    content: none;
+  }
+  .rd a {
+    color: #000;
+    text-decoration: none;
+  }
+  /* addresses on paper: the header already prints them; other outside links print theirs after the text */
+  .rd a[href^="https:"]::after {
+    content: " (" attr(href) ")";
+  }
+  .rd-contact a::after {
+    content: none !important;
+  }
+  .rd-head h2 {
+    font-size: 19pt;
+  }
+  .rd-headline {
+    margin-top: 2pt;
+    font-size: 9.5pt;
+    line-height: 1.3;
+  }
+  .rd .rd-contact {
+    margin-top: 3pt;
+    font-size: 8.6pt;
+    line-height: 1.3;
+  }
+  .rd-headline,
+  .rd .rd-contact,
+  .rd-when,
+  .rd-chip,
+  .rd h3 {
+    color: #000;
+  }
+  .rd h3 {
+    margin: 8pt 0 3pt;
+    padding-bottom: 1.5pt;
+    border-bottom-color: #000;
+    font-size: 7.6pt;
+    line-height: 1.2;
+  }
+  .rd-item + .rd-item {
+    margin-top: 5pt;
+  }
+  .rd h4 {
+    font-size: 8.9pt;
+    line-height: 1.3;
+  }
+  .rd-when {
+    font-size: 8pt;
+  }
+  .rd ul {
+    margin-top: 1pt;
+    padding-left: 11pt;
+  }
+  .rd li + li {
+    margin-top: 0;
+  }
+  .rd-item,
+  .rd li,
+  .rd-row {
+    break-inside: avoid;
+  }
+  .rd-skills > div + div {
+    margin-top: 0;
+  }
+}
