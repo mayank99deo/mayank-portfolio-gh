@@ -2,15 +2,9 @@
 // pencil Kalam, a source link when the repo is public, and the before → after diff button at the foot's end. Server-rendered; the card's height
 // is fixed in CSS so the diff overlay never changes layout. Its tracks ride on data-tracks for the switcher's CSS.
 import { Octicon } from "@/components/shell/icons";
+import { TrackTag } from "@/components/shell/track-tag";
 import { DiffCard } from "./diff-card";
 import type { CardModel } from "@/lib/cards";
-
-const TRACK_NAME = {
-  build: "Build",
-  automate: "Automate",
-  create: "Create",
-  analyse: "Analyse",
-} as const;
 
 export function PinnedCard({ card }: { card: CardModel }) {
   return (
@@ -29,12 +23,10 @@ export function PinnedCard({ card }: { card: CardModel }) {
         </span>
       </div>
       <p className="pin-desc">{card.summary}</p>
+      {card.note ? <p className="pin-note">{card.note}</p> : null}
       <div className="pin-foot">
         {card.tracks.map((t) => (
-          <span key={t} className="pin-t">
-            <i className={`g g-${t}`} aria-hidden="true" />
-            {TRACK_NAME[t]}
-          </span>
+          <TrackTag key={t} track={t} />
         ))}
         {card.chip ? (
           <span className={card.quiet ? "pin-chip quiet" : "pin-chip"}>

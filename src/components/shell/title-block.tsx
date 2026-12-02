@@ -3,16 +3,16 @@
 import { profile } from "@content/site";
 import { buildInfo } from "@/lib/build-info";
 import { sheetFor } from "@/lib/sheets";
-import type { SheetKey } from "@/lib/sheets";
+import type { Sheet, SheetKey } from "@/lib/sheets";
 
 export function TitleBlock({
   sheet,
   info,
 }: {
-  sheet: SheetKey;
+  sheet: SheetKey | Sheet;
   info: ReturnType<typeof buildInfo>;
 }) {
-  const { title, no } = sheetFor(sheet);
+  const { title, no } = typeof sheet === "string" ? sheetFor(sheet) : sheet;
   const sha = <code>{info.shortSha}</code>;
   return (
     <dl className="tblock" aria-label="About this page">

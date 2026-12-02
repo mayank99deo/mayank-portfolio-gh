@@ -49,6 +49,7 @@ export function SearchSiteButton() {
   return (
     <button
       className="btn nf-search"
+      data-js-palette
       type="button"
       aria-keyshortcuts="Meta+K Control+K"
       onClick={() => window.dispatchEvent(new CustomEvent(EVENTS.palette))}

@@ -2,6 +2,13 @@
 // content into its bundle.
 import type { Track } from "../../content/schema.ts";
 
+export const TRACK_LABEL: Record<Track, string> = {
+  build: "Build",
+  automate: "Automate",
+  create: "Create",
+  analyse: "Analyse",
+};
+
 export type TrackKey = "all" | Track;
 
 /** Slugs with the cards on `track` first; each group keeps its own order. "all" keeps everything as given. */

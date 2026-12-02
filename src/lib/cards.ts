@@ -21,6 +21,8 @@ export interface CardModel {
   diff?: { file: string; before: string[]; after: string[] };
   /** Only for repos that are public (or a public archive). */
   source?: { href: string };
+  /** A short info line under the summary (the project's disclaimer). */
+  note?: string;
   href: string;
 }
 
@@ -28,6 +30,7 @@ export interface CardModel {
 export function stateLabel(p: Project): { text: string; live: boolean } {
   const label = (text: string, live = false) => ({ text, live });
   if (p.confidentiality === "capability-only") return label("Internal");
+  if (p.framing === "past-role") return label("Past role");
   if (p.status === "archived")
     return label(
       p.repo.visibility === "public-archive" ? "Public archive" : "Archived",
@@ -76,6 +79,7 @@ export function cardModel(p: Project): CardModel {
     // The diff's facts stay off Home: its numbers show on the project page.
     diff: d ? { file: d.file, before: d.before, after: d.after } : undefined,
     source: source(p),
+    note: p.disclaimer,
     href: `/work/${p.slug}`,
   };
 }

@@ -102,6 +102,13 @@ html:not([data-js]) [data-js-notes] {
   display: none !important;
 }
 
+/* The header's Notes toggle has nothing to show on a page without keynotes. The command palette is not built yet, so
+   its controls (the header search, the 404's "Search the site") stay out of the page until it ships. */
+html:not(:has([data-js-keynote])) [data-js-notes],
+[data-js-palette] {
+  display: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
