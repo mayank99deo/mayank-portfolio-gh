@@ -37,7 +37,7 @@ export const projects = [
       visibility: "public-archive",
       topics: ["agritech", "computer-vision", "voice-first", "hindi"],
     },
-    readme: false,
+    readme: true,
     releases: [
       {
         tag: "v1.0",
@@ -110,7 +110,7 @@ export const projects = [
     featured: true,
     order: 2,
     repo: { name: "bim-automation-suite", visibility: "internal", topics: ["revit", "bim", "automation", "pyrevit"] },
-    readme: false,
+    readme: true,
     diffs: [
       {
         file: "tag-cleanup.md",
@@ -144,7 +144,7 @@ export const projects = [
     order: 3,
     summary: "Hinglish reels that walk people in smaller towns through building websites, apps and automations with AI.",
     repo: { name: "knowai", visibility: "none", topics: ["hinglish", "reels", "build-with-ai", "education"] },
-    readme: false,
+    readme: true,
     releases: [
       {
         tag: "v1.0",
@@ -359,7 +359,7 @@ export const projects = [
     featured: false,
     order: 7,
     repo: { name: "growth-engines", visibility: "private", topics: ["automation", "whatsapp", "apps-script", "rca"] },
-    readme: false,
+    readme: true,
     diffs: [
       {
         file: "outreach.md",
