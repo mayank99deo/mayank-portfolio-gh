@@ -1,9 +1,11 @@
 "use client";
-// The /work filter: two labelled selects (Type, Track) in a GET form. The visuals are CSS keyed on html[data-type] and
+// The /work filter: two labelled selects (Type, Track). The visuals are CSS keyed on html[data-type] and
 // html[data-track], which the head script sets from the URL before first paint, so a shared link paints filtered. On
 // mount this island sets the selects from those attributes; on change it updates the attributes, replaces the URL
 // (no history entry), says "Showing n of total" in a permanent status region, and shows the blankslate at zero.
-// Without JS the CSS also reads the selects themselves (:has), so choosing an option still filters.
+// Without JS the CSS reads the selects themselves (:has), so choosing an option filters at once. There is no submit
+// button: the page is static, so a reload could not keep the filter, and the count stays empty until the island
+// has counted (it would otherwise claim every project while fewer show).
 import { useEffect, useRef, useState } from "react";
 import { Octicon } from "@/components/shell/icons";
 import { filterSearch, matches, parseFilter } from "@/lib/work-filter";
@@ -23,7 +25,7 @@ export function WorkFilter({
   tracks: Opt[];
   total: number;
 }) {
-  const [shown, setShown] = useState(total);
+  const [shown, setShown] = useState<number | null>(null);
   const typeRef = useRef<HTMLSelectElement>(null);
   const trackRef = useRef<HTMLSelectElement>(null);
 
@@ -68,7 +70,7 @@ export function WorkFilter({
 
   return (
     <div className="work-filter">
-      <form action="/work" method="get" className="wf-form">
+      <div className="wf-form">
         <label className="wf-field">
           <span>Type</span>
           <select name="type" ref={typeRef} defaultValue="" onChange={apply}>
@@ -91,13 +93,10 @@ export function WorkFilter({
             ))}
           </select>
         </label>
-        <button type="submit" className="wf-go">
-          Filter
-        </button>
         <p className="wf-count" role="status">
-          Showing {shown} of {total}
+          {shown === null ? null : `Showing ${shown} of ${total}`}
         </p>
-      </form>
+      </div>
       {shown === 0 ? (
         <div className="blank">
           <Octicon name="repo" className="ico blank-ico" />

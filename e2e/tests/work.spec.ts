@@ -55,7 +55,8 @@ test("changing a select filters, updates the URL without a reload, and announces
   await expect(page).toHaveURL(/\/work\?track=create$/);
   const want = expectedFor("?track=create");
   expect((await visibleSlugs(page)).sort()).toEqual([...want].sort());
-  await expect(page.getByRole("status")).toHaveText(
+  // the page's own status region (the header carries another, for the notes)
+  await expect(page.locator(".work-filter").getByRole("status")).toHaveText(
     `Showing ${want.length} of ${all.length}`,
   );
   expect(
@@ -72,19 +73,26 @@ test("changing a select filters, updates the URL without a reload, and announces
   ).toBeVisible();
   await page.getByRole("link", { name: "Clear filters" }).click();
   await expect(page).toHaveURL(/\/work$/);
+  await page.waitForLoadState();
   expect(await visibleSlugs(page)).toHaveLength(all.length);
 });
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false });
-  test("the selects filter and the Filter button is there", async ({
+  test("the selects filter on their own, with no button that would undo it", async ({
     page,
   }) => {
     await page.goto("/work");
-    await expect(page.getByRole("button", { name: "Filter" })).toBeVisible();
+    // a static page cannot keep a filter on reload, so nothing offers to submit one
+    await expect(page.locator(".work-filter button, .work-filter form")).toHaveCount(0);
+    const status = page.locator(".work-filter").getByRole("status");
+    await expect(status).toHaveText("");
     await page.getByLabel("Type").selectOption("creator");
     const want = expectedFor("?type=creator");
+    expect(want.length).toBeLessThan(all.length);
     expect((await visibleSlugs(page)).sort()).toEqual([...want].sort());
+    // the count never claims more than is shown
+    await expect(status).toHaveText("");
   });
 });
 
