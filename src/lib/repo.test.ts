@@ -203,9 +203,32 @@ test("every project workflow lays out", () => {
     }
 });
 
-// Version and model names may carry digits; so may wording copied from a fact's own label ("8th semester").
+// Version and model names may carry digits; so may wording copied from a fact's own label ("8th semester"), but
+// only whole words, with the word after it: "50 days" passes because a label says "in 50 days", while a bare "50" or
+// "10 engineers" does not.
 const VERSIONS = /EfficientNet-B3|Revit 2026|Nova-2|Gemini 2\.0 Flash/g;
 const FACT_TAG = /<Fact\s+id="([^"]+)"\s*\/>/g;
+const WORDS = /[\p{L}\p{N}_-]+/gu;
+const words = (s: string) => s.match(WORDS) ?? [];
+/** Each digit-bearing word with the word after it ("" at the end): "102 disease", "8th semester". */
+const digitPairs = (s: string) =>
+  words(s).flatMap((w, i, all) =>
+    /\d/.test(w) ? [`${w} ${all[i + 1] ?? ""}`] : [],
+  );
+/** Every adjacent word pair in a label, and its last word alone. */
+const labelPairs = (l: string) =>
+  words(l).map((w, i, all) => `${w} ${all[i + 1] ?? ""}`);
+
+test("digit words match a fact label only as whole words, with the word after", () => {
+  const pairs = new Set(labelPairs("zorblax shipped in 50 days (x)"));
+  const ok = (text: string) => digitPairs(text).every((p) => pairs.has(p));
+  assert.ok(ok("in 50 days"));
+  assert.ok(!ok("50 engineers"), "same digits, other context");
+  assert.ok(!ok("5 days"), "a substring of 50");
+  assert.ok(!ok("a 2-week rollout"));
+  assert.ok(!ok("one of 3 drawings"));
+  assert.ok(!ok("50"), "no word after");
+});
 
 test("every case study has at most one Mark and no digits outside Fact tags, version names and fact wording", () => {
   const dir = new URL("../../content/case-studies/", import.meta.url);
@@ -216,7 +239,9 @@ test("every case study has at most one Mark and no digits outside Fact tags, ver
     "kisan-saathi.mdx",
     "knowai.mdx",
   ]);
-  const labels = Object.values(facts).map((f) => f.label);
+  const known = new Set(
+    Object.values(facts).flatMap((f) => labelPairs(f.label)),
+  );
   for (const file of files) {
     const src = readFileSync(new URL(file, dir), "utf8");
     assert.ok(
@@ -226,10 +251,10 @@ test("every case study has at most one Mark and no digits outside Fact tags, ver
     for (const [, id] of src.matchAll(FACT_TAG))
       assert.ok(id in facts, `${file}: unknown fact ${id}`);
     const rest = src.replace(FACT_TAG, "").replace(VERSIONS, "");
-    for (const [word] of rest.matchAll(/[\w-]*\d[\w-]*/g))
+    for (const pair of digitPairs(rest))
       assert.ok(
-        labels.some((l) => l.includes(word)),
-        `${file}: "${word}" is not on the fact sheet`,
+        known.has(pair),
+        `${file}: "${pair.trim()}" is not wording from a fact label`,
       );
     // headings are ##, never #
     assert.doesNotMatch(src, /^# /m, file);
