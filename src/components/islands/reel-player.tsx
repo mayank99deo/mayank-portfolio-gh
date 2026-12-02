@@ -202,10 +202,16 @@ export function ReelPlayer({
         }}
       />
       {big ? (
-        <button type="button" className="rp-big" onClick={start}>
+        // The name is set outright: a visually hidden span is out of the flow, so name-from-content would read
+        // "Play : Meet me…". It starts with the visible word, so speech input still finds it.
+        <button
+          type="button"
+          className="rp-big"
+          aria-label={`${ended ? L.replay : L.play}: ${title}`}
+          onClick={start}
+        >
           {ended ? <Icon s={P.again} /> : <Icon d={P.play} />}
           {ended ? L.replay : L.play}
-          <span className="vh">: {title}</span>
         </button>
       ) : null}
       {started ? null : (

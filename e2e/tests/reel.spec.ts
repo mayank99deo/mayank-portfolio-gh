@@ -11,10 +11,59 @@ import {
 
 // The Meet Mayank reel on Home (spec §3, 2026-12-02): a click-to-play player. Nothing loads from the video host before
 // the click; a click plays and a second click pauses; the scrubber and the keys work from the keyboard, and only inside
-// the player; the frame never shifts the page. The checks read the media element's own state, so they hold whether or
-// not this browser can decode the file.
+// the player; the frame never shifts the page.
+//
+// These tests are about the player, not the codec or the network. The CI browser may have no H.264 decoder, and the
+// repo holds no media files (guard G8), so:
+//   - the file's URL is answered here with an empty body: the request still happens, and still only after a press;
+//   - `paused` follows play() and pause() alone (stubPlayback). The real play() and pause() still run, so the element
+//     still fetches on play and a decoding browser still stops on pause. currentTime and muted stay native.
 const reel = copy.meetReel;
 const HOST = new URL(reel.src).host;
+
+/** Playback without a decoder: play() and pause() set `paused` and fire play and pause, as a playing element does. */
+async function stubPlayback(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const P = HTMLMediaElement.prototype;
+    const { play, pause } = P;
+    const running = new WeakSet<HTMLMediaElement>();
+    Object.defineProperty(P, "paused", {
+      configurable: true,
+      get(this: HTMLMediaElement) {
+        return !running.has(this);
+      },
+    });
+    P.play = function (this: HTMLMediaElement) {
+      play.call(this).catch(() => {});
+      if (!running.has(this)) {
+        running.add(this);
+        this.dispatchEvent(new Event("play"));
+      }
+      return Promise.resolve();
+    };
+    P.pause = function (this: HTMLMediaElement) {
+      pause.call(this);
+      if (running.delete(this)) this.dispatchEvent(new Event("pause"));
+    };
+    // The empty body fails to load and Chromium then pauses the real element. That pause isn't the visitor's: while
+    // the stub says "playing", it never reaches the page.
+    addEventListener(
+      "pause",
+      (e) => {
+        if (running.has(e.target as HTMLMediaElement))
+          e.stopImmediatePropagation();
+      },
+      true,
+    );
+  });
+}
+
+test.beforeEach(async ({ page }) => {
+  await stubPlayback(page);
+  await page.route(reel.src, (route) =>
+    route.fulfill({ status: 200, contentType: "video/mp4", body: "" }),
+  );
+});
 
 const player = (page: Page) => page.locator("[data-js-reel]");
 const video = (page: Page) => player(page).locator("video");

@@ -61,10 +61,14 @@
   outline: 2px solid var(--color-rail);
   outline-offset: 2px;
 }
+/* Copy (plain text only), Print and Download PDF: they wrap onto a second line when a narrow bar can't hold all three,
+   instead of pushing the page sideways (fonts render a few px wider on some systems). */
 .rs-tools {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 .rs-status {
   color: var(--color-text-muted);
