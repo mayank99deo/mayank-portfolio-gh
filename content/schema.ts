@@ -304,6 +304,26 @@ export interface Station {
   place: string;
   caption: string;
 }
+/** The "Meet Mayank" reel on Home: a video on his public Blob store and its poster in /public. */
+export interface MeetReel {
+  /** Exact URL, listed on its own in scripts/guard/links.allow.ts. */
+  src: `https://${string}`;
+  /** Root-relative WebP, the size of a phone frame. */
+  poster: `/${string}`;
+  width: number;
+  height: number;
+  /** Whole seconds, for the clock shown before the file's own metadata arrives. */
+  durationS: number;
+  title: string;
+  /** One line in his voice, under the title. */
+  caption: string;
+  /** What the reel covers, one plain line each. */
+  covers: string[];
+  /** A line about sound and captions, under the list. */
+  note: string;
+  /** Text alternative for the whole video. */
+  description: string;
+}
 export interface Copy {
   heroA: { title: string; body: string };
   heroB: {
@@ -316,6 +336,7 @@ export interface Copy {
   };
   heroC: { labels: string[] };
   start: { label: string; links: { label: string; href: string }[] };
+  meetReel: MeetReel;
   banner: { lead: string; body: string; yes: string; no: string };
   numbers: NumberRow[];
   reels: ReelCard[];

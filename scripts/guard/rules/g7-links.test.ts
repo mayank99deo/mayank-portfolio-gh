@@ -343,7 +343,7 @@ test("g7 checks every link in a case study against the approved list, exactly", 
       mdxCtx(
         [
           "See [the demo](https://elecbim.vercel.app) and [Ideas](#ideas).",
-          "[Work](/work), [site](https://d-human.fit/), <a href=\"mailto:mayank29deo@gmail.com\">mail</a>",
+          '[Work](/work), [site](https://d-human.fit/), <a href="mailto:mayank29deo@gmail.com">mail</a>',
           '<a href={"https://github.com/U-Cut/u-cut"}>code</a>',
         ].join("\n"),
       ),
@@ -358,16 +358,43 @@ test("g7 checks every link in a case study against the approved list, exactly", 
     ["[x](https://example.org/a)", "MDX link is not on the approved list"],
     ["[x](HTTPS://EXAMPLE.ORG)", "MDX link is not on the approved list"],
     ["[x](https://d-human.fit/?ref=x)", "MDX link is not on the approved list"],
-    ['<a href="https://example.org">x</a>', "MDX link is not on the approved list"],
-    ["<a href={`https://example.org`}>x</a>", "MDX link is not on the approved list"],
+    [
+      '<a href="https://example.org">x</a>',
+      "MDX link is not on the approved list",
+    ],
+    [
+      "<a href={`https://example.org`}>x</a>",
+      "MDX link is not on the approved list",
+    ],
     ["[ref]: https://example.org/r", "MDX link is not on the approved list"],
-    ["![poster](https://example.org/p.webp)", "MDX link is not on the approved list"],
-    ["export const u = 'https://example.org';", "MDX link is not on the approved list"],
-    ["[x](http://d-human.fit)", "MDX link must be https, mailto or the approved tel"],
-    [`[call](${["tel:+91", "90000", "00000"].join("")})`, "MDX link is not on the approved list"],
-    ["[x](//example.org/a)", "MDX link must be https, mailto or the approved tel"],
-    ["[x](javascript:void)", "MDX link must be https, mailto or the approved tel"],
-    ['<img src="ftp://example.org/a.png" />', "MDX link must be https, mailto or the approved tel"],
+    [
+      "![poster](https://example.org/p.webp)",
+      "MDX link is not on the approved list",
+    ],
+    [
+      "export const u = 'https://example.org';",
+      "MDX link is not on the approved list",
+    ],
+    [
+      "[x](http://d-human.fit)",
+      "MDX link must be https, mailto or the approved tel",
+    ],
+    [
+      `[call](${["tel:+91", "90000", "00000"].join("")})`,
+      "MDX link is not on the approved list",
+    ],
+    [
+      "[x](//example.org/a)",
+      "MDX link must be https, mailto or the approved tel",
+    ],
+    [
+      "[x](javascript:void)",
+      "MDX link must be https, mailto or the approved tel",
+    ],
+    [
+      '<img src="ftp://example.org/a.png" />',
+      "MDX link must be https, mailto or the approved tel",
+    ],
   ] as const) {
     const v = g7(mdxCtx(source));
     assert.ok(v.length >= 1, source);
@@ -424,7 +451,11 @@ test("g7 approves the hosted resume PDF exactly, and nothing else on its host", 
           ...base,
           profile: {
             ...base.profile,
-            resumePdf: { href: h as `https://${string}`, filename: "x.pdf", bytes: 1 },
+            resumePdf: {
+              href: h as `https://${string}`,
+              filename: "x.pdf",
+              bytes: 1,
+            },
           },
         },
       }),
@@ -445,4 +476,37 @@ test("g7 approves the hosted resume PDF exactly, and nothing else on its host", 
     );
     assert.equal(urlAllowed(bad), false, bad);
   }
+});
+
+test("g7 approves the Meet Mayank reel's exact file, and no other file on its host", () => {
+  const host = "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com";
+  const reel = `${host}/media/meet-mayank.mp4`;
+  const others = [
+    `${host}/media/other.mp4`,
+    `${host}/media/meet-mayank.mp4.bak`,
+    `${host}/media/`,
+    host,
+    "https://other.public.blob.vercel-storage.com/media/meet-mayank.mp4",
+  ];
+  assert.ok(urlAllowed(reel));
+  for (const u of others) assert.equal(urlAllowed(u), false, u);
+  // in page code
+  assert.deepEqual(g7(ctxWith("src/x.tsx", `v("${reel}")`)), []);
+  for (const u of others)
+    assert.equal(g7(ctxWith("src/x.tsx", `v("${u}")`)).length, 1, u);
+  // in a built page, where the player and its no-JS fallback put it in src
+  const dist = (html: string) =>
+    g7Dist({
+      pages: [{ route: "/", html }],
+      texts: [],
+      homeScriptsGzBytes: 0,
+      budget: { baselineGzBytes: 1, ownGzBytes: 1 },
+      terms: canaryTerms,
+      env: "production",
+    });
+  assert.deepEqual(
+    dist(`<video src="${reel}" poster="/media/a.webp" preload="none"></video>`),
+    [],
+  );
+  assert.equal(dist(`<video src="${others[0]}"></video>`).length, 1);
 });

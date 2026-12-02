@@ -58,6 +58,28 @@ export const copy: Copy = {
       { label: "my resume", href: "/resume" },
     ],
   },
+  // The "Meet Mayank" reel, right after the README (Mayank, 2026-12-02). The file lives on his public Blob store; its
+  // exact URL is on the approved list, and nothing downloads before a visitor presses play.
+  meetReel: {
+    src: "https://dmfke8mn8dn84oul.public.blob.vercel-storage.com/media/meet-mayank.mp4",
+    poster: "/media/meet-mayank-poster.webp",
+    width: 720,
+    height: 1280,
+    durationS: 47,
+    title: "Meet me in 47 seconds",
+    caption: "Everything I've built so far, counted out loud in one reel.",
+    covers: [
+      "Product work at Vedantu and Pinnacle Infotech",
+      "Kisan Saathi, D-Human and a fitness app",
+      "Web apps for Biryani In Cage and Kailash Bhojnalaya",
+      "U-Cut, and a trading bot that's just for me (not financial advice)",
+      "Two channels, and the digital me",
+      "Then a few trips: Manali, Darjeeling, Gangtok",
+    ],
+    note: "Sound comes on when you press play. The captions are part of the video.",
+    description:
+      "A vertical reel with captions on screen. My sticker self-portrait asks, “Guess how many things I've built?”, then I count them out loud: product work at Vedantu and Pinnacle Infotech, Kisan Saathi, D-Human, a fitness app, web apps for Biryani In Cage and Kailash Bhojnalaya, U-Cut, a trading bot that's just for me (not financial advice), two channels and the digital me. It ends on clips from trips to Manali, Darjeeling and Gangtok, and on my name.",
+  },
   banner: {
     lead: "This page is laid out like a GitHub profile.",
     body: "Never used GitHub? Turn on my notes and I'll show you around.",

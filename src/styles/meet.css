@@ -1,0 +1,311 @@
+/* The Meet Mayank reel on Home (spec §3, 2026-12-02): a 9:16 player in the certificate wall's frame (3 px ink, a
+   steel hairline, the paper shadow), beside his line and a ruled list of what the reel covers. The big play button and
+   the bar are ink plates, like the caption plates in his reels: no lime, no gradient washes, no glow. The bar fades
+   only while the video plays and nobody is pointing at it; paused, under reduced motion or with keyboard focus inside,
+   it stays. */
+.meet {
+  container-type: inline-size;
+}
+.meet-grid {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "h h"
+    "stage cap"
+    "stage more";
+  column-gap: 32px;
+}
+.meet-h {
+  grid-area: h;
+  margin: 0 0 14px;
+}
+.meet-cap {
+  grid-area: cap;
+  margin: 0;
+  max-width: 34ch;
+  color: var(--color-text);
+  font: 400 18px/26px var(--font-text);
+  text-wrap: pretty;
+}
+.meet-stage {
+  grid-area: stage;
+  min-width: 0;
+}
+.meet-more {
+  grid-area: more;
+  align-self: end;
+  min-width: 0;
+}
+.meet-sub {
+  margin: 0 0 8px;
+  color: var(--color-text-subtle);
+  font: 600 11px/14px var(--font-text);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+.meet-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-rule);
+}
+.meet-list li {
+  padding: 11px 0 12px;
+  border-bottom: 1px solid var(--color-rule-soft);
+  color: var(--color-text);
+  font-size: 14px;
+  line-height: 20px;
+}
+.meet-note {
+  margin: 12px 0 0;
+  color: var(--color-text-subtle);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+/* Narrow column (phones, and the desktop column below about 600 px): title, line, the player centred, the list. The
+   words keep 8 px clear on the right, where the Journey ticket's stub sits on phones. */
+@container (width < 600px) {
+  .meet-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-template-areas: "h" "cap" "stage" "more";
+  }
+  .meet-cap,
+  .meet-more {
+    padding-inline-end: 8px;
+  }
+  .meet-cap {
+    margin-bottom: 18px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .meet-stage {
+    justify-self: center;
+    width: min(340px, 100%);
+  }
+  .meet-more {
+    margin-top: 24px;
+  }
+}
+
+/* ---------- The frame: the certificate wall's, straight, no mat; its size is fixed before anything loads ---------- */
+.rp,
+.rp-native {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 9 / 16;
+  border: 3px solid var(--color-ink);
+  background: var(--color-ink);
+  box-shadow:
+    0 0 0 1px var(--color-steel),
+    var(--shadow-sheet);
+}
+.rp {
+  overflow: hidden;
+}
+.rp-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  cursor: pointer;
+}
+/* No JS: the island steps aside and the native player in <noscript> plays the same file. */
+html:not([data-js]) .rp {
+  display: none;
+}
+
+/* ---------- Before the first press: the big play plate and the length, as on any video ---------- */
+.rp-big {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px 0 14px;
+  border-radius: 14px;
+  background: rgba(20, 20, 22, 0.86);
+  box-shadow: 0 0 0 1px rgba(251, 250, 244, 0.18);
+  color: var(--color-paper);
+  font: 800 16px/20px var(--font-text);
+  white-space: nowrap;
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.rp-big:hover {
+  background: var(--color-ink);
+}
+.rp-big svg {
+  width: 24px;
+  height: 24px;
+}
+.rp-len {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: rgba(20, 20, 22, 0.86);
+  color: var(--color-text);
+  font: 600 12px/16px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+/* ---------- The bar: scrubber on top, then play/pause, time, mute, full screen ---------- */
+.rp-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 6px 4px;
+  background: rgba(20, 20, 22, 0.88);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+.rp[data-idle] {
+  cursor: none;
+}
+.rp[data-idle] .rp-video {
+  cursor: none;
+}
+.rp[data-idle] .rp-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+.rp[data-idle]:has(:focus-visible) {
+  cursor: auto;
+}
+.rp[data-idle]:has(:focus-visible) .rp-bar {
+  opacity: 1;
+  pointer-events: auto;
+}
+.rp-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.rp-row button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--r-plate);
+  color: var(--color-text);
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+.rp-row button:hover {
+  background: rgba(244, 238, 228, 0.1);
+}
+.rp-row svg {
+  width: 22px;
+  height: 22px;
+}
+.rp svg {
+  fill: currentColor;
+}
+.rp svg .ln {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rp-time {
+  margin-right: auto;
+  padding-left: 4px;
+  color: var(--color-text);
+  font: 600 12px/16px var(--font-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+/* the ring draws inside the frame, which clips anything outside it */
+.rp-bar :focus-visible {
+  outline-offset: -2px;
+}
+
+/* The scrubber: a 3 px track, the played part in the text colour (--p is set by the island), a paper thumb. */
+.rp-seek {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rp-seek::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background:
+    linear-gradient(var(--color-text), var(--color-text)) 0 0 / var(--p, 0%)
+      100% no-repeat,
+    rgba(244, 238, 228, 0.32);
+}
+.rp-seek::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4.5px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-ink);
+  -webkit-appearance: none;
+  appearance: none;
+}
+.rp-seek::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(244, 238, 228, 0.32);
+}
+.rp-seek::-moz-range-progress {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-text);
+}
+.rp-seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-paper);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+
+/* ---------- Full screen: the frame becomes the screen ---------- */
+.rp:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  aspect-ratio: auto;
+  border: 0;
+  box-shadow: none;
+  background: #000;
+}
+.rp:fullscreen .rp-video {
+  object-fit: contain;
+}
+
+/* Reduced motion: the bar never fades and the pointer never hides. */
+@media (prefers-reduced-motion: reduce) {
+  .rp[data-idle],
+  .rp[data-idle] .rp-video {
+    cursor: auto;
+  }
+  .rp[data-idle] .rp-bar {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+@media (forced-colors: active) {
+  .rp-big,
+  .rp-len,
+  .rp-bar {
+    border: 1px solid CanvasText;
+  }
+}
