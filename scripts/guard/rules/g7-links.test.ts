@@ -305,8 +305,22 @@ test("g7 accepts the embed bases in page code and nothing past them", () => {
     "https://www.youtube-nocookie.com.evil.example/embed/abcdefghijk",
     "https://www.instagram.com/zorblax",
     "https://www.instagram.com/",
+    // past the base, only an id of the provider's shape
+    "https://www.youtube-nocookie.com/embed/short",
+    "https://www.youtube-nocookie.com/embed/abcdefghijk/../../x",
+    "https://www.youtube.com/watch?v=abcdefghijk&list=x",
+    "https://www.instagram.com/reel/Cabc_12-x/../../zorblax",
+    "https://www.instagram.com/reel/Cabc_12-x/embed/more",
+    "https://www.instagram.com/reel/a/",
   ])
     assert.equal(urlAllowed(bad), false, bad);
+  // the bare bases (what the island's template literals yield in page code)
+  for (const base of [
+    "https://www.youtube-nocookie.com/embed/",
+    "https://www.youtube.com/watch?v=",
+    "https://www.instagram.com/reel/",
+  ])
+    assert.ok(urlAllowed(base), base);
   // content links stay exact-match
   const v = g7(
     ctxOf(
@@ -316,4 +330,84 @@ test("g7 accepts the embed bases in page code and nothing past them", () => {
     ),
   );
   assert.equal(v.length, 1);
+});
+
+// MDX: case studies and any other .mdx are checked at source, exactly, like content links.
+const mdxCtx = (source: string, extra: { path: string; text: string }[] = []) =>
+  makeCtx({ mdx: { "case-x": source }, repoTexts: extra });
+
+test("g7 checks every link in a case study against the approved list, exactly", () => {
+  // approved links, in-page anchors and site paths pass
+  assert.deepEqual(
+    g7(
+      mdxCtx(
+        [
+          "See [the demo](https://elecbim.vercel.app) and [Ideas](#ideas).",
+          "[Work](/work), [site](https://d-human.fit/), <a href=\"mailto:mayank29deo@gmail.com\">mail</a>",
+          '<a href={"https://github.com/U-Cut/u-cut"}>code</a>',
+        ].join("\n"),
+      ),
+    ),
+    [],
+  );
+  const reel = "https://www.instagram.com/reel/Cabc_12-x/";
+  // the embed bases page code may hold are not accepted in MDX
+  assert.ok(urlAllowed(reel));
+  for (const [source, detail] of [
+    [`A [reel](${reel}) here.`, "MDX link is not on the approved list"],
+    ["[x](https://example.org/a)", "MDX link is not on the approved list"],
+    ["[x](HTTPS://EXAMPLE.ORG)", "MDX link is not on the approved list"],
+    ["[x](https://d-human.fit/?ref=x)", "MDX link is not on the approved list"],
+    ['<a href="https://example.org">x</a>', "MDX link is not on the approved list"],
+    ["<a href={`https://example.org`}>x</a>", "MDX link is not on the approved list"],
+    ["[ref]: https://example.org/r", "MDX link is not on the approved list"],
+    ["![poster](https://example.org/p.webp)", "MDX link is not on the approved list"],
+    ["export const u = 'https://example.org';", "MDX link is not on the approved list"],
+    ["[x](http://d-human.fit)", "MDX link must be https, mailto or the approved tel"],
+    [`[call](${["tel:+91", "90000", "00000"].join("")})`, "MDX link is not on the approved list"],
+    ["[x](//example.org/a)", "MDX link must be https, mailto or the approved tel"],
+    ["[x](javascript:void)", "MDX link must be https, mailto or the approved tel"],
+    ['<img src="ftp://example.org/a.png" />', "MDX link must be https, mailto or the approved tel"],
+  ] as const) {
+    const v = g7(mdxCtx(source));
+    assert.ok(v.length >= 1, source);
+    assert.ok(
+      v.every((x) => x.file === "content/case-studies/case-x.mdx"),
+      source,
+    );
+    assert.ok(
+      v.some((x) => x.detail === detail),
+      `${source}: ${v.map((x) => x.detail).join(" | ")}`,
+    );
+  }
+});
+
+test("g7 checks MDX files outside the case studies too", () => {
+  const v = g7(
+    mdxCtx("", [
+      { path: "src/app/notes/page.mdx", text: "[x](https://example.org)" },
+      { path: "src/app/notes/ok.mdx", text: "[x](https://biryaniincage.com)" },
+    ]),
+  );
+  assert.deepEqual(
+    v.map((x) => [x.file, x.detail]),
+    [["src/app/notes/page.mdx", "MDX link is not on the approved list"]],
+  );
+});
+
+test("g7 MDX violations mask terms in file and path", () => {
+  const v = g7(mdxCtx("[x](https://zorblax.example/a)"));
+  assert.equal(v.length, 1);
+  assert.ok(!JSON.stringify(v).includes("zorblax"));
+});
+
+test("the real case studies pass the MDX link check", async () => {
+  const { readdirSync, readFileSync } = await import("node:fs");
+  const dir = new URL("../../../content/case-studies/", import.meta.url);
+  const mdx: Record<string, string> = {};
+  for (const f of readdirSync(dir))
+    if (f.endsWith(".mdx"))
+      mdx[f.slice(0, -4)] = readFileSync(new URL(f, dir), "utf8");
+  assert.ok(Object.keys(mdx).length > 0);
+  assert.deepEqual(g7(makeCtx({ mdx })), []);
 });

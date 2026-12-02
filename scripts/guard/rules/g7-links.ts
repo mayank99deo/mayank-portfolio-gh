@@ -36,6 +36,35 @@ export function absoluteUrls(text: string): string[] {
 
 const PAGE_CODE = /^src\/.*\.(?:ts|tsx|css|mjs)$/;
 
+const STOP = String.raw`[^\s"'\x60{}()<>\\[\]]`;
+const SCHEME = /^[a-z][a-z\d+.-]*:/i;
+
+/**
+ * Every link an MDX file can render, for an exact check: absolute http(s) URLs anywhere in it (any case), mailto: and
+ * tel: tokens, and the destinations of Markdown links, images and reference definitions and of href/src attributes
+ * that carry a scheme or start with "//". Root-relative paths, #fragments and bare relative paths stay on the site
+ * and are skipped.
+ */
+export function mdxLinks(source: string): string[] {
+  const out = new Set<string>();
+  const trim = (u: string) => u.replace(/[.,;:!?]+$/, "");
+  for (const m of source.matchAll(new RegExp(String.raw`https?:\/\/${STOP}+`, "gi")))
+    out.add(trim(m[0]));
+  for (const m of source.matchAll(new RegExp(String.raw`\b(?:mailto|tel):${STOP}*`, "gi")))
+    out.add(trim(m[0]));
+  const dest = (raw: string) => {
+    const v = raw.trim().replace(/^<(.*)>$/, "$1").trim();
+    if (v.startsWith("//") || SCHEME.test(v)) out.add(v);
+  };
+  for (const m of source.matchAll(/\]\(\s*(<[^>]*>|[^\s)]+)/g)) dest(m[1]);
+  for (const m of source.matchAll(/^ {0,3}\[[^\]]+\]:\s*(<[^>]*>|\S+)/gm)) dest(m[1]);
+  for (const m of source.matchAll(
+    /\b(?:href|src)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{\s*(?:"([^"]*)"|'([^']*)'|\x60([^\x60]*)\x60)\s*\})/gi,
+  ))
+    dest(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? "");
+  return [...out];
+}
+
 export const g7: SourceRule = (ctx: SourceContext): Violation[] => {
   const redact = redactorFor(ctx.terms);
   const out: Violation[] = [];
@@ -110,6 +139,27 @@ export const g7: SourceRule = (ctx: SourceContext): Violation[] => {
     if (r.poster !== undefined && !mediaUrlOk(r.poster))
       fail(f, `reels[${i}].poster`, "poster host not allowed");
   });
+  // MDX (the case studies, and any other .mdx in the repository): every link is on the approved list, exactly, the
+  // same as content links. The reel embed bases that page code may hold are not accepted here.
+  const mdx = new Map<string, string>();
+  for (const [slug, source] of Object.entries(ctx.mdx))
+    mdx.set(`content/case-studies/${slug}.mdx`, source);
+  for (const t of ctx.repoTexts)
+    if (/\.mdx$/i.test(t.path) && !mdx.has(t.path)) mdx.set(t.path, t.text);
+  for (const [file, source] of mdx)
+    for (const href of mdxLinks(source)) {
+      let proto = "";
+      try {
+        proto = new URL(href).protocol;
+      } catch {
+        /* protocol-relative or invalid: falls through */
+      }
+      if (proto !== "https:" && proto !== "mailto:" && proto !== "tel:")
+        fail(file, href, "MDX link must be https, mailto or the approved tel");
+      else if (!linkApproved(href))
+        fail(file, href, "MDX link is not on the approved list");
+    }
+
   // Page code: every URL in src/ is approved, infrastructure, this repository or one of its commits.
   for (const t of ctx.repoTexts) {
     if (!PAGE_CODE.test(t.path)) continue;

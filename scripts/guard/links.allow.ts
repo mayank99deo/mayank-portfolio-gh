@@ -46,16 +46,22 @@ const COMMIT = new RegExp(
 );
 
 /**
- * Reel embed and watch bases, up to the id (the creator page's player and its "watch on" link). Accepted as prefixes
- * in page code and built pages only; content links stay exact-match against the approved list.
+ * Reel embed and watch bases, up to the id (the creator page's player and its "watch on" link). Accepted in page code
+ * and built pages only, as the bare base (what a template literal yields before its id) or the base plus an id of the
+ * provider's shape; content and MDX links stay exact-match against the approved list.
  */
 export const EMBED_BASES: string[] = [
   "https://www.youtube-nocookie.com/embed/",
   "https://www.youtube.com/watch?v=",
   "https://www.instagram.com/reel/",
 ];
+const EMBED_REST: RegExp[] = [
+  /^(?:[\w-]{11}(?:\?[\w=&-]*)?)?$/, // a YouTube id, then the player's own query
+  /^(?:[\w-]{11})?$/, // a YouTube id
+  /^(?:[\w-]{5,40}\/(?:embed\/)?)?$/, // an Instagram reel id, then its embed page
+];
 
-/** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored), or a reel embed base. */
+/** Approved link, infrastructure URL, this site's repository or one of its commits (trailing slashes ignored), or a reel embed base with nothing past an id. */
 export function urlAllowed(url: string): boolean {
   const u = trimSlash(url);
   return (
@@ -63,6 +69,8 @@ export function urlAllowed(url: string): boolean {
     INFRA.has(u) ||
     u === SITE_REPO ||
     COMMIT.test(u) ||
-    EMBED_BASES.some((b) => url.startsWith(b))
+    EMBED_BASES.some(
+      (b, i) => url.startsWith(b) && EMBED_REST[i].test(url.slice(b.length)),
+    )
   );
 }
