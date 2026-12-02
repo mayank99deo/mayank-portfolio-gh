@@ -58,6 +58,24 @@ test("the BIM page has no img, video or iframe in main", async ({ page }) => {
   ).toHaveCount(0);
   await expect(page.locator("#tools .folder")).toHaveCount(4);
   await expect(page.locator("#ideas, #milestones")).toHaveCount(0);
+  // Every stylesheet loads on every page: another page's .folder rules once shrank these to 2 px.
+  const widths = await page
+    .locator("#tools .pl, #tools .dv")
+    .evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+  expect(widths.length).toBeGreaterThan(0);
+  for (const w of widths) expect(w).toBeGreaterThan(200);
+});
+
+test("a README keeps its own headings, not the resume's", async ({ page }) => {
+  await page.goto("/work/kisan-saathi");
+  const h = page.locator("#readme .rd-h").first();
+  await expect(h).toBeVisible();
+  const style = await h.evaluate((e) => {
+    const s = getComputedStyle(e);
+    return { transform: s.textTransform, size: parseFloat(s.fontSize) };
+  });
+  expect(style.transform).toBe("none");
+  expect(style.size).toBeGreaterThanOrEqual(18);
 });
 
 test("the trading page shows the disclaimer above the README", async ({

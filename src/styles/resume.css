@@ -100,20 +100,20 @@ html:not([data-js]) [data-js-copy],
 }
 
 /* ---------- The sheet ---------- */
-.rd {
+.rs .rd {
   max-width: 840px;
   margin: 0 auto;
   padding: 48px 56px 52px;
   font-size: 14px;
   line-height: 21px;
 }
-.rd a {
+.rs .rd a {
   color: var(--color-sheet-ink);
   text-decoration: underline;
   text-decoration-color: rgba(27, 26, 23, 0.35);
   text-underline-offset: 2px;
 }
-.rd a:hover {
+.rs .rd a:hover {
   text-decoration-color: var(--color-sheet-ink);
 }
 .rd-head h2 {
@@ -127,7 +127,7 @@ html:not([data-js]) [data-js-copy],
   font-size: 16px;
   line-height: 24px;
 }
-.rd .rd-contact {
+.rs .rd .rd-contact {
   display: flex;
   flex-wrap: wrap;
   gap: 2px 0;
@@ -142,7 +142,7 @@ html:not([data-js]) [data-js-copy],
   content: "·";
   padding: 0 8px;
 }
-.rd h3 {
+.rs .rd h3 {
   margin: 24px 0 10px;
   padding-bottom: 4px;
   border-bottom: 1px solid rgba(27, 26, 23, 0.22);
@@ -161,7 +161,7 @@ html:not([data-js]) [data-js-copy],
   justify-content: space-between;
   gap: 0 16px;
 }
-.rd h4 {
+.rs .rd h4 {
   margin: 0;
   font: 650 15px/22px var(--font-text);
 }
@@ -174,12 +174,12 @@ html:not([data-js]) [data-js-copy],
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
 }
-.rd ul {
+.rs .rd ul {
   margin: 4px 0 0;
   padding-left: 18px;
   list-style: disc;
 }
-.rd li + li {
+.rs .rd li + li {
   margin-top: 2px;
 }
 .rd-facts {
@@ -239,7 +239,7 @@ html:not([data-js]) [data-js-copy],
     font-size: 12px;
     line-height: 19px;
   }
-  .rd {
+  .rs .rd {
     padding: 28px 22px 32px;
   }
   .rd-head h2 {
@@ -291,7 +291,7 @@ html:not([data-js]) [data-js-copy],
     display: block;
     padding: 0;
   }
-  .rd {
+  .rs .rd {
     max-width: none;
     padding: 0;
     background: #fff;
@@ -300,15 +300,15 @@ html:not([data-js]) [data-js-copy],
     font-size: 8.6pt;
     line-height: 1.32;
   }
-  article.rd::before {
+  .rs article.rd::before {
     content: none;
   }
-  .rd a {
+  .rs .rd a {
     color: #000;
     text-decoration: none;
   }
   /* addresses on paper: the header already prints them; other outside links print theirs after the text */
-  .rd a[href^="https:"]::after {
+  .rs .rd a[href^="https:"]::after {
     content: " (" attr(href) ")";
   }
   .rd-contact a::after {
@@ -322,19 +322,19 @@ html:not([data-js]) [data-js-copy],
     font-size: 9.5pt;
     line-height: 1.3;
   }
-  .rd .rd-contact {
+  .rs .rd .rd-contact {
     margin-top: 3pt;
     font-size: 8.6pt;
     line-height: 1.3;
   }
   .rd-headline,
-  .rd .rd-contact,
+  .rs .rd .rd-contact,
   .rd-when,
   .rd-chip,
-  .rd h3 {
+  .rs .rd h3 {
     color: #000;
   }
-  .rd h3 {
+  .rs .rd h3 {
     margin: 8pt 0 3pt;
     padding-bottom: 1.5pt;
     border-bottom-color: #000;
@@ -344,22 +344,22 @@ html:not([data-js]) [data-js-copy],
   .rd-item + .rd-item {
     margin-top: 5pt;
   }
-  .rd h4 {
+  .rs .rd h4 {
     font-size: 8.9pt;
     line-height: 1.3;
   }
   .rd-when {
     font-size: 8pt;
   }
-  .rd ul {
+  .rs .rd ul {
     margin-top: 1pt;
     padding-left: 11pt;
   }
-  .rd li + li {
+  .rs .rd li + li {
     margin-top: 0;
   }
   .rd-item,
-  .rd li,
+  .rs .rd li,
   .rd-row {
     break-inside: avoid;
   }

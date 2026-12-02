@@ -55,3 +55,35 @@ test("the sheet's CSS can show every one-liner the head script may pick", async 
   // and the first one without JS
   assert.match(css, /html:not\(\[data-quip\]\) \.quips li:first-child/);
 });
+
+/** The first class of each selector's first compound (".work:has(…) .x" gives "work"), per rule, comments removed. */
+function rootClasses(css: string): Set<string> {
+  const out = new Set<string>();
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const m of bare.matchAll(/([^{};]+)\{/g))
+    for (const sel of m[1].split(",")) {
+      const first = sel.trim().split(/[\s>+~]+/)[0];
+      const c = /\.([\w-]+)/.exec(first);
+      if (c) out.add(c[1]);
+    }
+  return out;
+}
+
+test("each page's stylesheet owns its root classes (every stylesheet loads on every page)", () => {
+  const pagesCss = [
+    "work.css",
+    "repo.css",
+    "creator.css",
+    "about.css",
+    "now.css",
+    "resume.css",
+    "contact.css",
+  ];
+  const roots = new Map(pagesCss.map((f) => [f, rootClasses(read(f))]));
+  for (const [a, ra] of roots)
+    for (const [b, rb] of roots) {
+      if (a >= b) continue;
+      const both = [...ra].filter((c) => rb.has(c));
+      assert.deepEqual(both, [], `${a} and ${b} both style .${both.join(", .")}`);
+    }
+});

@@ -1,4 +1,4 @@
-// #channels: one folder row per channel (its slug is the row's id, so Home's /creator#knowai links land), then the
+// #channels: one row per channel (its slug is the row's id, so Home's /creator#knowai links land), then the
 // local collaborations row. No links: none are approved yet.
 import { pages } from "@content/pages";
 import { profile } from "@content/site";
@@ -20,10 +20,10 @@ export function Channels() {
       <h2 id="channels-h" className="sec-h">
         Channels
       </h2>
-      <ul className="folders">
+      <ul className="ch-list">
         {channels.map((c) => (
-          <li key={c.slug} id={c.slug} className="folder">
-            <span className="folder-ico" aria-hidden="true">
+          <li key={c.slug} id={c.slug} className="ch-row">
+            <span className="ch-ico" aria-hidden="true">
               {c.dm ? (
                 <img
                   className="face-crop"
@@ -38,7 +38,7 @@ export function Channels() {
                 <Octicon name="folder" />
               )}
             </span>
-            <div className="folder-body">
+            <div className="ch-body">
               <h3>{c.name}</h3>
               <p>{c.blurb}</p>
               {c.chip ? <FactChips ids={[c.chip]} /> : null}
@@ -54,11 +54,11 @@ export function Channels() {
             ) : null}
           </li>
         ))}
-        <li id="collabs" className="folder">
-          <span className="folder-ico" aria-hidden="true">
+        <li id="collabs" className="ch-row">
+          <span className="ch-ico" aria-hidden="true">
             <Octicon name="folder" />
           </span>
-          <div className="folder-body">
+          <div className="ch-body">
             <h3>Local collaborations</h3>
             <p>{pages.creator.collabs}</p>
           </div>

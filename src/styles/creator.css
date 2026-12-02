@@ -11,9 +11,6 @@
 .cr-sec > .sec-h {
   margin-bottom: 16px;
 }
-.folder {
-  scroll-margin-top: 16px;
-}
 
 /* ---------- The paper-cut strip: kraft, sheet and ink layers, torn along the top, each lifted off the night ---------- */
 .cuts {
@@ -65,8 +62,8 @@
   margin-top: 20px;
 }
 
-/* ---------- Channel folders ---------- */
-.folders {
+/* ---------- Channel rows (folder icons, but this page's own classes: repo.css owns .folder for the Tools section) */
+.ch-list {
   display: grid;
   gap: 0;
   margin: 0;
@@ -75,16 +72,17 @@
   border: 1px solid var(--color-rule-soft);
   border-radius: var(--r-plate);
 }
-.folder {
+.ch-row {
   display: flex;
   align-items: flex-start;
   gap: 14px;
   padding: 14px 16px;
+  scroll-margin-top: 16px;
 }
-.folder + .folder {
+.ch-row + .ch-row {
   border-top: 1px solid var(--color-rule-soft);
 }
-.folder-ico {
+.ch-ico {
   flex: none;
   display: grid;
   place-items: center;
@@ -92,33 +90,38 @@
   height: 32px;
   color: var(--color-text-muted);
 }
-.folder-ico .ico {
+.ch-ico .ico {
   width: 20px;
   height: 20px;
 }
-.folder-ico .face-crop {
+.ch-ico .face-crop {
   width: 32px;
   height: 32px;
   border-radius: 50%;
 }
-.folder-body {
+.ch-body {
   flex: 1 1 auto;
   min-width: 0;
 }
-.folder-body h3 {
+.ch-body h3 {
   margin: 0;
   font: 650 15px/24px var(--font-text);
 }
-.folder-body p {
+.ch-body p {
   max-width: 70ch;
   margin: 2px 0 0;
   color: var(--color-text-muted);
 }
-.folder .pin-label {
+/* a fact chip sits under the blurb, not on a rule of its own (diff.css draws one for chips under a diff) */
+.ch-body .fchips {
+  margin-top: 8px;
+  padding: 0;
+  border-top: 0;
+}
+.ch-row .pin-label {
   flex: none;
 }
-.folder :target,
-.folder:target {
+.ch-row:target {
   background: rgba(244, 241, 234, 0.05);
 }
 
@@ -242,11 +245,15 @@
   text-underline-offset: 3px;
 }
 
+/* Narrow: the body keeps its place beside the icon (32 px + 14 px gap) and the state label drops under it. */
 @media (max-width: 560px) {
-  .folder {
+  .ch-row {
     flex-wrap: wrap;
   }
-  .folder .pin-label {
+  .ch-body {
+    flex-basis: calc(100% - 46px);
+  }
+  .ch-row .pin-label {
     margin-left: 46px;
   }
 }

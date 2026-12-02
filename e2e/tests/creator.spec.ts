@@ -24,8 +24,28 @@ test("the Hinglish line is on /creator and nowhere else", async ({ page }) => {
   expect(await page.locator("[lang]").evaluateAll((e) => e.length)).toBe(1); // <html lang> only
   for (const path of ["/", "/work", "/about"]) {
     const res = await page.goto(path);
-    if (res?.status() !== 200) continue;
+    expect(res?.status(), path).toBe(200);
     await expect(page.getByText(pages.creator.tape)).toHaveCount(0);
+  }
+});
+
+test("each channel row keeps its icon beside its name, at every width", async ({
+  page,
+}) => {
+  await page.goto("/creator");
+  const rows = page.locator("#channels .ch-list > li");
+  expect(await rows.count()).toBeGreaterThan(0);
+  for (const width of [360, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const side = await rows.evaluateAll((els) =>
+      els.map((li) => {
+        const [ico, body] = [...li.children].map((c) =>
+          c.getBoundingClientRect(),
+        );
+        return ico.right <= body.left && ico.top < body.bottom;
+      }),
+    );
+    expect(side, `${width}`).not.toContain(false);
   }
 });
 
