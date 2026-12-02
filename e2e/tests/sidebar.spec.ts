@@ -112,11 +112,13 @@ test("Esc closes the slip but leaves focus where the visitor moved it", async ({
   await page.goto("/");
   await side(page).locator("button[data-js-badge]").first().click();
   await expect(page.locator("#badge-slip")).toBeVisible();
-  const search = page.locator("[data-js-palette]");
-  await search.focus();
+  // a real, visible control elsewhere on the page (the header search is hidden until the palette ships)
+  const sayHi = page.locator("header.hdr a.say-hi");
+  await expect(sayHi).toBeVisible();
+  await sayHi.focus();
   await page.keyboard.press("Escape");
   await expect(page.locator("#badge-slip")).toBeHidden();
-  await expect(search).toBeFocused();
+  await expect(sayHi).toBeFocused();
 });
 
 test("More about me is closed at 390 and open at 1440, with no layout shift", async ({

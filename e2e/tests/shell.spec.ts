@@ -78,9 +78,11 @@ test("an unknown path gets the 404 page and a near miss gets a suggestion", asyn
   await expect(
     page.getByRole("link", { name: "Back to the profile" }),
   ).toHaveAttribute("href", "/");
-  await expect(
-    page.getByRole("button", { name: /Search the site/ }),
-  ).toBeVisible();
+  // The command palette is not built yet, so its "Search the site" button is in the markup but stays hidden
+  // (base.css hides every [data-js-palette] control until the palette ships).
+  const search = page.locator("main .nf-search[data-js-palette]");
+  await expect(search).toHaveCount(1);
+  await expect(search).toBeHidden();
   await expect(
     page.locator('dl[aria-label="About this page"] dd').nth(2),
   ).toHaveText("404");
